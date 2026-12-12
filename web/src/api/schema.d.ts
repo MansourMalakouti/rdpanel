@@ -3458,11 +3458,8 @@ export interface components {
              * @description "" or null clears it. A new address is unverified (e-mail 2FA turns off).
              */
             email?: string | null;
-            /**
-             * @description Language of e-mails; null = panel default.
-             * @enum {string|null}
-             */
-            locale?: "en" | "ru" | "de" | "zh" | null;
+            /** @description Language of e-mails; null = panel default. */
+            locale?: components["schemas"]["Locale"] | null;
         };
         AuthOptions: {
             /** @description "Forgot password?" is available (SMTP and the panel URL are configured). */
@@ -3485,6 +3482,11 @@ export interface components {
         };
         /** @enum {string} */
         EmailEncryption: "none" | "starttls" | "tls";
+        /**
+         * @description A language of the panel (ISO 639-1). The list is internal/locale/locale.go; adding a language there, here and in both translation folders is checked by the tests.
+         * @enum {string}
+         */
+        Locale: "en" | "ru" | "de" | "zh";
         EmailSettings: {
             /**
              * @description `config`: RDPANEL_SMTP_* / smtp.* (read-only here); `settings`: managed in the panel; `none`: e-mail is off.
@@ -3499,8 +3501,7 @@ export interface components {
             from: string;
             encryption: components["schemas"]["EmailEncryption"];
             insecure_skip_verify: boolean;
-            /** @enum {string} */
-            default_locale: "en" | "ru" | "de" | "zh";
+            default_locale: components["schemas"]["Locale"];
             password_reset_available: boolean;
         };
         EmailSettingsInput: {
@@ -3515,14 +3516,12 @@ export interface components {
             from?: string;
             encryption?: components["schemas"]["EmailEncryption"];
             insecure_skip_verify?: boolean;
-            /** @enum {string} */
-            default_locale?: "en" | "ru" | "de" | "zh";
+            default_locale?: components["schemas"]["Locale"];
         };
         TestEmailRequest: {
             /** @description Recipient (default: my address). */
             to?: string;
-            /** @enum {string} */
-            locale?: "en" | "ru" | "de" | "zh";
+            locale?: components["schemas"]["Locale"];
         };
         TestEmailResult: {
             to: string;
@@ -3646,8 +3645,7 @@ export interface components {
             email_2fa_required: boolean;
             /** @description SMTP is configured. */
             email_available: boolean;
-            /** @enum {string|null} */
-            locale: "en" | "ru" | "de" | "zh" | null;
+            locale: components["schemas"]["Locale"] | null;
         };
         PasskeyCeremony: {
             /** @description Opaque single-use id to post back to the matching finish call. */
