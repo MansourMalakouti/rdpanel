@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useIsFetching, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowDownToLine, ArrowUpFromLine, Bell, Bot, Clock, FileClock, FolderOpen, LogIn, Plug, ShieldAlert, UserCog } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { agentsApi } from "@/api/agents";
 import type { Schemas } from "@/api/client";
 import { auditApi, settingsApi } from "@/api/system";
-import { EmptyState, Field, Mono, PageHeader, RelativeTime, useToastError } from "@/components";
+import { EmptyState, Field, Mono, PageHeader, RefreshControl, RelativeTime, useAutoRefresh, useToastError } from "@/components";
 import { DataTable, FilterSelect, SearchInput, type ColumnMeta } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -514,7 +514,7 @@ export function auditQuery(query: Record<string, string | number | boolean>, now
   return out;
 }
 
-function AuditTable({ kind }: { kind: Kind }) {
+function AuditTable({ kind, refetchInterval }: { kind: Kind; refetchInterval: number }) {
   const { t } = useTranslation();
   const table = useTableSearch({ sort: DEFAULT_SORT[kind], filterKeys: KIND_FILTERS[kind], prefix: `${kind[0]}${kind[1]}_` });
   const { state, update } = table;
@@ -526,6 +526,7 @@ function AuditTable({ kind }: { kind: Kind }) {
     queryKey: ["audit", kind, query],
     queryFn: () => fetchAudit(kind, query),
     placeholderData: keepPreviousData,
+    refetchInterval: refetchInterval > 0 ? refetchInterval : false,
   });
   const f = state.filters;
   const sel = (k: string) => (f[k] === undefined ? "" : String(f[k]));
@@ -691,9 +692,12 @@ function RetentionDialog({ open, onOpenChange }: { open: boolean; onOpenChange: 
 
 export function AuditPage() {
   const { t } = useTranslation();
+  const qc = useQueryClient();
   const table = useTableSearch({});
   const tab: Kind = KINDS.includes(table.raw.tab as Kind) ? (table.raw.tab as Kind) : "connections";
   const [retention, setRetention] = useState(false);
+  const [refreshInterval, setRefreshInterval] = useAutoRefresh("audit", 0);
+  const isFetching = useIsFetching({ queryKey: ["audit", tab] }) > 0;
   const icons: Record<Kind, ReactNode> = {
     connections: <Plug />,
     files: <FolderOpen />,
@@ -708,10 +712,18 @@ export function AuditPage() {
         title={t("nav.audit")}
         description={t("audit.description")}
         actions={
-          <Button variant="outline" size="sm" onClick={() => setRetention(true)}>
-            <ShieldAlert />
-            {t("audit.retention")}
-          </Button>
+          <>
+            <RefreshControl
+              onRefresh={() => void qc.refetchQueries({ queryKey: ["audit", tab], type: "active" })}
+              isFetching={isFetching}
+              interval={refreshInterval}
+              onIntervalChange={setRefreshInterval}
+            />
+            <Button variant="outline" size="sm" onClick={() => setRetention(true)}>
+              <ShieldAlert />
+              {t("audit.retention")}
+            </Button>
+          </>
         }
       />
       <Tabs value={tab} onValueChange={(v) => table.setSearch({ tab: v === "connections" ? undefined : v })}>
@@ -725,7 +737,7 @@ export function AuditPage() {
         </TabsList>
         {KINDS.map((k) => (
           <TabsContent key={k} value={k}>
-            {tab === k && <AuditTable kind={k} />}
+            {tab === k && <AuditTable kind={k} refetchInterval={refreshInterval} />}
           </TabsContent>
         ))}
       </Tabs>

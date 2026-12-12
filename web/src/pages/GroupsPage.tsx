@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useIsFetching, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { FolderTree, MoreHorizontal, Pencil, Plus, Trash2, UsersRound } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -10,7 +10,7 @@ import { z } from "zod";
 
 import { ApiError } from "@/api/client";
 import { groupKeys, groupsApi, type DeviceGroup, type UserGroup } from "@/api/users";
-import { ConfirmDialog, EmptyState, Field, PageHeader, RelativeTime, useToastError } from "@/components";
+import { ConfirmDialog, EmptyState, Field, PageHeader, RefreshControl, RelativeTime, useToastError } from "@/components";
 import { DataTable, SearchInput, type ColumnMeta } from "@/components/data-table";
 import { StrategyPicker } from "@/components/pickers";
 import { Badge } from "@/components/ui/badge";
@@ -342,11 +342,23 @@ function GroupTable({ kind }: { kind: Kind }) {
 
 export function GroupsPage() {
   const { t } = useTranslation();
+  const qc = useQueryClient();
   const table = useTableSearch({});
   const tab = table.raw.tab === "device" ? "device" : "user";
+  const activeKey = tab === "user" ? groupKeys.user : groupKeys.device;
+  const isFetching = useIsFetching({ queryKey: activeKey }) > 0;
   return (
     <div>
-      <PageHeader title={t("nav.groups")} description={t("groups.description")} />
+      <PageHeader
+        title={t("nav.groups")}
+        description={t("groups.description")}
+        actions={
+          <RefreshControl
+            onRefresh={() => void qc.refetchQueries({ queryKey: activeKey, type: "active" })}
+            isFetching={isFetching}
+          />
+        }
+      />
       <Tabs value={tab} onValueChange={(v) => table.setSearch({ tab: v === "user" ? undefined : v })}>
         <TabsList>
           <TabsTrigger value="user">

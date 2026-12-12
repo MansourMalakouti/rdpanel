@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { security } from "@/api/security";
 import { auditApi } from "@/api/system";
-import { ConfirmDialog, EmptyState, ErrorState, Mono, PageHeader, RelativeTime, useToastError } from "@/components";
+import { ConfirmDialog, EmptyState, ErrorState, Mono, PageHeader, RefreshControl, RelativeTime, useToastError } from "@/components";
 import { SessionsList } from "@/components/SessionsList";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -42,10 +42,19 @@ export function MySessionsPage() {
         title={t("nav.mySessions")}
         description={t("sessions.description")}
         actions={
-          <Button variant="outline" size="sm" disabled={others === 0} onClick={() => setConfirm(true)}>
-            <LogOut />
-            {t("sessions.revokeOthers")}
-          </Button>
+          <>
+            <RefreshControl
+              onRefresh={() => {
+                void sessions.refetch();
+                void logins.refetch();
+              }}
+              isFetching={sessions.isFetching || logins.isFetching}
+            />
+            <Button variant="outline" size="sm" disabled={others === 0} onClick={() => setConfirm(true)}>
+              <LogOut />
+              {t("sessions.revokeOthers")}
+            </Button>
+          </>
         }
       />
       <Card>

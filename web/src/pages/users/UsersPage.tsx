@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { userKeys, usersApi, type UserListItem, type UserListQuery } from "@/api/users";
-import { EmptyState, PageHeader, RelativeTime } from "@/components";
+import { EmptyState, PageHeader, RefreshControl, RelativeTime } from "@/components";
 import { DataTable, FilterSelect, SearchInput, type ColumnMeta } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -138,10 +138,13 @@ export function UsersPage() {
         title={t("nav.users")}
         description={t("users.description")}
         actions={
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
-            <Plus />
-            {t("users.create")}
-          </Button>
+          <>
+            <RefreshControl onRefresh={() => void list.refetch()} isFetching={list.isFetching} />
+            <Button size="sm" onClick={() => setCreateOpen(true)}>
+              <Plus />
+              {t("users.create")}
+            </Button>
+          </>
         }
       />
       <div className="mb-3 flex flex-wrap items-center gap-2">

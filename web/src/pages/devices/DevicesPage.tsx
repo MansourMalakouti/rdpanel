@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import { saveBlob } from "@/api/client";
 import { deviceKeys, devicesApi, type Device, type DeviceListQuery } from "@/api/devices";
-import { ConfirmDialog, CopyButton, EmptyState, Mono, OnlineDot, PageHeader, RelativeTime, useToastError } from "@/components";
+import { ConfirmDialog, CopyButton, EmptyState, Mono, OnlineDot, PageHeader, RefreshControl, RelativeTime, useAutoRefresh, useToastError } from "@/components";
 import { DataTable, FilterSelect, SearchInput, type ColumnMeta } from "@/components/data-table";
 import { AsyncCombobox } from "@/components/pickers";
 import { groupsApi, lookupApi } from "@/api/users";
@@ -66,11 +66,13 @@ function DevicesView({ my }: { my: boolean }) {
   const [bulk, setBulk] = useState<BulkMode | null>(null);
   const [confirm, setConfirm] = useState<"delete" | "kick" | null>(null);
   const openId = typeof table.raw.device === "number" ? table.raw.device : Number(table.raw.device) || undefined;
+  const [refreshInterval, setRefreshInterval] = useAutoRefresh(my ? "my-devices" : "devices", 30_000);
 
   const list = useQuery({
     queryKey: deviceKeys.list(query),
     queryFn: ({ signal }) => devicesApi.list(query, signal),
     placeholderData: keepPreviousData,
+    refetchInterval: refreshInterval > 0 ? refreshInterval : false,
   });
   const facets = useQuery({ queryKey: deviceKeys.facets, queryFn: devicesApi.facets, staleTime: 60_000 });
   // Names for the active owner/group filter chips (the URL only holds ids).
@@ -221,12 +223,23 @@ function DevicesView({ my }: { my: boolean }) {
         title={my ? t("nav.myDevices") : t("nav.devices")}
         description={my ? t("devices.myDescription") : t("devices.description")}
         actions={
-          admin && (
-            <Button variant="outline" size="sm" onClick={() => exportCsv.mutate()} disabled={exportCsv.isPending}>
-              <Download />
-              {t("devices.exportCsv")}
-            </Button>
-          )
+          <>
+            <RefreshControl
+              onRefresh={() => {
+                void list.refetch();
+                void facets.refetch();
+              }}
+              isFetching={list.isFetching || facets.isFetching}
+              interval={refreshInterval}
+              onIntervalChange={setRefreshInterval}
+            />
+            {admin && (
+              <Button variant="outline" size="sm" onClick={() => exportCsv.mutate()} disabled={exportCsv.isPending}>
+                <Download />
+                {t("devices.exportCsv")}
+              </Button>
+            )}
+          </>
         }
       />
 
