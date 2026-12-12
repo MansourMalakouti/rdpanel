@@ -4923,7 +4923,11 @@ components:
       properties:
         display_name: { type: string, maxLength: 128 }
         email: { type: [string, "null"], format: email, description: '"" or null clears it. A new address is unverified (e-mail 2FA turns off).' }
-        locale: { type: [string, "null"], enum: [en, ru, de, zh, null], description: Language of e-mails; null = panel default. }
+        locale:
+          description: Language of e-mails; null = panel default.
+          oneOf:
+            - $ref: "#/components/schemas/Locale"
+            - type: "null"
     AuthOptions:
       type: object
       required: [password_reset]
@@ -4953,6 +4957,12 @@ components:
     EmailEncryption:
       type: string
       enum: [none, starttls, tls]
+    Locale:
+      type: string
+      description: >-
+        A language of the panel (ISO 639-1). The list is internal/locale/locale.go; adding a
+        language there, here and in both translation folders is checked by the tests.
+      enum: [en, ru, de, zh]
     EmailSettings:
       type: object
       required: [source, enabled, host, port, username, password_set, from, encryption, insecure_skip_verify, default_locale, password_reset_available]
@@ -4969,7 +4979,7 @@ components:
         from: { type: string }
         encryption: { $ref: "#/components/schemas/EmailEncryption" }
         insecure_skip_verify: { type: boolean }
-        default_locale: { type: string, enum: [en, ru, de, zh] }
+        default_locale: { $ref: "#/components/schemas/Locale" }
         password_reset_available: { type: boolean }
     EmailSettingsInput:
       type: object
@@ -4982,13 +4992,13 @@ components:
         from: { type: string, description: 'Sender, e.g. "Panel <panel@example.com>".' }
         encryption: { $ref: "#/components/schemas/EmailEncryption" }
         insecure_skip_verify: { type: boolean }
-        default_locale: { type: string, enum: [en, ru, de, zh] }
+        default_locale: { $ref: "#/components/schemas/Locale" }
     TestEmailRequest:
       type: object
       additionalProperties: false
       properties:
         to: { type: string, description: "Recipient (default: my address)." }
-        locale: { type: string, enum: [en, ru, de, zh] }
+        locale: { $ref: "#/components/schemas/Locale" }
     TestEmailResult:
       type: object
       required: [to]
@@ -5141,7 +5151,10 @@ components:
         email_2fa_enabled: { type: boolean, description: E-mailed sign-in codes are on (used when TOTP is off). }
         email_2fa_required: { type: boolean, description: Admin policy requires e-mail codes for accounts without TOTP (verified address). }
         email_available: { type: boolean, description: SMTP is configured. }
-        locale: { type: [string, "null"], enum: [en, ru, de, zh, null] }
+        locale:
+          oneOf:
+            - $ref: "#/components/schemas/Locale"
+            - type: "null"
     PasskeyCeremony:
       type: object
       required: [ceremony_id, options]

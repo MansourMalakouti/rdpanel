@@ -8,10 +8,12 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/bropines/rdpanel/internal/events"
@@ -148,6 +150,84 @@ func (s *Service) Run(ctx context.Context) {
 	}
 }
 
+type targetFormat uint8
+
+const (
+	formatGeneric targetFormat = iota
+	formatDiscord
+	formatSlack
+	formatNtfy
+)
+
+// detectTarget inspects the webhook URL to determine the payload format and
+// normalized request URL (converting ntfy:// to https://).
+func detectTarget(raw string) (format targetFormat, reqURL string) {
+	reqURL = raw
+	u, err := url.Parse(raw)
+	if err != nil {
+		return formatGeneric, reqURL
+	}
+	scheme := strings.ToLower(u.Scheme)
+	host := strings.ToLower(u.Hostname())
+	switch {
+	case (host == "discord.com" || host == "discordapp.com") && strings.HasPrefix(u.Path, "/api/webhooks/"):
+		return formatDiscord, reqURL
+	case host == "hooks.slack.com" || host == "hooks.slack-gov.com":
+		return formatSlack, reqURL
+	case scheme == "ntfy":
+		uCopy := *u
+		uCopy.Scheme = "https"
+		return formatNtfy, uCopy.String()
+	case host == "ntfy.sh":
+		return formatNtfy, reqURL
+	default:
+		return formatGeneric, reqURL
+	}
+}
+
+func formatAlert(ev events.Event) (title, body, priority string) {
+	switch d := ev.Data.(type) {
+	case events.Approval:
+		var b strings.Builder
+		fmt.Fprintf(&b, "Approval requested by %s (%s)\n%s\n", d.Requester, d.Level, d.Summary)
+		fmt.Fprintf(&b, "Devices: %d. Expires %s UTC.", d.Targets, d.ExpiresAt.UTC().Format("2006-01-02 15:04"))
+		if d.URL != "" {
+			b.WriteString("\nDecide in the panel: " + d.URL)
+		}
+		title = "Approval requested"
+		if d.Level != "" {
+			title = fmt.Sprintf("Approval requested (%s)", d.Level)
+		}
+		return title, b.String(), "high"
+	case events.Health:
+		msg := fmt.Sprintf("%s is down", d.Component)
+		if d.Error != "" {
+			msg += ": " + d.Error
+		}
+		prio := "urgent"
+		if d.Up {
+			msg = fmt.Sprintf("%s is up", d.Component)
+			prio = "default"
+		}
+		return fmt.Sprintf("%s health alert", d.Component), msg, prio
+	case events.RelayState:
+		msg := fmt.Sprintf("Relay %s is %s", d.Name, d.Health)
+		if d.Error != "" {
+			msg += ": " + d.Error
+		}
+		prio := "default"
+		switch d.Health {
+		case "offline":
+			prio = "urgent"
+		case "degraded":
+			prio = "high"
+		}
+		return fmt.Sprintf("Relay %s is %s", d.Name, d.Health), msg, prio
+	default:
+		return fmt.Sprintf("RD Panel: %s", ev.Type), fmt.Sprintf("Event %s", ev.Type), "default"
+	}
+}
+
 func (s *Service) dispatch(ctx context.Context, ev events.Event) {
 	target, secret := s.cfg.URL, s.cfg.Secret
 	if s.cfg.Resolve != nil {
@@ -156,27 +236,65 @@ func (s *Service) dispatch(ctx context.Context, ev events.Event) {
 	if target == "" {
 		return
 	}
-	body, err := json.Marshal(Payload{
-		Event:     string(ev.Type),
-		Timestamp: ev.Time.UTC(),
-		Data:      ev.Data,
-	})
+
+	kind, reqTarget := detectTarget(target)
+
+	var (
+		body        []byte
+		contentType = "application/json"
+		err         error
+		ntfyTitle   string
+		ntfyPrio    string
+	)
+
+	switch kind {
+	case formatDiscord:
+		_, msg, _ := formatAlert(ev)
+		body, err = json.Marshal(struct {
+			Content string `json:"content"`
+		}{Content: msg})
+	case formatSlack:
+		_, msg, _ := formatAlert(ev)
+		body, err = json.Marshal(struct {
+			Text string `json:"text"`
+		}{Text: msg})
+	case formatNtfy:
+		var msg string
+		ntfyTitle, msg, ntfyPrio = formatAlert(ev)
+		body = []byte(msg)
+		contentType = "text/plain; charset=utf-8"
+	default:
+		body, err = json.Marshal(Payload{
+			Event:     string(ev.Type),
+			Timestamp: ev.Time.UTC(),
+			Data:      ev.Data,
+		})
+	}
 	if err != nil {
 		s.log.Warn("webhook: marshal error", slog.Any("err", err))
 		return
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(body))
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, reqTarget, bytes.NewReader(body))
 	if err != nil {
 		s.log.Warn("webhook: request error", slog.String("url", SafeURL(target)), slog.String("err", safeErr(err)))
 		return
 	}
-	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Content-Type", contentType)
 	req.Header.Set("User-Agent", "rdpanel-webhook/1.0")
-	ts := s.cfg.Now().Unix()
-	req.Header.Set(HeaderTimestamp, strconv.FormatInt(ts, 10))
-	if secret != "" {
-		req.Header.Set(HeaderSignature, Sign(secret, ts, body))
+
+	switch kind {
+	case formatNtfy:
+		req.Header.Set("Title", ntfyTitle)
+		req.Header.Set("Priority", ntfyPrio)
+	case formatGeneric:
+		ts := s.cfg.Now().Unix()
+		req.Header.Set(HeaderTimestamp, strconv.FormatInt(ts, 10))
+		if secret != "" {
+			req.Header.Set(HeaderSignature, Sign(secret, ts, body))
+		}
 	}
+
 	resp, err := s.client.Do(req)
 	if err != nil {
 		s.log.Warn("webhook: send error", slog.String("url", SafeURL(target)), slog.String("err", safeErr(err)))

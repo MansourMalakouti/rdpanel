@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
@@ -210,4 +211,272 @@ func TestWebhookResolve(t *testing.T) {
 	if len(hits) != 1 || !strings.HasPrefix(hits[0], "/a sha256=") {
 		t.Fatalf("hits: %v", hits)
 	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
+	return f(r)
+}
+
+func TestWebhookServiceFormats(t *testing.T) {
+	expires := time.Date(2026, 12, 12, 20, 0, 0, 0, time.UTC)
+	relayOffline := events.Event{
+		Type: events.RelayHealth,
+		Time: expires,
+		Data: events.RelayState{
+			ID:     2,
+			Name:   "relay-2",
+			Health: "offline",
+			Error:  "connection refused",
+		},
+	}
+	relayDegraded := events.Event{
+		Type: events.RelayHealth,
+		Time: expires,
+		Data: events.RelayState{
+			ID:     3,
+			Name:   "relay-3",
+			Health: "degraded",
+		},
+	}
+	hbbsDown := events.Event{
+		Type: events.HBBSHealth,
+		Time: expires,
+		Data: events.Health{
+			Component: "hbbs",
+			Up:        false,
+			Error:     "timeout",
+		},
+	}
+	approvalReq := events.Event{
+		Type: events.ApprovalRequested,
+		Time: expires,
+		Data: events.Approval{
+			ID:        "apr_1",
+			Status:    "pending",
+			Summary:   "fleet_exec",
+			Level:     "high",
+			Requester: "alice",
+			Targets:   3,
+			ExpiresAt: expires,
+			URL:       "https://panel.example.com/approvals/apr_1",
+		},
+	}
+
+	t.Run("discord.com and discordapp.com", func(t *testing.T) {
+		for _, targetURL := range []string{
+			"https://discord.com/api/webhooks/123456/secret-token",
+			"https://discordapp.com/api/webhooks/123456/secret-token",
+		} {
+			var gotReq *http.Request
+			var gotBody []byte
+			client := &http.Client{
+				Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+					gotReq = r
+					gotBody, _ = io.ReadAll(r.Body)
+					return &http.Response{StatusCode: http.StatusNoContent, Body: io.NopCloser(strings.NewReader(""))}, nil
+				}),
+			}
+			svc := New(Config{URL: targetURL, Secret: "ignored-secret", Client: client})
+			svc.dispatch(context.Background(), relayOffline)
+
+			if gotReq == nil {
+				t.Fatalf("no request sent for %s", targetURL)
+			}
+			if gotReq.URL.String() != targetURL {
+				t.Errorf("request URL = %q, want %q", gotReq.URL.String(), targetURL)
+			}
+			if ct := gotReq.Header.Get("Content-Type"); ct != "application/json" {
+				t.Errorf("Content-Type = %q, want application/json", ct)
+			}
+			if sig := gotReq.Header.Get(HeaderSignature); sig != "" {
+				t.Errorf("unexpected %s header on discord webhook: %q", HeaderSignature, sig)
+			}
+			var body struct {
+				Content string `json:"content"`
+			}
+			if err := json.Unmarshal(gotBody, &body); err != nil {
+				t.Fatalf("unmarshal discord body: %v (%s)", err, gotBody)
+			}
+			want := "Relay relay-2 is offline: connection refused"
+			if body.Content != want {
+				t.Errorf("discord content = %q, want %q", body.Content, want)
+			}
+		}
+	})
+
+	t.Run("discord non-webhook path uses generic format", func(t *testing.T) {
+		var gotBody []byte
+		var gotReq *http.Request
+		client := &http.Client{
+			Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				gotReq = r
+				gotBody, _ = io.ReadAll(r.Body)
+				return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(""))}, nil
+			}),
+		}
+		svc := New(Config{
+			URL:    "https://discord.com/other/endpoint",
+			Secret: "s3cr3t",
+			Client: client,
+			Now:    func() time.Time { return time.Unix(1792152000, 0) },
+		})
+		svc.dispatch(context.Background(), hbbsDown)
+
+		var p Payload
+		if err := json.Unmarshal(gotBody, &p); err != nil {
+			t.Fatalf("unmarshal generic payload: %v", err)
+		}
+		if p.Event != string(events.HBBSHealth) {
+			t.Errorf("event = %q, want %q", p.Event, events.HBBSHealth)
+		}
+		if gotReq.Header.Get(HeaderSignature) == "" || gotReq.Header.Get(HeaderTimestamp) != "1792152000" {
+			t.Errorf("missing generic signature/timestamp headers: %v", gotReq.Header)
+		}
+	})
+
+	t.Run("slack hooks", func(t *testing.T) {
+		for _, targetURL := range []string{
+			"https://hooks.slack.com/services/T000/B000/XXXX",
+			"https://hooks.slack-gov.com/services/T000/B000/YYYY",
+		} {
+			var gotReq *http.Request
+			var gotBody []byte
+			client := &http.Client{
+				Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+					gotReq = r
+					gotBody, _ = io.ReadAll(r.Body)
+					return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader("ok"))}, nil
+				}),
+			}
+			svc := New(Config{URL: targetURL, Client: client})
+			svc.dispatch(context.Background(), hbbsDown)
+
+			if gotReq == nil {
+				t.Fatalf("no request sent for %s", targetURL)
+			}
+			if ct := gotReq.Header.Get("Content-Type"); ct != "application/json" {
+				t.Errorf("Content-Type = %q, want application/json", ct)
+			}
+			var body struct {
+				Text string `json:"text"`
+			}
+			if err := json.Unmarshal(gotBody, &body); err != nil {
+				t.Fatalf("unmarshal slack body: %v (%s)", err, gotBody)
+			}
+			want := "hbbs is down: timeout"
+			if body.Text != want {
+				t.Errorf("slack text = %q, want %q", body.Text, want)
+			}
+		}
+	})
+
+	t.Run("ntfy.sh and ntfy scheme", func(t *testing.T) {
+		cases := []struct {
+			name         string
+			targetURL    string
+			wantReqURL   string
+			ev           events.Event
+			wantTitle    string
+			wantPriority string
+			wantBodySub  string
+		}{
+			{
+				name:         "ntfy.sh urgent relay offline",
+				targetURL:    "https://ntfy.sh/rdpanel-alerts",
+				wantReqURL:   "https://ntfy.sh/rdpanel-alerts",
+				ev:           relayOffline,
+				wantTitle:    "Relay relay-2 is offline",
+				wantPriority: "urgent",
+				wantBodySub:  "Relay relay-2 is offline: connection refused",
+			},
+			{
+				name:         "ntfy:// scheme converted to https:// high priority degraded",
+				targetURL:    "ntfy://ntfy.example.com/ops-topic?token=tk_123",
+				wantReqURL:   "https://ntfy.example.com/ops-topic?token=tk_123",
+				ev:           relayDegraded,
+				wantTitle:    "Relay relay-3 is degraded",
+				wantPriority: "high",
+				wantBodySub:  "Relay relay-3 is degraded",
+			},
+			{
+				name:         "ntfy approval requested",
+				targetURL:    "https://ntfy.sh/rdpanel-approvals",
+				wantReqURL:   "https://ntfy.sh/rdpanel-approvals",
+				ev:           approvalReq,
+				wantTitle:    "Approval requested (high)",
+				wantPriority: "high",
+				wantBodySub:  "Approval requested by alice (high)\nfleet_exec\nDevices: 3. Expires 2026-12-12 20:00 UTC.\nDecide in the panel: https://panel.example.com/approvals/apr_1",
+			},
+			{
+				name:         "ntfy default priority",
+				targetURL:    "ntfy://ntfy.example.com/general",
+				wantReqURL:   "https://ntfy.example.com/general",
+				ev:           events.Event{Type: events.DeviceUpdated, Time: expires, Data: events.DeviceUpdate{ID: "dev1"}},
+				wantTitle:    "RD Panel: device.updated",
+				wantPriority: "default",
+				wantBodySub:  "Event device.updated",
+			},
+		}
+
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				var gotReq *http.Request
+				var gotBody []byte
+				client := &http.Client{
+					Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+						gotReq = r
+						gotBody, _ = io.ReadAll(r.Body)
+						return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(""))}, nil
+					}),
+				}
+				svc := New(Config{URL: tc.targetURL, Client: client})
+				svc.dispatch(context.Background(), tc.ev)
+
+				if gotReq == nil {
+					t.Fatal("no request sent")
+				}
+				if gotReq.URL.String() != tc.wantReqURL {
+					t.Errorf("request URL = %q, want %q", gotReq.URL.String(), tc.wantReqURL)
+				}
+				if ct := gotReq.Header.Get("Content-Type"); ct != "text/plain; charset=utf-8" {
+					t.Errorf("Content-Type = %q, want text/plain; charset=utf-8", ct)
+				}
+				if title := gotReq.Header.Get("Title"); title != tc.wantTitle {
+					t.Errorf("Title = %q, want %q", title, tc.wantTitle)
+				}
+				if prio := gotReq.Header.Get("Priority"); prio != tc.wantPriority {
+					t.Errorf("Priority = %q, want %q", prio, tc.wantPriority)
+				}
+				if string(gotBody) != tc.wantBodySub {
+					t.Errorf("body = %q, want %q", string(gotBody), tc.wantBodySub)
+				}
+			})
+		}
+	})
+
+	t.Run("ntfy error logging strips token", func(t *testing.T) {
+		var buf bytes.Buffer
+		client := &http.Client{
+			Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				return nil, errors.New("connection refused")
+			}),
+		}
+		svc := New(Config{
+			URL:    "ntfy://ntfy.example.com/secret-topic?token=supersecret999",
+			Log:    slog.New(slog.NewTextHandler(&buf, nil)),
+			Client: client,
+		})
+		svc.dispatch(context.Background(), hbbsDown)
+		out := buf.String()
+		if !strings.Contains(out, "ntfy://ntfy.example.com") {
+			t.Errorf("expected SafeURL in log, got %s", out)
+		}
+		for _, leak := range []string{"secret-topic", "supersecret999"} {
+			if strings.Contains(out, leak) {
+				t.Errorf("log leaks %q: %s", leak, out)
+			}
+		}
+	})
 }

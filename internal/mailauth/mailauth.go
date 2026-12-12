@@ -27,6 +27,7 @@ import (
 
 	"github.com/bropines/rdpanel/internal/config"
 	"github.com/bropines/rdpanel/internal/crypto"
+	"github.com/bropines/rdpanel/internal/locale"
 	rdmail "github.com/bropines/rdpanel/internal/mail"
 	"github.com/bropines/rdpanel/internal/store"
 )
@@ -315,16 +316,16 @@ func (s *Service) SaveStored(ctx context.Context, in SMTPInput, actor *int64) er
 
 // DefaultLocale returns the panel's e-mail language.
 func (s *Service) DefaultLocale(ctx context.Context) string {
-	l, _ := store.GetOr(ctx, s.st.Settings, SettingDefaultLocale, rdmail.DefaultLocale)
-	if l = rdmail.NormalizeLocale(l); l == "" {
-		l = rdmail.DefaultLocale
+	l, _ := store.GetOr(ctx, s.st.Settings, SettingDefaultLocale, locale.Default)
+	if l = locale.Normalize(l); l == "" {
+		l = locale.Default
 	}
 	return l
 }
 
 func (s *Service) localeOf(ctx context.Context, u *store.User) string {
 	if u != nil {
-		if l := rdmail.NormalizeLocale(u.Locale); l != "" {
+		if l := locale.Normalize(u.Locale); l != "" {
 			return l
 		}
 	}
@@ -340,7 +341,7 @@ func (s *Service) title(ctx context.Context) string {
 }
 
 // send renders kind and delivers it to addr.
-func (s *Service) send(ctx context.Context, kind rdmail.Kind, locale, addr string, d rdmail.Data) error {
+func (s *Service) send(ctx context.Context, kind rdmail.Kind, lang, addr string, d rdmail.Data) error {
 	cfg, _, err := s.SMTP(ctx)
 	if err != nil {
 		return err
@@ -349,7 +350,7 @@ func (s *Service) send(ctx context.Context, kind rdmail.Kind, locale, addr strin
 		return ErrDisabled
 	}
 	d.Title = s.title(ctx)
-	msg, err := rdmail.Render(kind, locale, d)
+	msg, err := rdmail.Render(kind, lang, d)
 	if err != nil {
 		return err
 	}
@@ -362,13 +363,13 @@ func (s *Service) send(ctx context.Context, kind rdmail.Kind, locale, addr strin
 }
 
 // SendTest delivers the test message to addr (admin "Send test e-mail").
-func (s *Service) SendTest(ctx context.Context, addr, locale string) error {
-	if l := rdmail.NormalizeLocale(locale); l != "" {
-		locale = l
+func (s *Service) SendTest(ctx context.Context, addr, lang string) error {
+	if l := locale.Normalize(lang); l != "" {
+		lang = l
 	} else {
-		locale = s.DefaultLocale(ctx)
+		lang = s.DefaultLocale(ctx)
 	}
-	return s.send(ctx, rdmail.KindTest, locale, addr, rdmail.Data{})
+	return s.send(ctx, rdmail.KindTest, lang, addr, rdmail.Data{})
 }
 
 // ---- one-time codes ----

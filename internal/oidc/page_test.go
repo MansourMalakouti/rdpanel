@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/bropines/rdpanel/internal/locale"
 )
 
 func TestResultPage(t *testing.T) {
@@ -61,28 +63,27 @@ func TestResultPage(t *testing.T) {
 // TestPageLangsComplete: every language of the client sign-in pages has all
 // strings, and Accept-Language picks it.
 func TestPageLangsComplete(t *testing.T) {
-	for code, l := range pageLangs {
+	for _, code := range locale.Supported() {
+		l := locale.For(code).OIDC
 		for name, v := range map[string]string{
-			"result.Lang": l.result.Lang, "result.Title": l.result.Title, "result.Body": l.result.Body,
-			"result.Button": l.result.Button, "result.Hint": l.result.Hint, "failTitle": l.failTitle, "failHint": l.failHint,
-			"confirm.Lang": l.confirm.Lang, "confirm.Title": l.confirm.Title, "confirm.Intro": l.confirm.Intro,
-			"confirm.AccountLabel": l.confirm.AccountLabel, "confirm.DeviceLabel": l.confirm.DeviceLabel,
-			"confirm.IDLabel": l.confirm.IDLabel, "confirm.CodeLabel": l.confirm.CodeLabel,
-			"confirm.Approve": l.confirm.Approve, "confirm.Cancel": l.confirm.Cancel,
+			"Lang": l.Lang, "Title": l.Title, "Body": l.Body,
+			"Button": l.Button, "Hint": l.Hint, "FailTitle": l.FailTitle, "FailHint": l.FailHint,
+			"Confirm.Title": l.Confirm.Title, "Confirm.Intro": l.Confirm.Intro,
+			"Confirm.AccountLabel": l.Confirm.AccountLabel, "Confirm.DeviceLabel": l.Confirm.DeviceLabel,
+			"Confirm.IDLabel": l.Confirm.IDLabel, "Confirm.CodeLabel": l.Confirm.CodeLabel,
+			"Confirm.Approve": l.Confirm.Approve, "Confirm.Cancel": l.Confirm.Cancel,
 		} {
 			if v == "" {
 				t.Errorf("%s: %s is empty", code, name)
 			}
 		}
-		if !(l.result.Lang == code || strings.HasPrefix(l.result.Lang, code+"-")) || l.confirm.Lang != l.result.Lang {
-			t.Errorf("%s: Lang = %q/%q", code, l.result.Lang, l.confirm.Lang)
+		if !(l.Lang == code || strings.HasPrefix(l.Lang, code+"-")) {
+			t.Errorf("%s: Lang = %q", code, l.Lang)
 		}
-		if strings.Count(l.confirmHint, "%d") != 1 {
-			t.Errorf("%s: confirmHint needs one %%d: %q", code, l.confirmHint)
+		if strings.Count(l.Confirm.Hint, "%d") != 1 {
+			t.Errorf("%s: Confirm.Hint needs one %%d: %q", code, l.Confirm.Hint)
 		}
-		r := httptest.NewRequest(http.MethodGet, "/", nil)
-		r.Header.Set("Accept-Language", "xx-YY, "+code+"-ZZ;q=0.8")
-		if got := preferredLang(r); got != code {
+		if got := locale.Match("xx-YY, " + code + "-ZZ;q=0.8"); got != code {
 			t.Errorf("Accept-Language %s-ZZ picked %q", code, got)
 		}
 	}

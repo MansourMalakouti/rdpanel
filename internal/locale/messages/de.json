@@ -1,0 +1,60 @@
+{
+  "mail": {
+    "test": {
+      "subject": "Test-E-Mail von {{.Title}}",
+      "lines": [
+        "Dies ist eine Testnachricht von {{.Title}}.",
+        "Wenn Sie sie erhalten haben, ist der E-Mail-Versand richtig eingerichtet."
+      ]
+    },
+    "verify_email": {
+      "subject": "{{.Code}} ist Ihr Bestätigungscode für {{.Title}}",
+      "lines": [
+        "Hallo {{.Username}},",
+        "mit diesem Code bestätigen Sie Ihre E-Mail-Adresse:",
+        "{{code .Code}}",
+        "Der Code ist {{.Minutes}} Minuten gültig. Wenn Sie ihn nicht angefordert haben, ignorieren Sie diese Nachricht."
+      ]
+    },
+    "login_code": {
+      "subject": "{{.Code}} ist Ihr Anmeldecode für {{.Title}}",
+      "lines": [
+        "Hallo {{.Username}},",
+        "Ihr Anmeldecode:",
+        "{{code .Code}}",
+        "Der Code ist {{.Minutes}} Minuten gültig.{{if .IP}} Angefordert von {{.IP}}.{{end}}",
+        "Waren Sie das nicht, ändern Sie Ihr Passwort: Jemand kennt es."
+      ]
+    },
+    "password_reset": {
+      "subject": "Passwort für {{.Title}} zurücksetzen",
+      "lines": [
+        "Hallo {{.Username}},",
+        "jemand (hoffentlich Sie) möchte das Passwort Ihres Kontos zurücksetzen{{if .IP}}, angefordert von {{.IP}}{{end}}. Über diesen Link wählen Sie ein neues Passwort:",
+        "{{link .Link}}",
+        "Der Link funktioniert einmal und ist {{.Minutes}} Minuten gültig. Nach dem Zurücksetzen werden alle Sitzungen abgemeldet.",
+        "Haben Sie das nicht angefordert, ignorieren Sie diese Nachricht: Ihr Passwort bleibt unverändert."
+      ]
+    }
+  },
+  "oidc": {
+    "lang": "de",
+    "title": "Angemeldet",
+    "body": "Sie sind bei RustDesk angemeldet.",
+    "button": "Zurück zu RustDesk",
+    "hint": "Sie können diesen Tab schließen.",
+    "fail_title": "Anmeldung fehlgeschlagen",
+    "fail_hint": "Kehren Sie zu RustDesk zurück und versuchen Sie es erneut.",
+    "confirm": {
+      "title": "Bei RustDesk anmelden?",
+      "intro": "Ein RustDesk-Client möchte sich mit Ihrem Konto anmelden. Fahren Sie nur fort, wenn Sie diese Anmeldung auf diesem Gerät selbst gestartet haben.",
+      "account_label": "Konto",
+      "device_label": "Gerät",
+      "id_label": "RustDesk-ID",
+      "code_label": "Code aus Ihrer Authenticator-App",
+      "approve": "Anmelden",
+      "cancel": "Abbrechen",
+      "hint": "Wenn Sie das nicht waren, brechen Sie ab. Diese Anfrage läuft in %d Min. ab."
+    }
+  }
+}

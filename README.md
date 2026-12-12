@@ -301,7 +301,7 @@ The database schema is documented in [`docs/schema.md`](docs/schema.md).
 Thanks to everyone who contributed to RD Panel:
 - [Musiker15](https://github.com/Musiker15) — German locale, active relay sessions, RustDesk client theme, community health files
 - [denystoneone1](https://github.com/denystoneone1) — argon2id concurrency limit and reset token check
-- [Infinifar](https://github.com/Infinifar) — Simplified Chinese locale
+- [Infinifar](https://github.com/Infinifar) — Simplified Chinese locale (#45, #49)
 - [ALERTua](https://github.com/ALERTua) — Telegram forum topic alerts
 
 ## License
@@ -310,3 +310,5 @@ The panel is AGPL-3.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). The hbbs/
 bundled in the container image are AGPL-3.0 (source:
 [bropines/rustdesk-server](https://github.com/bropines/rustdesk-server)). RD Panel is an
 independent project, not affiliated with or endorsed by RustDesk / Purslane Ltd.
+
+For commercial, proprietary, or closed-source SaaS licensing, please contact bropines@gmail.com.

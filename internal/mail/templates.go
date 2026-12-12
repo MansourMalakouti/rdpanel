@@ -4,9 +4,10 @@ import (
 	"bytes"
 	"fmt"
 	htmltemplate "html/template"
-	"sort"
 	"strings"
 	texttemplate "text/template"
+
+	"github.com/bropines/rdpanel/internal/locale"
 )
 
 // Kind selects a transactional template.
@@ -19,46 +20,6 @@ const (
 	KindLoginCode     Kind = "login_code"
 	KindPasswordReset Kind = "password_reset"
 )
-
-// Locales with templates; anything else falls back to DefaultLocale. A new
-// language is one more entry in templates below (plus the locale enums in
-// api/openapi.yaml and EMAIL_LANGUAGES in web/src/i18n/languages.ts).
-const (
-	LocaleEN      = "en"
-	LocaleRU      = "ru"
-	LocaleDE      = "de"
-	LocaleZH      = "zh"
-	DefaultLocale = LocaleEN
-)
-
-// NormalizeLocale maps "ru-RU", "DE" etc. to a supported locale ("" when
-// unsupported).
-func NormalizeLocale(s string) string {
-	s = strings.ToLower(strings.TrimSpace(s))
-	if i := strings.IndexAny(s, "-_"); i > 0 {
-		s = s[:i]
-	}
-	if _, ok := templates[s]; ok {
-		return s
-	}
-	return ""
-}
-
-// Locales lists the languages e-mails can be written in, sorted.
-func Locales() []string {
-	out := make([]string, 0, len(templates))
-	for l := range templates {
-		out = append(out, l)
-	}
-	sort.Strings(out)
-	return out
-}
-
-// IsLocale reports whether s is exactly a supported locale code ("en", not "en-US").
-func IsLocale(s string) bool {
-	_, ok := templates[s]
-	return ok
-}
 
 // Data fills a template.
 type Data struct {
@@ -73,119 +34,6 @@ type Data struct {
 	Minutes int
 	// IP is the client address that triggered the e-mail.
 	IP string
-}
-
-type tmpl struct {
-	subject string
-	// lines are paragraphs; {{.X}} placeholders. The HTML part escapes data.
-	lines []string
-}
-
-var templates = map[string]map[Kind]tmpl{
-	LocaleEN: {
-		KindTest: {"Test e-mail from {{.Title}}", []string{
-			"This is a test message from {{.Title}}.",
-			"If you received it, outgoing e-mail is configured correctly.",
-		}},
-		KindVerifyEmail: {"{{.Code}} is your {{.Title}} verification code", []string{
-			"Hello {{.Username}},",
-			"Use this code to verify your e-mail address:",
-			"{{code .Code}}",
-			"The code expires in {{.Minutes}} minutes. If you did not request it, ignore this message.",
-		}},
-		KindLoginCode: {"{{.Code}} is your {{.Title}} sign-in code", []string{
-			"Hello {{.Username}},",
-			"Your sign-in code:",
-			"{{code .Code}}",
-			"The code expires in {{.Minutes}} minutes.{{if .IP}} Requested from {{.IP}}.{{end}}",
-			"If this was not you, change your password: someone knows it.",
-		}},
-		KindPasswordReset: {"Reset your {{.Title}} password", []string{
-			"Hello {{.Username}},",
-			"Someone (hopefully you) asked to reset the password of your account{{if .IP}} from {{.IP}}{{end}}. Open this link to choose a new password:",
-			"{{link .Link}}",
-			"The link works once and expires in {{.Minutes}} minutes. All sessions will be signed out after the reset.",
-			"If you did not ask for this, ignore this message: your password stays the same.",
-		}},
-	},
-	LocaleRU: {
-		KindTest: {"Тестовое письмо от {{.Title}}", []string{
-			"Это тестовое письмо от {{.Title}}.",
-			"Если вы его получили, отправка почты настроена правильно.",
-		}},
-		KindVerifyEmail: {"{{.Code}} — код подтверждения {{.Title}}", []string{
-			"Здравствуйте, {{.Username}}!",
-			"Код для подтверждения адреса электронной почты:",
-			"{{code .Code}}",
-			"Код действует {{.Minutes}} минут. Если вы его не запрашивали, просто проигнорируйте это письмо.",
-		}},
-		KindLoginCode: {"{{.Code}} — код входа в {{.Title}}", []string{
-			"Здравствуйте, {{.Username}}!",
-			"Ваш код для входа:",
-			"{{code .Code}}",
-			"Код действует {{.Minutes}} минут.{{if .IP}} Запрос с адреса {{.IP}}.{{end}}",
-			"Если это были не вы, смените пароль: он известен кому-то ещё.",
-		}},
-		KindPasswordReset: {"Сброс пароля {{.Title}}", []string{
-			"Здравствуйте, {{.Username}}!",
-			"Кто-то (надеемся, вы) запросил сброс пароля вашей учётной записи{{if .IP}} с адреса {{.IP}}{{end}}. Откройте ссылку, чтобы задать новый пароль:",
-			"{{link .Link}}",
-			"Ссылка одноразовая и действует {{.Minutes}} минут. После сброса все сеансы будут завершены.",
-			"Если вы не запрашивали сброс, проигнорируйте письмо: пароль останется прежним.",
-		}},
-	},
-	LocaleDE: {
-		KindTest: {"Test-E-Mail von {{.Title}}", []string{
-			"Dies ist eine Testnachricht von {{.Title}}.",
-			"Wenn Sie sie erhalten haben, ist der E-Mail-Versand richtig eingerichtet.",
-		}},
-		KindVerifyEmail: {"{{.Code}} ist Ihr Bestätigungscode für {{.Title}}", []string{
-			"Hallo {{.Username}},",
-			"mit diesem Code bestätigen Sie Ihre E-Mail-Adresse:",
-			"{{code .Code}}",
-			"Der Code ist {{.Minutes}} Minuten gültig. Wenn Sie ihn nicht angefordert haben, ignorieren Sie diese Nachricht.",
-		}},
-		KindLoginCode: {"{{.Code}} ist Ihr Anmeldecode für {{.Title}}", []string{
-			"Hallo {{.Username}},",
-			"Ihr Anmeldecode:",
-			"{{code .Code}}",
-			"Der Code ist {{.Minutes}} Minuten gültig.{{if .IP}} Angefordert von {{.IP}}.{{end}}",
-			"Waren Sie das nicht, ändern Sie Ihr Passwort: Jemand kennt es.",
-		}},
-		KindPasswordReset: {"Passwort für {{.Title}} zurücksetzen", []string{
-			"Hallo {{.Username}},",
-			"jemand (hoffentlich Sie) möchte das Passwort Ihres Kontos zurücksetzen{{if .IP}}, angefordert von {{.IP}}{{end}}. Über diesen Link wählen Sie ein neues Passwort:",
-			"{{link .Link}}",
-			"Der Link funktioniert einmal und ist {{.Minutes}} Minuten gültig. Nach dem Zurücksetzen werden alle Sitzungen abgemeldet.",
-			"Haben Sie das nicht angefordert, ignorieren Sie diese Nachricht: Ihr Passwort bleibt unverändert.",
-		}},
-	},
-	LocaleZH: {
-		KindTest: {"{{.Title}} 测试邮件", []string{
-			"这是一封由 {{.Title}} 发送的测试邮件。",
-			"收到此邮件即表明发送设置有效。",
-		}},
-		KindVerifyEmail: {"{{.Title}} 邮箱验证码：{{.Code}}", []string{
-			"{{.Username}}，您好！",
-			"请使用以下验证码验证您的邮箱地址：",
-			"{{code .Code}}",
-			"验证码在 {{.Minutes}} 分钟内有效。如果您没有请求验证码，请忽略此邮件。",
-		}},
-		KindLoginCode: {"{{.Title}} 登录验证码：{{.Code}}", []string{
-			"{{.Username}}，您好！",
-			"您的登录验证码：",
-			"{{code .Code}}",
-			"验证码在 {{.Minutes}} 分钟内有效。{{if .IP}}请求来自 {{.IP}}。{{end}}",
-			"如果这不是您发起的登录，请立即修改密码，您的密码可能已泄露。",
-		}},
-		KindPasswordReset: {"重置您的 {{.Title}} 密码", []string{
-			"{{.Username}}，您好！",
-			"我们收到了您的账户密码重置请求{{if .IP}}（来自 {{.IP}}）{{end}}。请打开以下链接设置新密码：",
-			"{{link .Link}}",
-			"链接仅可使用一次，在 {{.Minutes}} 分钟内有效。重置后，所有会话都将退出登录。",
-			"如果您没有请求重置密码，请忽略此邮件，您的密码将保持不变。",
-		}},
-	},
 }
 
 var textFuncs = texttemplate.FuncMap{
@@ -204,24 +52,22 @@ var htmlFuncs = htmltemplate.FuncMap{
 	},
 }
 
-// Render builds the subject and bodies of kind in locale (fallback: en).
-func Render(kind Kind, locale string, d Data) (Message, error) {
-	set := templates[NormalizeLocale(locale)]
-	if set == nil {
-		set = templates[DefaultLocale]
-	}
-	t, ok := set[kind]
+// Render builds the subject and bodies of kind in lang, a language tag
+// ("ru", "ru-RU"); unsupported languages get locale.Default. The texts are in
+// internal/locale/messages.
+func Render(kind Kind, lang string, d Data) (Message, error) {
+	t, ok := locale.For(lang).Mail[string(kind)]
 	if !ok {
 		return Message{}, fmt.Errorf("mail: unknown template %q", kind)
 	}
 	var m Message
 	var err error
-	if m.Subject, err = execText(t.subject, d); err != nil {
+	if m.Subject, err = execText(t.Subject, d); err != nil {
 		return Message{}, err
 	}
 	var text, html strings.Builder
 	html.WriteString(`<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222">`)
-	for _, line := range t.lines {
+	for _, line := range t.Lines {
 		s, err := execText(line, d)
 		if err != nil {
 			return Message{}, err
