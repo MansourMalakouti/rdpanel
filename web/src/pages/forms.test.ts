@@ -267,6 +267,29 @@ describe("panel settings form", () => {
     });
   });
 
+  it("accepts a real Telegram chat id and bot token", () => {
+    expect(
+      settingsSchema.safeParse({
+        ...values,
+        telegram_chat_id: "-1005648700118",
+        telegram_token: "8988855633:AAHSBU7ts1YgetNEoe8NZTFz5RjewBFFSAA",
+      }).success,
+    ).toBe(true);
+    expect(settingsSchema.safeParse({ ...values, telegram_chat_id: "@rdpanel_alerts" }).success).toBe(true);
+    expect(
+      issues(
+        settingsSchema.safeParse({
+          ...values,
+          telegram_chat_id: "chat",
+          telegram_token: "8988855633:short",
+        }),
+      ),
+    ).toEqual({
+      telegram_chat_id: "settings.rt.telegramChatInvalid",
+      telegram_token: "settings.rt.telegramTokenInvalid",
+    });
+  });
+
   it("builds a typed PATCH body", () => {
     const p = toPatch(values);
     expect(p).not.toHaveProperty("public_url");

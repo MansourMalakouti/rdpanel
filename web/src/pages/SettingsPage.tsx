@@ -58,11 +58,11 @@ const webhookUrl = z
   }, "settings.urlInvalid");
 
 /** Telegram chat: a numeric id (negative for groups) or @channel. Exported for tests. */
-export const TELEGRAM_CHAT_RE = /^(-?d{1,20}|@[A-Za-z][A-Za-z0-9_]{4,31})$/;
+export const TELEGRAM_CHAT_RE = /^(-?[0-9]{1,20}|@[A-Za-z][A-Za-z0-9_]{4,31})$/;
 /** Telegram topic of a forum group (message_thread_id). Exported for tests. */
 export const TELEGRAM_THREAD_RE = /^[1-9][0-9]{0,9}$/;
 /** A bot token from @BotFather. */
-export const TELEGRAM_TOKEN_RE = /^d{3,20}:[A-Za-z0-9_-]{30,64}$/;
+export const TELEGRAM_TOKEN_RE = /^[0-9]{3,20}:[A-Za-z0-9_-]{30,64}$/;
 
 const hexColor = z
   .string()
