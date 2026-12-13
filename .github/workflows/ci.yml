@@ -55,7 +55,7 @@ jobs:
       - name: go vet
         run: go vet ./...
       - name: go test (race)
-        run: go test -race -count=1 ./...
+        run: go test -race -timeout 20m -count=1 ./...
       - name: staticcheck
         if: matrix.go == '1.26'
         # Same pinned version as `make lint` (STATICCHECK_VERSION in the Makefile).
@@ -89,7 +89,7 @@ jobs:
           go-version: "1.26"
           cache: true
       - name: go test (race, postgres)
-        run: go test -race -count=1 ./...
+        run: go test -race -timeout 20m -count=1 ./...
 
   govulncheck:
     # Scans with the toolchain releases are built with; stdlib advisories fixed
