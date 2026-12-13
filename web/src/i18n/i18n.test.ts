@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import i18n, { initI18n } from "@/i18n";
-import { findLanguage, htmlLang, LANGUAGES, languageName, matchLanguage, SUPPORTED_LANGUAGES } from "@/i18n/languages";
+import { findLanguage, htmlDir, htmlLang, LANGUAGES, languageName, matchLanguage, SUPPORTED_LANGUAGES } from "@/i18n/languages";
 
 type Tree = { [k: string]: string | Tree };
 
@@ -22,7 +22,7 @@ function keys(tree: Tree, prefix = ""): string[] {
 
 /** Keys with plural suffixes collapsed for comparison across languages. */
 function baseKeys(tree: Tree): string[] {
-  return [...new Set(keys(tree).map((k) => k.replace(PLURAL, "")))].sort();
+  return [...new Set(keys(tree).filter((k) => k !== "meta.dir").map((k) => k.replace(PLURAL, "")))].sort();
 }
 
 describe("locales", () => {
@@ -80,6 +80,8 @@ describe("language list", () => {
     expect(matchLanguage(null, "fr-FR", "ru")).toBe("ru");
     expect(matchLanguage("xx")).toBe("en");
     expect(htmlLang("zh")).toBe("zh-Hans");
+    expect(htmlDir("ar")).toBe("rtl");
+    expect(htmlDir("en")).toBe("ltr");
   });
 
   it("loads another language on demand", async () => {
@@ -88,8 +90,13 @@ describe("language list", () => {
     expect(i18n.resolvedLanguage).toBe("de");
     expect(i18n.t("nav.devices")).toBe((resources.de!.translation.nav as Tree).devices);
     expect(document.documentElement.lang).toBe("de");
+    expect(document.documentElement.dir).toBe("ltr");
+    await i18n.changeLanguage("ar");
+    expect(document.documentElement.lang).toBe("ar");
+    expect(document.documentElement.dir).toBe("rtl");
     await i18n.changeLanguage("zh");
     expect(document.documentElement.lang).toBe("zh-Hans");
+    expect(document.documentElement.dir).toBe("ltr");
     await i18n.changeLanguage("en");
     expect(i18n.t("nav.devices")).toBe("Devices");
   });

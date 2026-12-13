@@ -2,7 +2,7 @@
  * Standalone Swagger UI page served by the backend at /api/v1/docs
  * (web/api-docs.html, a separate Vite entry: nothing here lands in the SPA bundle).
  */
-import { DEFAULT_LANGUAGE, htmlLang, type Language, matchLanguage } from "@/i18n/languages";
+import { DEFAULT_LANGUAGE, htmlDir, htmlLang, type Language, matchLanguage } from "@/i18n/languages";
 import { apiDocs as enStrings } from "@/i18n/locales/en.json";
 import { applyTheme, readStoredTheme } from "@/lib/theme";
 import { translateSwaggerControls } from "./controls";
@@ -76,6 +76,7 @@ export async function mountApiDocs(SwaggerUI: SwaggerUIFactory, doc: Document = 
   const lang = docsLanguage(safeGet("rdpanel-lang"), navigator.language);
   const s = docsStrings(lang);
   doc.documentElement.lang = htmlLang(lang);
+  doc.documentElement.dir = htmlDir(lang);
   doc.title = `${s.title} · RD Panel`;
   const back = doc.getElementById("apidocs-back");
   if (back) back.textContent = `← ${s.back}`;

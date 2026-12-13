@@ -2,7 +2,7 @@ import i18n, { type BackendModule, type ResourceLanguage } from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 
-import { DEFAULT_LANGUAGE, findLanguage, htmlLang, SUPPORTED_LANGUAGES } from "@/i18n/languages";
+import { DEFAULT_LANGUAGE, findLanguage, htmlDir, htmlLang, SUPPORTED_LANGUAGES } from "@/i18n/languages";
 import en from "@/i18n/locales/en.json";
 
 export { DEFAULT_LANGUAGE, LANGUAGES, languageName, matchLanguage, SUPPORTED_LANGUAGES } from "@/i18n/languages";
@@ -44,7 +44,9 @@ let ready: Promise<unknown> | undefined;
 export function initI18n(): Promise<unknown> {
   if (ready) return ready;
   i18n.on("languageChanged", (lng) => {
-    document.documentElement.lang = htmlLang(i18n.resolvedLanguage ?? lng);
+    const resolved = i18n.resolvedLanguage ?? lng;
+    document.documentElement.lang = htmlLang(resolved);
+    document.documentElement.dir = htmlDir(resolved);
   });
   ready = i18n
     .use(localeBackend)

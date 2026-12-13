@@ -14,12 +14,15 @@ export interface LocaleMeta {
   name: string;
   /** BCP 47 tag for <html lang> ("zh-Hans"); defaults to the file name. */
   htmlLang?: string;
+  /** Text direction for <html dir>; defaults to "ltr". */
+  dir?: "ltr" | "rtl";
 }
 
 export interface LanguageInfo {
   code: string;
   name: string;
   htmlLang: string;
+  dir: "ltr" | "rtl";
 }
 
 /** Built in and used for anything a translation lacks. */
@@ -31,9 +34,9 @@ const codeOf = (path: string) => path.replace(/^.*\//, "").replace(/\.json$/, ""
 
 /** Every language, English first, then by code. */
 export const LANGUAGES: readonly LanguageInfo[] = Object.entries(metas)
-  .map(([path, meta]) => {
+  .map(([path, meta]): LanguageInfo => {
     const code = codeOf(path);
-    return { code, name: meta?.name || code, htmlLang: meta?.htmlLang || code };
+    return { code, name: meta?.name || code, htmlLang: meta?.htmlLang || code, dir: meta?.dir === "rtl" ? "rtl" : "ltr" };
   })
   .sort((a, b) => (a.code === DEFAULT_LANGUAGE ? -1 : b.code === DEFAULT_LANGUAGE ? 1 : a.code.localeCompare(b.code)));
 
@@ -76,13 +79,18 @@ export function htmlLang(code: string): string {
   return byCode.get(code)?.htmlLang ?? code;
 }
 
+/** The <html dir> value for a language code, defaulting to "ltr". */
+export function htmlDir(code: string): "ltr" | "rtl" {
+  return byCode.get(code)?.dir ?? "ltr";
+}
+
 /**
  * Languages the server can write e-mails in (internal/mail templates, the
  * locale enums in api/openapi.yaml). Separate from the UI languages: a UI
  * translation does not bring e-mail templates with it.
  */
 export type EmailLanguage = components["schemas"]["EmailSettings"]["default_locale"];
-export const EMAIL_LANGUAGES = ["en", "ru", "de", "zh"] as const satisfies readonly EmailLanguage[];
+export const EMAIL_LANGUAGES = ["en", "ru", "de", "zh", "ar"] as const satisfies readonly EmailLanguage[];
 // Fails to compile when api/openapi.yaml gains an e-mail locale this list lacks.
 const emailLanguagesComplete: Exclude<EmailLanguage, (typeof EMAIL_LANGUAGES)[number]> extends never ? true : never = true;
 void emailLanguagesComplete;

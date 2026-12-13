@@ -20,7 +20,7 @@ const Default = "en"
 
 // supported lists the ISO 639-1 codes, Default first. A code is what the API
 // sends and what users.locale and mail.default_locale store.
-var supported = []string{"en", "ru", "de", "zh"}
+var supported = []string{"en", "ru", "de", "zh", "ar"}
 
 // Supported returns every language code, Default first.
 func Supported() []string { return slices.Clone(supported) }

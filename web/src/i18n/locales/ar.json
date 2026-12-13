@@ -1,7 +1,8 @@
 {
   "meta": {
     "name": "العربية",
-    "htmlLang": "ar"
+    "htmlLang": "ar",
+    "dir": "rtl"
   },
   "app": {
     "title": "RD Panel",
@@ -78,6 +79,9 @@
     "no": "لا",
     "noResults": "لم يُعثر على شيء",
     "refresh": "تحديث",
+    "autoRefresh": "تحديث تلقائي",
+    "autoRefreshOff": "متوقف",
+    "autoRefreshSeconds": "{{seconds}} ث",
     "reset": "إعادة تعيين",
     "retry": "إعادة المحاولة",
     "save": "حفظ",
@@ -1327,6 +1331,18 @@
       "auto": "فارغ: {{value}}",
       "invalid": "أدخل host أو host:port، دون http://",
       "env": "القيم الافتراضية حتى الحفظ هنا:"
+    },
+    "ldapTestResult": {
+      "connected": "تم الاتصال بخادم LDAP والمصادقة بنجاح",
+      "success": "اكتمل اختبار LDAP بنجاح",
+      "decrypt_failed": "تعذّرت قراءة كلمة مرور الربط المحفوظة",
+      "connection_failed": "تعذّر الاتصال بخادم LDAP أو الربط به",
+      "search_failed": "تعذّر البحث في دليل LDAP",
+      "user_not_found": "لم يُعثر على المستخدم في الدليل",
+      "ambiguous_user": "طابق البحث عدة مستخدمين. استخدم مرشحًا يطابق مستخدمًا واحدًا فقط.",
+      "user_bind_connection_failed": "تعذّر الاتصال للتحقق من بيانات اعتماد المستخدم",
+      "invalid_credentials": "رفض خادم LDAP بيانات اعتماد المستخدم",
+      "failed": "فشل اختبار LDAP"
     }
   },
   "security": {
@@ -1941,7 +1957,14 @@
     "pageHint": "يستخدم Try it out جلستك الحالية؛ ويقبل Authorize رمز API شخصيًا (rdp_…).",
     "tokensHint": "استكشف كل نقطة نهاية وجرّبها في توثيق API التفاعلي.",
     "csrfAuto": "يُملأ تلقائيًا من ملف تعريف الارتباط rdpanel_csrf؛ ولا حاجة إليه مع رمز API من نوع Bearer.",
-    "loadFailed": "تعذّر تحميل وصف API (/api/v1/openapi.json)."
+    "loadFailed": "تعذّر تحميل وصف API (/api/v1/openapi.json).",
+    "controls": {
+      "authorize": "تفويض",
+      "tryOut": "تجربة",
+      "cancel": "إلغاء",
+      "reset": "إعادة تعيين",
+      "execute": "تنفيذ"
+    }
   },
   "strategies": {
     "title": "استراتيجيات العملاء",
@@ -1975,7 +1998,13 @@
       "makeDefault": "تعيين كافتراضية"
     },
     "badges": {
-      "default": "السياسة الافتراضية"
+      "default": "السياسة الافتراضية",
+      "clipboard": "الحافظة",
+      "files": "الملفات",
+      "localConfigEditable": "الإعدادات المحلية قابلة للتعديل",
+      "configLocked": "الإعدادات مقفلة",
+      "lockOnExit": "القفل عند الخروج",
+      "directLan": "LAN مباشر"
     },
     "sections": {
       "auth": "الوصول والصلاحيات",
@@ -2041,7 +2070,8 @@
     "ignored153_few": "خيارات يتجاهلها 1.5.3 وما بعده: {{count}}",
     "ignored153_many": "خيارات يتجاهلها 1.5.3 وما بعده: {{count}}",
     "ignored153_other": "خيارات يتجاهلها 1.5.3 وما بعده: {{count}}",
-    "ignored153Hint": "لا يأخذ RustDesk 1.5.3 وما بعده هذه الخيارات من الاستراتيجيات: {{keys}}. أما العملاء الأقدم فما زالوا يطبّقونها."
+    "ignored153Hint": "لا يأخذ RustDesk 1.5.3 وما بعده هذه الخيارات من الاستراتيجيات: {{keys}}. أما العملاء الأقدم فما زالوا يطبّقونها.",
+    "nameExample": "مثال: المكتب القياسي"
   },
   "acl": {
     "title": "قائمة التحكم في الاتصال وأدوار التحكم",

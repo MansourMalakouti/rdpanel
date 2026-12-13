@@ -303,6 +303,7 @@ Thanks to everyone who contributed to RD Panel:
 - [denystoneone1](https://github.com/denystoneone1) — argon2id concurrency limit and reset token check
 - [Infinifar](https://github.com/Infinifar) — Simplified Chinese locale (#45, #49)
 - [ALERTua](https://github.com/ALERTua) — Telegram forum topic alerts
+- [A-AL-ANAZI](https://github.com/A-AL-ANAZI) — Arabic locale
 
 ## License
 
