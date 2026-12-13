@@ -49,7 +49,7 @@ A Go backend + React UI for [RustDesk](https://rustdesk.com), and a drop-in repl
     public share links (`/s/<token>`) that give anyone the same without an account, down to
     one-command installs (`irm … | iex`, `curl … | sh`) ([share links](docs/share-links.md));
   - audit logs, identity providers, hbbs/hbbr control;
-  - English, Russian, German and Simplified Chinese, light and dark themes (RustDesk colours or neutral black, custom
+  - English, Russian, German, Spanish and Simplified Chinese, light and dark themes (RustDesk colours or neutral black, custom
     accent and backgrounds), a short tour after the first sign-in, mobile layout.
 - **Sign-in & Directory:**
   - password, TOTP 2FA with recovery codes, passkeys (WebAuthn) for the panel;
@@ -304,6 +304,8 @@ Thanks to everyone who contributed to RD Panel:
 - [Infinifar](https://github.com/Infinifar) — Simplified Chinese locale (#45, #49)
 - [ALERTua](https://github.com/ALERTua) — Telegram forum topic alerts
 - [A-AL-ANAZI](https://github.com/A-AL-ANAZI) — Arabic locale
+- [davalonie](https://github.com/davalonie) — Spanish locale
+- [Sergey-SRG](https://github.com/Sergey-SRG) — Telegram settings regex fix
 
 ## License
 

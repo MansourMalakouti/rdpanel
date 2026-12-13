@@ -3486,7 +3486,7 @@ export interface components {
          * @description A language of the panel (ISO 639-1). The list is internal/locale/locale.go; adding a language there, here and in both translation folders is checked by the tests.
          * @enum {string}
          */
-        Locale: "en" | "ru" | "de" | "zh" | "ar";
+        Locale: "en" | "ru" | "de" | "zh" | "ar" | "es";
         EmailSettings: {
             /**
              * @description `config`: RDPANEL_SMTP_* / smtp.* (read-only here); `settings`: managed in the panel; `none`: e-mail is off.

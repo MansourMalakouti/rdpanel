@@ -20,7 +20,7 @@ func TestMatch(t *testing.T) {
 		"en;q=0.8,de;q=0.9":            "de", // q decides, not the order
 		"en;q=0.8,zh;q=0.9":            "zh",
 		"fr-FR,fr;q=0.9,ru;q=0.5":      "ru", // unsupported ones are skipped
-		"fr,es":                        "en",
+		"fr,pt":                        "en",
 		"de;q=0,ru;q=0.1":              "ru", // q=0 means "not this one"
 		"ru;q=0.5, de;q=0.5":           "ru", // a tie goes to the first listed
 		"*":                            "en",

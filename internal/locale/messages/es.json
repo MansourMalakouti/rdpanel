@@ -1,0 +1,75 @@
+{
+  "mail": {
+    "test": {
+      "subject": "Correo de prueba de {{.Title}}",
+      "lines": [
+        "Este es un mensaje de prueba de {{.Title}}.",
+        "Si lo ha recibido, el correo saliente está configurado correctamente."
+      ]
+    },
+    "verify_email": {
+      "subject": "{{.Code}} es su código de verificación de {{.Title}}",
+      "lines": [
+        "Hola, {{.Username}}:",
+        "Use este código para verificar su dirección de correo:",
+        "{{code .Code}}",
+        "El código caduca en {{.Minutes}} minutos. Si no lo ha solicitado, ignore este mensaje."
+      ]
+    },
+    "login_code": {
+      "subject": "{{.Code}} es su código de inicio de sesión en {{.Title}}",
+      "lines": [
+        "Hola, {{.Username}}:",
+        "Su código de inicio de sesión:",
+        "{{code .Code}}",
+        "El código caduca en {{.Minutes}} minutos.{{if .IP}} Solicitado desde {{.IP}}.{{end}}",
+        "Si no ha sido usted, cambie su contraseña: alguien la conoce."
+      ]
+    },
+    "password_reset": {
+      "subject": "Restablezca su contraseña de {{.Title}}",
+      "lines": [
+        "Hola, {{.Username}}:",
+        "Alguien (esperamos que usted) ha pedido restablecer la contraseña de su cuenta{{if .IP}} desde {{.IP}}{{end}}. Abra este enlace para elegir una contraseña nueva:",
+        "{{link .Link}}",
+        "El enlace funciona una sola vez y caduca en {{.Minutes}} minutos. Tras el restablecimiento se cerrarán todas las sesiones.",
+        "Si no lo ha pedido usted, ignore este mensaje: su contraseña no cambia."
+      ]
+    }
+  },
+  "oidc": {
+    "lang": "es",
+    "title": "Sesión iniciada",
+    "body": "Ha iniciado sesión en RustDesk.",
+    "button": "Volver a RustDesk",
+    "hint": "Puede cerrar esta pestaña.",
+    "fail_title": "No se pudo iniciar sesión",
+    "fail_hint": "Vuelva a RustDesk e inténtelo de nuevo.",
+    "confirm": {
+      "title": "¿Iniciar sesión en RustDesk?",
+      "intro": "Un cliente RustDesk ha pedido iniciar sesión con su cuenta. Continúe solo si ha empezado usted mismo este inicio de sesión en este dispositivo.",
+      "account_label": "Cuenta",
+      "device_label": "Dispositivo",
+      "id_label": "ID de RustDesk",
+      "code_label": "Código de su aplicación de autenticación",
+      "approve": "Iniciar sesión",
+      "cancel": "Cancelar",
+      "hint": "Si no ha sido usted, cancele. Esta solicitud caduca en %d min."
+    },
+    "errors": {
+      "expired": "El enlace de inicio de sesión ha caducado o ya se ha utilizado; por favor, inicie sesión de nuevo.",
+      "denied": "El inicio de sesión fue cancelado o rechazado en el proveedor de identidad.",
+      "failed": "No se pudo iniciar sesión con el proveedor de identidad.",
+      "no_account": "Esta identidad aún no está vinculada a ninguna cuenta. Inicie sesión en el panel para vincularla desde Perfil y seguridad, o póngase en contacto con un administrador.",
+      "disabled": "Esta cuenta está deshabilitada.",
+      "ambiguous": "Varias cuentas utilizan esta misma dirección de correo; póngase en contacto con un administrador para vincular su identidad.",
+      "already_linked": "Esta identidad está vinculada a otra cuenta, o su cuenta ya está vinculada a otra identidad de este proveedor.",
+      "session_mismatch": "El inicio de sesión se inició en otro navegador; por favor, empiece de nuevo.",
+      "email_unverified": "Existe una cuenta en el panel con este correo, pero aún no está verificada. Inicie sesión en el panel para vincular su identidad desde Perfil y seguridad, o pida a un administrador que verifique el correo.",
+      "cancelled": "Se canceló el inicio de sesión.",
+      "email_factor": "Esta cuenta requiere un código de verificación por correo electrónico. RustDesk no puede introducirlo después de iniciar sesión con el proveedor de identidad; use su contraseña en RustDesk en su lugar.",
+      "code_invalid": "El código de verificación no es válido.",
+      "rate_limited": "Demasiados intentos; espere unos minutos e inténtelo de nuevo."
+    }
+  }
+}
