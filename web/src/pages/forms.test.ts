@@ -272,7 +272,7 @@ describe("panel settings form", () => {
       settingsSchema.safeParse({
         ...values,
         telegram_chat_id: "-1005648700118",
-        telegram_token: "8988855633:AAHSBU7ts1YgetNEoe8NZTFz5RjewBFFSAA",
+        telegram_token: "1234567890:AAAA_fake_test_token_0123456789abcdef",
       }).success,
     ).toBe(true);
     expect(settingsSchema.safeParse({ ...values, telegram_chat_id: "@rdpanel_alerts" }).success).toBe(true);
