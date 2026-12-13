@@ -81,6 +81,7 @@ token stops it with a clear error. Stdout carries only the protocol.
 
 Getting the binary on your workstation, any of:
 
+- download a prebuilt binary (`rdpanel-windows-amd64.exe`, `rdpanel-linux-amd64`, `rdpanel-darwin-arm64`, …) from [GitHub Releases](https://github.com/bropines/rdpanel/releases/latest) (rename `rdpanel-windows-amd64.exe` to `rdpanel.exe`);
 - `go install github.com/bropines/rdpanel/cmd/rdpanel@latest` (Go 1.26+; Windows, macOS, Linux);
 - `make build` in a checkout (`bin/rdpanel`);
 - the image, without a local binary:
