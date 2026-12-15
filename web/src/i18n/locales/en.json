@@ -1112,7 +1112,9 @@
       "security": "Security",
       "ldap": "LDAP / AD",
       "retention": "Retention",
-      "email": "E-mail"
+      "email": "E-mail",
+      "alerts": "Alerts & Telegram",
+      "backup": "Backup"
     },
     "publicUrl": "Public URL",
     "webClientUrl": "Web client URL",
@@ -2491,6 +2493,14 @@
       "full": "Full",
       "subtle": "Subtle",
       "off": "Off"
-    }
+    },
+    "themeLabel": "Color mode",
+    "themeHint": "Light, dark, or follow your OS setting."
+  },
+  "profileTabs": {
+    "profile": "Profile & interface",
+    "security": "Security",
+    "connections": "Connections",
+    "tokens": "API & MCP"
   }
 }

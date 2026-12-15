@@ -343,6 +343,7 @@ describe("profile → API tokens", () => {
   it("creates a token, shows it once and revokes it", async () => {
     const user = userEvent.setup();
     renderApp("/my/profile");
+    await user.click(await screen.findByRole("tab", { name: "API & MCP" }, { timeout: 5000 }));
     expect(await screen.findByText("backup script", undefined, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText("rdp_7Hq2xK…")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Create token" }));
@@ -478,6 +479,7 @@ describe("profile → connect an AI agent", () => {
   it("generates a token in place and keeps it out of the env commands", async () => {
     const user = userEvent.setup();
     renderApp("/my/profile");
+    await user.click(await screen.findByRole("tab", { name: "API & MCP" }, { timeout: 5000 }));
     const gen = await screen.findByRole("button", { name: "Generate token" }, { timeout: 5000 });
     const days = screen.getByLabelText("Expires", { selector: "#mcp-token-expiry" });
     await user.clear(days);

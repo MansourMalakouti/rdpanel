@@ -1086,7 +1086,9 @@
       "security": "安全性",
       "ldap": "LDAP/AD",
       "retention": "保留期限",
-      "email": "电子邮件"
+      "email": "电子邮件",
+      "alerts": "告警与 Telegram",
+      "backup": "备份"
     },
     "publicUrl": "公共网址",
     "webClientUrl": "网络客户端 URL",
@@ -2451,6 +2453,14 @@
       "full": "完整",
       "subtle": "轻柔",
       "off": "关闭"
-    }
+    },
+    "themeLabel": "颜色模式",
+    "themeHint": "浅色、深色或跟随系统。"
+  },
+  "profileTabs": {
+    "profile": "资料与界面",
+    "security": "安全",
+    "connections": "关联账号",
+    "tokens": "API 与 MCP"
   }
 }

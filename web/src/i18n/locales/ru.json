@@ -1164,7 +1164,9 @@
       "security": "Безопасность",
       "ldap": "LDAP / AD",
       "retention": "Хранение",
-      "email": "Почта"
+      "email": "Почта",
+      "alerts": "Уведомления и Telegram",
+      "backup": "Бэкап"
     },
     "publicUrl": "Публичный адрес",
     "webClientUrl": "Адрес веб-клиента",
@@ -2571,6 +2573,14 @@
       "full": "Полные",
       "subtle": "Мягкие",
       "off": "Выкл"
-    }
+    },
+    "themeLabel": "Тема",
+    "themeHint": "Светлая, тёмная или как в системе."
+  },
+  "profileTabs": {
+    "profile": "Профиль и вид",
+    "security": "Безопасность",
+    "connections": "Подключения",
+    "tokens": "API и MCP"
   }
 }

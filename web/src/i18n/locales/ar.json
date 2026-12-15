@@ -1217,7 +1217,9 @@
       "security": "الأمان",
       "ldap": "LDAP / AD",
       "retention": "الاحتفاظ",
-      "email": "البريد الإلكتروني"
+      "email": "البريد الإلكتروني",
+      "alerts": "التنبيهات و Telegram",
+      "backup": "النسخ الاحتياطي"
     },
     "publicUrl": "الرابط العام",
     "webClientUrl": "رابط عميل الويب",
@@ -2652,6 +2654,14 @@
       "full": "كاملة",
       "subtle": "خفيفة",
       "off": "إيقاف"
-    }
+    },
+    "themeLabel": "وضع الألوان",
+    "themeHint": "فاتح أو داكن أو حسب النظام."
+  },
+  "profileTabs": {
+    "profile": "الملف والمظهر",
+    "security": "الأمان",
+    "connections": "الروابط",
+    "tokens": "API و MCP"
   }
 }

@@ -1112,7 +1112,9 @@
       "security": "Sicherheit",
       "ldap": "LDAP / AD",
       "retention": "Aufbewahrung",
-      "email": "E-Mail"
+      "email": "E-Mail",
+      "alerts": "Alarme & Telegram",
+      "backup": "Sicherung"
     },
     "publicUrl": "Öffentliche URL",
     "webClientUrl": "Web-Client-URL",
@@ -2491,6 +2493,14 @@
       "full": "Voll",
       "subtle": "Dezent",
       "off": "Aus"
-    }
+    },
+    "themeLabel": "Farbmodus",
+    "themeHint": "Hell, dunkel oder Systemeinstellung."
+  },
+  "profileTabs": {
+    "profile": "Profil & Ansicht",
+    "security": "Sicherheit",
+    "connections": "Verbindungen",
+    "tokens": "API & MCP"
   }
 }

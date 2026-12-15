@@ -11,13 +11,13 @@ import { auth, meQueryKey, navigateExternal, type TelegramAuthInput } from "@/ap
 import { ApiError } from "@/api/client";
 import { security } from "@/api/security";
 import { ConfirmDialog, Field, Mono, PageHeader, RelativeTime, useToastError } from "@/components";
+import { AppearanceSection } from "@/components/AppearanceSection";
 import { TelegramBotDialog } from "@/components/TelegramBotDialog";
 import { TelegramIcon } from "@/components/TelegramIcon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Segmented, Switch } from "@/components/ui/misc";
-import { applyMotion, applySkin, readStoredMotion, readStoredSkin, type MotionLevel, type UiSkin } from "@/lib/theme";
+import { Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/misc";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/misc";
 import { API_DOCS_URL } from "@/lib/api-docs";
@@ -340,51 +340,6 @@ function TelegramSection() {
   );
 }
 
-function AppearanceSection() {
-  const { t } = useTranslation();
-  const [skin, setSkin] = useState<UiSkin>(() => readStoredSkin());
-  const [motion, setMotion] = useState<MotionLevel>(() => readStoredMotion());
-
-  return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <div className="space-y-2 rounded-lg bg-muted/35 p-3">
-        <p className="text-sm font-medium">{t("appearance.skinLabel")}</p>
-        <p className="text-xs text-muted-foreground">{t("appearance.skinHint")}</p>
-        <Segmented
-          aria-label={t("appearance.skinLabel")}
-          value={skin}
-          onChange={(v) => {
-            const next = v as UiSkin;
-            setSkin(next);
-            applySkin(next);
-          }}
-          options={(["layered", "classic", "glass"] as const).map((k) => ({
-            value: k,
-            label: t(`appearance.skins.${k}`),
-          }))}
-        />
-      </div>
-      <div className="space-y-2 rounded-lg bg-muted/35 p-3">
-        <p className="text-sm font-medium">{t("appearance.motionLabel")}</p>
-        <p className="text-xs text-muted-foreground">{t("appearance.motionHint")}</p>
-        <Segmented
-          aria-label={t("appearance.motionLabel")}
-          value={motion}
-          onChange={(v) => {
-            const next = v as MotionLevel;
-            setMotion(next);
-            applyMotion(next);
-          }}
-          options={(["full", "subtle", "off"] as const).map((k) => ({
-            value: k,
-            label: t(`appearance.motions.${k}`),
-          }))}
-        />
-      </div>
-    </div>
-  );
-}
-
 export function ProfilePage() {
   const { t } = useTranslation();
   const table = useTableSearch({});
@@ -392,6 +347,9 @@ export function ProfilePage() {
   const linked = typeof table.raw.linked === "string" ? table.raw.linked : undefined;
   const linkError = typeof table.raw.link_error === "string" ? table.raw.link_error : undefined;
   const qc = useQueryClient();
+  const [tab, setTab] = useState<string>(() =>
+    autoEnroll ? "security" : linked || linkError ? "connections" : "profile",
+  );
   // Result of an identity link round-trip through the IdP (?linked= / ?link_error=).
   useEffect(() => {
     if (linked) {
@@ -406,41 +364,61 @@ export function ProfilePage() {
   return (
     <div className="max-w-4xl space-y-4">
       <PageHeader title={t("nav.myProfile")} description={t("security.description")} />
-      <Section title={t("security.profile")}>
-        <ProfileForm />
-      </Section>
-      <Section title={t("security.twoFactor")} description={t("security.twoFactorHint")}>
-        <TotpSection autoEnroll={autoEnroll} />
-      </Section>
-      <Section title={t("email.title")} description={t("email.description")}>
-        <EmailSection />
-      </Section>
-      <Section title={t("passkeys.title")} description={t("passkeys.hint")}>
-        <PasskeysSection />
-      </Section>
-      <Section title={t("security.password")}>
-        <PasswordForm />
-      </Section>
-      <Section title={t("identities.title")} description={t("identities.hint")}>
-        <Identities />
-      </Section>
-      <Section title={t("telegram.title")} description={t("telegram.hint")}>
-        <TelegramSection />
-      </Section>
-      <Section title={t("appearance.title")} description={t("appearance.hint")}>
-        <AppearanceSection />
-      </Section>
-      <Section title={t("apiTokens.title")} description={t("apiTokens.hint")}>
-        <p className="mb-3 text-sm">
-          <a href={API_DOCS_URL} className="text-primary hover:underline">
-            {t("apiDocs.tokensHint")}
-          </a>
-        </p>
-        <ApiTokensSection />
-      </Section>
-      <Section title={t("mcpConnect.title")} description={t("mcpConnect.hint")}>
-        <McpConnectSection />
-      </Section>
+      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
+        <TabsList className="flex-wrap">
+          <TabsTrigger value="profile">{t("profileTabs.profile")}</TabsTrigger>
+          <TabsTrigger value="security">{t("profileTabs.security")}</TabsTrigger>
+          <TabsTrigger value="connections">{t("profileTabs.connections")}</TabsTrigger>
+          <TabsTrigger value="tokens">{t("profileTabs.tokens")}</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="profile" className="space-y-4">
+          <Section title={t("security.profile")}>
+            <ProfileForm />
+          </Section>
+          <Section title={t("appearance.title")} description={t("appearance.hint")}>
+            <AppearanceSection />
+          </Section>
+        </TabsContent>
+
+        <TabsContent value="security" className="space-y-4">
+          <Section title={t("security.twoFactor")} description={t("security.twoFactorHint")}>
+            <TotpSection autoEnroll={autoEnroll} />
+          </Section>
+          <Section title={t("email.title")} description={t("email.description")}>
+            <EmailSection />
+          </Section>
+          <Section title={t("passkeys.title")} description={t("passkeys.hint")}>
+            <PasskeysSection />
+          </Section>
+          <Section title={t("security.password")}>
+            <PasswordForm />
+          </Section>
+        </TabsContent>
+
+        <TabsContent value="connections" className="space-y-4">
+          <Section title={t("identities.title")} description={t("identities.hint")}>
+            <Identities />
+          </Section>
+          <Section title={t("telegram.title")} description={t("telegram.hint")}>
+            <TelegramSection />
+          </Section>
+        </TabsContent>
+
+        <TabsContent value="tokens" className="space-y-4">
+          <Section title={t("apiTokens.title")} description={t("apiTokens.hint")}>
+            <p className="mb-3 text-sm">
+              <a href={API_DOCS_URL} className="text-primary hover:underline">
+                {t("apiDocs.tokensHint")}
+              </a>
+            </p>
+            <ApiTokensSection />
+          </Section>
+          <Section title={t("mcpConnect.title")} description={t("mcpConnect.hint")}>
+            <McpConnectSection />
+          </Section>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

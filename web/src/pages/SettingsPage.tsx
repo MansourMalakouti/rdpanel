@@ -11,6 +11,7 @@ import { saveBlob } from "@/api/client";
 import { aboutQuery, backupApi, dashboardApi, settingsApi, type BackupBundle, type PanelSettings, type PanelSettingsPatch } from "@/api/system";
 import { ConfirmDialog, ErrorState, Field, Markdown, PageHeader, useToastError } from "@/components";
 import { Badge } from "@/components/ui/badge";
+import { AppearanceSection } from "@/components/AppearanceSection";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -713,13 +714,15 @@ export function SettingsPage() {
     >
       <PageHeader title={t("nav.settings")} description={t("settings.description")} />
       <Tabs defaultValue="general">
-        <TabsList>
+        <TabsList className="flex-wrap">
           <TabsTrigger value="general">{t("settings.tabs.general")}</TabsTrigger>
+          <TabsTrigger value="alerts">{t("settings.tabs.alerts")}</TabsTrigger>
           <TabsTrigger value="branding">{t("settings.tabs.branding")}</TabsTrigger>
           <TabsTrigger value="security">{t("settings.tabs.security")}</TabsTrigger>
           <TabsTrigger value="ldap">{t("settings.tabs.ldap")}</TabsTrigger>
           <TabsTrigger value="email">{t("settings.tabs.email")}</TabsTrigger>
           <TabsTrigger value="retention">{t("settings.tabs.retention")}</TabsTrigger>
+          <TabsTrigger value="backup">{t("settings.tabs.backup")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="general" className="space-y-4">
@@ -897,6 +900,9 @@ export function SettingsPage() {
               }
             />
           </Section>
+        </TabsContent>
+
+        <TabsContent value="alerts" className="space-y-4">
           <Section title={t("settings.rt.monitoringTitle")} description={t("settings.rt.note")}>
             <SwitchRow
               id="s-update_check"
@@ -970,6 +976,9 @@ export function SettingsPage() {
             )}
           </Section>
           <TelegramFields form={form} settings={q.data} />
+        </TabsContent>
+
+        <TabsContent value="backup" className="space-y-4">
           <BackupRestoreSection />
         </TabsContent>
 
@@ -1099,6 +1108,9 @@ export function SettingsPage() {
                 </Field>
               </>
             )}
+          </Section>
+          <Section title={t("appearance.title")} description={t("appearance.hint")}>
+            <AppearanceSection />
           </Section>
         </TabsContent>
 
