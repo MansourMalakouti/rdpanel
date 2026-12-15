@@ -290,7 +290,12 @@ export function brandThemeCss(t: BrandTheme): string {
  * Applies a theme to <html>: the preset as data-theme, the colour overrides
  * as a <style> element. persist=false previews without touching the cache.
  */
-export function applyBrandTheme(theme: Partial<BrandTheme> | null | undefined, persist = true, root: HTMLElement = document.documentElement) {
+export function applyBrandTheme(
+  theme: Partial<BrandTheme> | null | undefined,
+  persist = true,
+  root: HTMLElement = document.documentElement,
+  ignoreUserOverride = false,
+) {
   const base = sanitize(theme);
   if (persist) {
     try {
@@ -299,7 +304,7 @@ export function applyBrandTheme(theme: Partial<BrandTheme> | null | undefined, p
       /* storage off: colours still apply for this page */
     }
   }
-  const user = typeof localStorage !== "undefined" ? readStoredUserTheme() : DEFAULT_USER_THEME;
+  const user = !ignoreUserOverride && typeof localStorage !== "undefined" ? readStoredUserTheme() : DEFAULT_USER_THEME;
   const pal = user.palette ? KIT_PALETTES.find((p) => p.id === user.palette) : undefined;
   const effectiveAccent =
     user.accent === "mono" ? (pal?.text ?? "#fafafa") : (user.accent ?? pal?.accent ?? base.accent);

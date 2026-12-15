@@ -670,7 +670,7 @@ export function SettingsPage() {
   const [preset, accent, bgLight, bgDark] = form.watch(["theme_preset", "theme_accent", "theme_background_light", "theme_background_dark"]);
   useEffect(() => {
     if (!preset) return;
-    applyBrandTheme(themeOf({ theme_preset: preset, theme_accent: accent, theme_background_light: bgLight, theme_background_dark: bgDark }), false);
+    applyBrandTheme(themeOf({ theme_preset: preset, theme_accent: accent, theme_background_light: bgLight, theme_background_dark: bgDark }), false, document.documentElement, true);
   }, [preset, accent, bgLight, bgDark]);
   useEffect(() => () => applyBrandTheme(readStoredBrandTheme(), false), []);
 
