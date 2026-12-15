@@ -2455,7 +2455,12 @@
       "off": "关闭"
     },
     "themeLabel": "颜色模式",
-    "themeHint": "浅色、深色或跟随系统。"
+    "themeHint": "浅色、深色或跟随系统。",
+    "paletteLabel": "预设配色",
+    "paletteHint": "此浏览器的预设主题配色（覆盖面板默认主题）。",
+    "accentLabel": "强调色",
+    "panelDefault": "面板默认",
+    "resetDefault": "恢复面板默认"
   },
   "profileTabs": {
     "profile": "资料与界面",

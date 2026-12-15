@@ -2495,7 +2495,12 @@
       "off": "Aus"
     },
     "themeLabel": "Farbmodus",
-    "themeHint": "Hell, dunkel oder Systemeinstellung."
+    "themeHint": "Hell, dunkel oder Systemeinstellung.",
+    "paletteLabel": "Farbpalette",
+    "paletteHint": "Vorgefertigte Themen für diesen Browser (überschreibt Panel-Standard).",
+    "accentLabel": "Akzentfarbe",
+    "panelDefault": "Panel-Standard",
+    "resetDefault": "Auf Standard zurücksetzen"
   },
   "profileTabs": {
     "profile": "Profil & Ansicht",

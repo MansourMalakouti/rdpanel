@@ -2535,7 +2535,12 @@
       "off": "Desactivado"
     },
     "themeLabel": "Modo de color",
-    "themeHint": "Claro, oscuro o seguir al sistema."
+    "themeHint": "Claro, oscuro o seguir al sistema.",
+    "paletteLabel": "Paleta de colores",
+    "paletteHint": "Temas predefinidos para este navegador (anula el predeterminado del panel).",
+    "accentLabel": "Color de acento",
+    "panelDefault": "Predeterminado",
+    "resetDefault": "Restablecer al predeterminado"
   },
   "profileTabs": {
     "profile": "Perfil e interfaz",

@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Segmented, Skeleton, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui/misc";
-import { applyBrandTheme, readStoredBrandTheme, type BrandTheme } from "@/lib/brand-theme";
+import { applyBrandTheme, KIT_ACCENTS, KIT_PALETTES, readStoredBrandTheme, type BrandTheme } from "@/lib/brand-theme";
 import { startOnboarding } from "@/lib/onboarding";
 import { displayName, useMe } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -1014,6 +1014,42 @@ export function SettingsPage() {
                 )}
               />
             </Field>
+            <div className="space-y-2 rounded-lg bg-muted/35 p-3">
+              <p className="text-xs font-medium text-muted-foreground">{t("appearance.paletteLabel")}</p>
+              <div className="flex flex-wrap gap-2">
+                {KIT_PALETTES.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      form.setValue("theme_accent", p.accent, { shouldDirty: true });
+                      form.setValue(p.dark ? "theme_background_dark" : "theme_background_light", p.bg, { shouldDirty: true });
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+                  >
+                    <span className="inline-flex h-3 w-3 shrink-0 overflow-hidden rounded-full border border-white/20">
+                      <span className="h-full w-1/2" style={{ backgroundColor: p.bg }} />
+                      <span className="h-full w-1/2" style={{ backgroundColor: p.accent }} />
+                    </span>
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="text-xs text-muted-foreground">{t("appearance.accentLabel")}:</span>
+                {KIT_ACCENTS.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    aria-label={a.id}
+                    title={a.id}
+                    onClick={() => form.setValue("theme_accent", a.hex, { shouldDirty: true })}
+                    className="inline-flex h-5 w-5 rounded-full border border-white/20 transition-transform hover:scale-110"
+                    style={{ backgroundColor: a.hex }}
+                  />
+                ))}
+              </div>
+            </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {(
                 [
@@ -1134,6 +1170,42 @@ export function SettingsPage() {
               hint={t("settings.requireEmail2faHint")}
               control={<Controller control={form.control} name="require_email_2fa" render={({ field }) => <Switch id="s-require_email_2fa" checked={field.value} onCheckedChange={field.onChange} />} />}
             />
+            <div className="space-y-2 rounded-lg bg-muted/35 p-3">
+              <p className="text-xs font-medium text-muted-foreground">{t("appearance.paletteLabel")}</p>
+              <div className="flex flex-wrap gap-2">
+                {KIT_PALETTES.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      form.setValue("theme_accent", p.accent, { shouldDirty: true });
+                      form.setValue(p.dark ? "theme_background_dark" : "theme_background_light", p.bg, { shouldDirty: true });
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+                  >
+                    <span className="inline-flex h-3 w-3 shrink-0 overflow-hidden rounded-full border border-white/20">
+                      <span className="h-full w-1/2" style={{ backgroundColor: p.bg }} />
+                      <span className="h-full w-1/2" style={{ backgroundColor: p.accent }} />
+                    </span>
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="text-xs text-muted-foreground">{t("appearance.accentLabel")}:</span>
+                {KIT_ACCENTS.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    aria-label={a.id}
+                    title={a.id}
+                    onClick={() => form.setValue("theme_accent", a.hex, { shouldDirty: true })}
+                    className="inline-flex h-5 w-5 rounded-full border border-white/20 transition-transform hover:scale-110"
+                    style={{ backgroundColor: a.hex }}
+                  />
+                ))}
+              </div>
+            </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {num("session_idle_hours", t("settings.sessionIdle"), t("settings.hours"))}
               {num("session_absolute_days", t("settings.sessionAbsolute"), t("settings.days"))}

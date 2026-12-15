@@ -11,6 +11,71 @@ export const DEFAULT_BRAND_THEME: BrandTheme = { preset: "rustdesk", accent: nul
 
 /** Cached copy of the last theme, so a reload paints the right colours before /branding answers. */
 export const BRAND_THEME_STORAGE_KEY = "rdpanel-brand-theme";
+export const USER_THEME_STORAGE_KEY = "rdpanel-user-theme";
+
+export interface KitPalette {
+  id: string;
+  label: string;
+  bg: string;
+  accent: string;
+  dark: boolean;
+}
+
+/** Ready-made colour palettes ported from pinus-ui-kit. */
+export const KIT_PALETTES: readonly KitPalette[] = [
+  { id: "dark", label: "Dark", bg: "#111113", accent: "#3ea6ff", dark: true },
+  { id: "midnight", label: "Midnight", bg: "#000000", accent: "#4cc2ff", dark: true },
+  { id: "dim", label: "Dim blue", bg: "#15202b", accent: "#1d9bf0", dark: true },
+  { id: "nord", label: "Nord", bg: "#2e3440", accent: "#88c0d0", dark: true },
+  { id: "dusk", label: "Dusk", bg: "#17141f", accent: "#c084fc", dark: true },
+  { id: "forest", label: "Forest", bg: "#0f1712", accent: "#4ade80", dark: true },
+  { id: "rose", label: "Rose", bg: "#1a1215", accent: "#fb7185", dark: true },
+  { id: "coffee", label: "Coffee", bg: "#1c1714", accent: "#f0a35e", dark: true },
+  { id: "sepia", label: "Sepia", bg: "#efe6d6", accent: "#b5651d", dark: false },
+  { id: "paper", label: "Soft light", bg: "#e9ecf0", accent: "#0a7fd0", dark: false },
+];
+
+/** Named quick accent swatches from pinus-ui-kit. */
+export const KIT_ACCENTS: ReadonlyArray<{ id: string; hex: string }> = [
+  { id: "blue", hex: "#3b82f6" },
+  { id: "cyan", hex: "#06b6d4" },
+  { id: "green", hex: "#22c55e" },
+  { id: "yellow", hex: "#eab308" },
+  { id: "orange", hex: "#f97316" },
+  { id: "red", hex: "#ef4444" },
+  { id: "pink", hex: "#ec4899" },
+  { id: "violet", hex: "#8b5cf6" },
+];
+
+export interface UserThemeOverride {
+  palette: string | null;
+  accent: string | null;
+}
+
+export function readStoredUserTheme(storage: Pick<Storage, "getItem"> = localStorage): UserThemeOverride {
+  try {
+    const raw = storage.getItem(USER_THEME_STORAGE_KEY);
+    if (!raw) return { palette: null, accent: null };
+    const parsed = JSON.parse(raw) as Partial<UserThemeOverride>;
+    const palette = typeof parsed.palette === "string" && KIT_PALETTES.some((p) => p.id === parsed.palette) ? parsed.palette : null;
+    const accent = isHexColor(parsed.accent) ? parsed.accent.toLowerCase() : null;
+    return { palette, accent };
+  } catch {
+    return { palette: null, accent: null };
+  }
+}
+
+export function applyUserTheme(next: UserThemeOverride, persist = true, root: HTMLElement = document.documentElement) {
+  if (persist) {
+    try {
+      if (!next.palette && !next.accent) localStorage.removeItem(USER_THEME_STORAGE_KEY);
+      else localStorage.setItem(USER_THEME_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  }
+  applyBrandTheme(readStoredBrandTheme(), false, root);
+}
 
 const STYLE_ID = "rdpanel-brand-theme";
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -133,7 +198,22 @@ export function brandThemeCss(t: BrandTheme): string {
  * as a <style> element. persist=false previews without touching the cache.
  */
 export function applyBrandTheme(theme: Partial<BrandTheme> | null | undefined, persist = true, root: HTMLElement = document.documentElement) {
-  const t = sanitize(theme);
+  const base = sanitize(theme);
+  if (persist) {
+    try {
+      localStorage.setItem(BRAND_THEME_STORAGE_KEY, JSON.stringify(base));
+    } catch {
+      /* storage off: colours still apply for this page */
+    }
+  }
+  const user = typeof localStorage !== "undefined" ? readStoredUserTheme() : { palette: null, accent: null };
+  const pal = user.palette ? KIT_PALETTES.find((p) => p.id === user.palette) : undefined;
+  const t: BrandTheme = {
+    preset: base.preset,
+    background_light: pal && !pal.dark ? pal.bg : base.background_light,
+    background_dark: pal && pal.dark ? pal.bg : base.background_dark,
+    accent: user.accent ?? pal?.accent ?? base.accent,
+  };
   if (t.preset === "rustdesk") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", t.preset);
   const css = brandThemeCss(t);
@@ -148,13 +228,6 @@ export function applyBrandTheme(theme: Partial<BrandTheme> | null | undefined, p
     el.textContent = css;
   } else {
     el?.remove();
-  }
-  if (persist) {
-    try {
-      localStorage.setItem(BRAND_THEME_STORAGE_KEY, JSON.stringify(t));
-    } catch {
-      /* storage off: colours still apply for this page */
-    }
   }
 }
 

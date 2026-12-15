@@ -2495,7 +2495,12 @@
       "off": "Off"
     },
     "themeLabel": "Color mode",
-    "themeHint": "Light, dark, or follow your OS setting."
+    "themeHint": "Light, dark, or follow your OS setting.",
+    "paletteLabel": "Color palette",
+    "paletteHint": "Ready-made themes for this browser (overrides the panel default).",
+    "accentLabel": "Accent color",
+    "panelDefault": "Panel default",
+    "resetDefault": "Reset to panel default"
   },
   "profileTabs": {
     "profile": "Profile & interface",
