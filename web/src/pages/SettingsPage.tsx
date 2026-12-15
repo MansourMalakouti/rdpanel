@@ -463,7 +463,7 @@ function TelegramFields({ form, settings }: { form: ReturnType<typeof useForm<Se
 
   return (
     <Section title={t("settings.rt.telegramSection")} description={t("settings.rt.telegramSectionHint")}>
-      <div className="space-y-3">
+      <div className="space-y-3 rounded-lg bg-muted/35 p-4">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("settings.rt.telegramBotGroup")}</p>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label={t("settings.rt.telegramToken")} htmlFor="s-telegram_token" error={msg("telegram_token")} hint={t("settings.rt.telegramTokenHint")}>
@@ -519,7 +519,7 @@ function TelegramFields({ form, settings }: { form: ReturnType<typeof useForm<Se
         </div>
       </div>
 
-      <div className="space-y-3 border-t border-border/60 pt-4">
+      <div className="space-y-3 rounded-lg bg-muted/35 p-4">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("settings.rt.telegramAlertsGroup")}</p>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label={t("settings.rt.telegramChat")} htmlFor="s-telegram_chat_id" error={msg("telegram_chat_id")} hint={t("settings.rt.telegramChatHint")}>
@@ -549,7 +549,7 @@ function TelegramFields({ form, settings }: { form: ReturnType<typeof useForm<Se
         </div>
       </div>
 
-      <div className="space-y-3 border-t border-border/60 pt-4">
+      <div className="space-y-3 rounded-lg bg-muted/35 p-4">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("settings.rt.telegramLoginGroup")}</p>
         <SwitchRow
           id="s-telegram_login_enabled"

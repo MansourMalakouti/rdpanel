@@ -16,7 +16,8 @@ import { TelegramIcon } from "@/components/TelegramIcon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Switch } from "@/components/ui/misc";
+import { Segmented, Switch } from "@/components/ui/misc";
+import { applyMotion, applySkin, readStoredMotion, readStoredSkin, type MotionLevel, type UiSkin } from "@/lib/theme";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/misc";
 import { API_DOCS_URL } from "@/lib/api-docs";
@@ -339,6 +340,51 @@ function TelegramSection() {
   );
 }
 
+function AppearanceSection() {
+  const { t } = useTranslation();
+  const [skin, setSkin] = useState<UiSkin>(() => readStoredSkin());
+  const [motion, setMotion] = useState<MotionLevel>(() => readStoredMotion());
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="space-y-2 rounded-lg bg-muted/35 p-3">
+        <p className="text-sm font-medium">{t("appearance.skinLabel")}</p>
+        <p className="text-xs text-muted-foreground">{t("appearance.skinHint")}</p>
+        <Segmented
+          aria-label={t("appearance.skinLabel")}
+          value={skin}
+          onChange={(v) => {
+            const next = v as UiSkin;
+            setSkin(next);
+            applySkin(next);
+          }}
+          options={(["layered", "classic", "glass"] as const).map((k) => ({
+            value: k,
+            label: t(`appearance.skins.${k}`),
+          }))}
+        />
+      </div>
+      <div className="space-y-2 rounded-lg bg-muted/35 p-3">
+        <p className="text-sm font-medium">{t("appearance.motionLabel")}</p>
+        <p className="text-xs text-muted-foreground">{t("appearance.motionHint")}</p>
+        <Segmented
+          aria-label={t("appearance.motionLabel")}
+          value={motion}
+          onChange={(v) => {
+            const next = v as MotionLevel;
+            setMotion(next);
+            applyMotion(next);
+          }}
+          options={(["full", "subtle", "off"] as const).map((k) => ({
+            value: k,
+            label: t(`appearance.motions.${k}`),
+          }))}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function ProfilePage() {
   const { t } = useTranslation();
   const table = useTableSearch({});
@@ -380,6 +426,9 @@ export function ProfilePage() {
       </Section>
       <Section title={t("telegram.title")} description={t("telegram.hint")}>
         <TelegramSection />
+      </Section>
+      <Section title={t("appearance.title")} description={t("appearance.hint")}>
+        <AppearanceSection />
       </Section>
       <Section title={t("apiTokens.title")} description={t("apiTokens.hint")}>
         <p className="mb-3 text-sm">

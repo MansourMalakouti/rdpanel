@@ -2474,5 +2474,23 @@
     "mfaToggleHint": "Bei der Anmeldung einen 6-stelligen Code an dieses Telegram-Konto senden.",
     "mfaEnabledToast": "Telegram-2FA aktiviert",
     "mfaDisabledToast": "Telegram-2FA deaktiviert"
+  },
+  "appearance": {
+    "title": "Oberfläche & Animation",
+    "hint": "Oberflächen-Ebenen und Federanimationen für diesen Browser anpassen.",
+    "skinLabel": "Oberflächen-Skin",
+    "skinHint": "Wie Karten und innere Bereiche getrennt werden.",
+    "skins": {
+      "layered": "Ebenen",
+      "classic": "Klassisch",
+      "glass": "Glas"
+    },
+    "motionLabel": "Bewegung",
+    "motionHint": "Federübergänge für Schaltflächen, Schalter und Dialoge.",
+    "motions": {
+      "full": "Voll",
+      "subtle": "Dezent",
+      "off": "Aus"
+    }
   }
 }

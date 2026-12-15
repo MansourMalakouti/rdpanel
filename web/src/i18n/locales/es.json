@@ -2514,5 +2514,23 @@
     "mfaToggleHint": "Requerir un código de 6 dígitos enviado a esta cuenta de Telegram al iniciar sesión.",
     "mfaEnabledToast": "2FA por Telegram activado",
     "mfaDisabledToast": "2FA por Telegram desactivado"
+  },
+  "appearance": {
+    "title": "Interfaz y movimiento",
+    "hint": "Personaliza las capas de superficie y las animaciones en este navegador.",
+    "skinLabel": "Estilo de superficie",
+    "skinHint": "Cómo se separan las tarjetas y los bloques internos.",
+    "skins": {
+      "layered": "Capas",
+      "classic": "Clásico",
+      "glass": "Cristal"
+    },
+    "motionLabel": "Movimiento",
+    "motionHint": "Transiciones elásticas en botones, interruptores y diálogos.",
+    "motions": {
+      "full": "Completo",
+      "subtle": "Suave",
+      "off": "Desactivado"
+    }
   }
 }

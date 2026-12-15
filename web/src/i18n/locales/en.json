@@ -2474,5 +2474,23 @@
     "mfaToggleHint": "Require a 6-digit code sent to this Telegram account when signing in.",
     "mfaEnabledToast": "Telegram 2FA enabled",
     "mfaDisabledToast": "Telegram 2FA disabled"
+  },
+  "appearance": {
+    "title": "Interface & motion",
+    "hint": "Customize surface layering and spring animations for this browser.",
+    "skinLabel": "Surface skin",
+    "skinHint": "Choose how cards and inner layers are separated.",
+    "skins": {
+      "layered": "Layered",
+      "classic": "Classic",
+      "glass": "Glass"
+    },
+    "motionLabel": "Motion",
+    "motionHint": "Spring transitions on buttons, switches, and overlays.",
+    "motions": {
+      "full": "Full",
+      "subtle": "Subtle",
+      "off": "Off"
+    }
   }
 }

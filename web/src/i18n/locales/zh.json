@@ -2434,5 +2434,23 @@
     "mfaToggleHint": "登录时需要输入发送到此 Telegram 账号的 6 位验证码。",
     "mfaEnabledToast": "已启用 Telegram 两步验证",
     "mfaDisabledToast": "已停用 Telegram 两步验证"
+  },
+  "appearance": {
+    "title": "界面与动效",
+    "hint": "为此浏览器自定义界面层级与弹簧动画。",
+    "skinLabel": "界面皮肤",
+    "skinHint": "选择卡片与内部分区的视觉层级风格。",
+    "skins": {
+      "layered": "分层",
+      "classic": "经典",
+      "glass": "毛玻璃"
+    },
+    "motionLabel": "动效强度",
+    "motionHint": "按钮、开关与弹窗的弹簧过渡动画。",
+    "motions": {
+      "full": "完整",
+      "subtle": "轻柔",
+      "off": "关闭"
+    }
   }
 }
