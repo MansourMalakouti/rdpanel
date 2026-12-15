@@ -1425,7 +1425,15 @@
       "telegramLoginEnabledHint": "السماح للمستخدمين بتسجيل الدخول وربط حساباتهم عبر Telegram.",
       "telegramProxy": "عنوان وكيل Telegram",
       "telegramProxyHint": "وكيل اختياري لطلبات Telegram API (http:// أو https:// أو socks5:// أو socks5h://).",
-      "telegramProxyInvalid": "أدخل عنوان وكيل صالحاً (http أو https أو socks5 أو socks5h)."
+      "telegramProxyInvalid": "أدخل عنوان وكيل صالحاً (http أو https أو socks5 أو socks5h).",
+      "telegramSection": "Telegram",
+      "telegramSectionHint": "قم بإعداد بوت @BotFather مرة واحدة للإشعارات وتسجيل الدخول عبر Telegram.",
+      "telegramBotGroup": "البوت والاتصال",
+      "telegramAlertsGroup": "التنبيهات والإشعارات",
+      "telegramLoginGroup": "تسجيل الدخول",
+      "telegramNeedToken": "احفظ رمز البوت أولاً",
+      "telegramNeedChat": "احفظ معرف المحادثة أولاً",
+      "telegramLoginDomainHint": "يتطلب رمز البوت فقط (معرف المحادثة اختياري). في @BotFather نفذ /setdomain وحدد {{domain}}."
     },
     "clientServers": {
       "title": "العناوين للعملاء",

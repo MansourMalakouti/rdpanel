@@ -1289,7 +1289,15 @@
       "telegramLoginEnabledHint": "允许用户通过 Telegram 登录并绑定账号。",
       "telegramProxy": "Telegram 代理 URL",
       "telegramProxyHint": "用于 Telegram API 请求的可选代理（http://、https://、socks5://、socks5h://）。",
-      "telegramProxyInvalid": "请输入有效的 http、https、socks5 或 socks5h 代理 URL。"
+      "telegramProxyInvalid": "请输入有效的 http、https、socks5 或 socks5h 代理 URL。",
+      "telegramSection": "Telegram",
+      "telegramSectionHint": "配置一次 @BotFather 机器人，即可同时用于告警通知与 Telegram 一键登录。",
+      "telegramBotGroup": "机器人与连接",
+      "telegramAlertsGroup": "告警通知",
+      "telegramLoginGroup": "登录",
+      "telegramNeedToken": "请先保存 Bot Token",
+      "telegramNeedChat": "请先保存 Chat ID",
+      "telegramLoginDomainHint": "仅需 Bot Token（Chat ID 可选）。请在 @BotFather 中执行 /setdomain 并设置 {{domain}}。"
     },
     "clientServers": {
       "title": "客户端地址",

@@ -1316,7 +1316,15 @@
       "telegramLoginEnabledHint": "Benutzern erlauben, sich über Telegram anzumelden und Konten zu verknüpfen.",
       "telegramProxy": "Telegram-Proxy-URL",
       "telegramProxyHint": "Optionaler Proxy für Telegram-API-Anfragen (http://, https://, socks5://, socks5h://).",
-      "telegramProxyInvalid": "Geben Sie eine gültige http-, https-, socks5- oder socks5h-Proxy-URL ein."
+      "telegramProxyInvalid": "Geben Sie eine gültige http-, https-, socks5- oder socks5h-Proxy-URL ein.",
+      "telegramSection": "Telegram",
+      "telegramSectionHint": "Konfigurieren Sie Ihren @BotFather-Bot einmalig für Benachrichtigungen und die Telegram-Anmeldung.",
+      "telegramBotGroup": "Bot & Verbindung",
+      "telegramAlertsGroup": "Benachrichtigungen & Alarme",
+      "telegramLoginGroup": "Anmeldung",
+      "telegramNeedToken": "Zuerst Bot-Token speichern",
+      "telegramNeedChat": "Zuerst Chat-ID speichern",
+      "telegramLoginDomainHint": "Erfordert nur ein Bot-Token (Chat-ID optional). In @BotFather /setdomain ausführen und {{domain}} festlegen."
     },
     "clientServers": {
       "title": "Adressen für Clients",

@@ -1343,7 +1343,15 @@
       "telegramLoginEnabledHint": "Permite a los usuarios iniciar sesión y vincular sus cuentas mediante Telegram.",
       "telegramProxy": "URL de proxy de Telegram",
       "telegramProxyHint": "Proxy opcional para solicitudes a la API de Telegram (http://, https://, socks5://, socks5h://).",
-      "telegramProxyInvalid": "Introduce una URL de proxy válida (http, https, socks5 o socks5h)."
+      "telegramProxyInvalid": "Introduce una URL de proxy válida (http, https, socks5 o socks5h).",
+      "telegramSection": "Telegram",
+      "telegramSectionHint": "Configura tu bot de @BotFather una sola vez para alertas e inicio de sesión con Telegram.",
+      "telegramBotGroup": "Bot y conexión",
+      "telegramAlertsGroup": "Alertas y notificaciones",
+      "telegramLoginGroup": "Inicio de sesión",
+      "telegramNeedToken": "Guarda primero un token del bot",
+      "telegramNeedChat": "Guarda primero un ID de chat",
+      "telegramLoginDomainHint": "Solo requiere token del bot (el ID de chat es opcional). En @BotFather ejecuta /setdomain e indica {{domain}}."
     },
     "clientServers": {
       "title": "Direcciones para los clientes",

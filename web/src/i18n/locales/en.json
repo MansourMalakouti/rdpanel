@@ -1316,7 +1316,15 @@
       "telegramLoginEnabledHint": "Allow users to sign in and link their accounts via Telegram.",
       "telegramProxy": "Telegram proxy URL",
       "telegramProxyHint": "Optional proxy for Telegram API requests (http://, https://, socks5://, socks5h://).",
-      "telegramProxyInvalid": "Enter a valid http, https, socks5, or socks5h proxy URL."
+      "telegramProxyInvalid": "Enter a valid http, https, socks5, or socks5h proxy URL.",
+      "telegramSection": "Telegram",
+      "telegramSectionHint": "Configure your @BotFather bot once for alert notifications and one-click Telegram login.",
+      "telegramBotGroup": "Bot & connection",
+      "telegramAlertsGroup": "Alerts & notifications",
+      "telegramLoginGroup": "Sign in",
+      "telegramNeedToken": "Save a bot token first",
+      "telegramNeedChat": "Save a chat ID first",
+      "telegramLoginDomainHint": "Requires a Bot token (Chat ID is optional). In @BotFather, run /setdomain and set {{domain}}."
     },
     "clientServers": {
       "title": "Addresses for clients",
