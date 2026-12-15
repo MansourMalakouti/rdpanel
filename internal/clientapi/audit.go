@@ -155,6 +155,9 @@ func (h *handler) auditConn(w http.ResponseWriter, r *http.Request) {
 	h.storeAudit(w, r, metrics.AuditConn, req.ID, req.UUID, req.Nonce, func(tx *store.Store) error {
 		switch action {
 		case "new":
+			if _, err := tx.ConnectionAudits.CloseOpenByConnID(ctx, req.ID, req.ConnID, h.Now()); err != nil {
+				return err
+			}
 			return tx.ConnectionAudits.Create(ctx, &store.ConnectionAudit{
 				DeviceID: req.ID, DeviceUUID: req.UUID, ConnID: req.ConnID, SessionID: sessionID,
 				ConnAuditRef: clip(req.ConnAuditRef, 256), ControllerIP: clip(req.IP, 64),

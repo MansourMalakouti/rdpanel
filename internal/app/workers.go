@@ -5,6 +5,8 @@ import (
 	"log/slog"
 	"sync"
 	"time"
+
+	"github.com/bropines/rdpanel/internal/events"
 )
 
 // Janitor tuning.
@@ -14,6 +16,9 @@ const (
 	tokenGrace = 24 * time.Hour
 	// auditNonceTTL exceeds the 5 minutes clients assume for retry dedupe.
 	auditNonceTTL = 15 * time.Minute
+	// staleAuditOfflineGrace closes open connection_audits rows once the
+	// controlled device has been offline this long without sending "close".
+	staleAuditOfflineGrace = 5 * time.Minute
 )
 
 // startWorkers launches background loops bound to ctx.
@@ -38,6 +43,9 @@ func (a *App) startWorkers(ctx context.Context, wg *sync.WaitGroup) {
 	if p := a.HBBS.Presence; p != nil {
 		run("hbbs-presence", p.Run)
 		run("presence-sampler", a.runPresenceSampler)
+	}
+	if a.Events != nil {
+		run("audit-presence-closer", a.runAuditPresenceCloser)
 	}
 	if r := a.HBBS.Reconciler; r != nil {
 		run("hbbs-reconcile", r.Run)
@@ -90,6 +98,13 @@ func (a *App) janitorPass(ctx context.Context) {
 	} else if n > 0 {
 		a.Log.Info("janitor: purged tokens", slog.Int64("count", n))
 	}
+	if n, err := a.Store.ConnectionAudits.CloseInactiveDevices(ctx, now.Add(-staleAuditOfflineGrace)); err != nil {
+		if ctx.Err() == nil {
+			a.Log.Warn("janitor: close stale connection audits", slog.Any("err", err))
+		}
+	} else if n > 0 {
+		a.Log.Info("janitor: closed stale connection audits", slog.Int64("count", n))
+	}
 	for _, p := range []struct {
 		name, query string
 		cutoff      time.Time
@@ -109,6 +124,30 @@ func (a *App) janitorPass(ctx context.Context) {
 		}
 		if n, _ := res.RowsAffected(); n > 0 {
 			a.Log.Debug("janitor: purged "+p.name, slog.Int64("count", n))
+		}
+	}
+}
+
+func (a *App) runAuditPresenceCloser(ctx context.Context) {
+	sub := a.Events.Subscribe(func(e events.Event) bool {
+		if e.Type != events.PresenceChanged {
+			return false
+		}
+		p, ok := e.Data.(events.Presence)
+		return ok && !p.Online && p.ID != ""
+	}, 64)
+	defer sub.Close()
+	for {
+		ev, err := sub.Next(ctx)
+		if err != nil {
+			return
+		}
+		p, ok := ev.Data.(events.Presence)
+		if !ok || p.ID == "" {
+			continue
+		}
+		if _, err := a.Store.ConnectionAudits.CloseOpenForDevice(ctx, p.ID, time.Now()); err != nil && ctx.Err() == nil {
+			a.Log.Warn("audit: close on offline", slog.String("device", p.ID), slog.Any("err", err))
 		}
 	}
 }

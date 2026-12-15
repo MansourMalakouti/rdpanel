@@ -142,6 +142,58 @@ func (r *ConnectionAudits) SetNote(ctx context.Context, guid, note string) error
 		note, toMs(r.now()), guid))
 }
 
+// CloseOpenByConnID closes any open rows for (deviceID, connID) before a new
+// session with the same client-local counter starts.
+func (r *ConnectionAudits) CloseOpenByConnID(ctx context.Context, deviceID string, connID int64, endedAt time.Time) (int64, error) {
+	ms := toMs(endedAt)
+	nowMs := toMs(r.now())
+	res, err := r.q.ExecContext(ctx, `UPDATE connection_audits SET ended_at = ?, updated_at = ?
+		WHERE device_rustdesk_id = ? AND conn_id = ? AND ended_at IS NULL`,
+		ms, nowMs, deviceID, connID)
+	if err != nil {
+		return 0, mapErr(err)
+	}
+	n, _ := res.RowsAffected()
+	return n, nil
+}
+
+// CloseOpenForDevice closes any open rows for deviceID started at or before endedAt.
+func (r *ConnectionAudits) CloseOpenForDevice(ctx context.Context, deviceID string, endedAt time.Time) (int64, error) {
+	ms := toMs(endedAt)
+	nowMs := toMs(r.now())
+	res, err := r.q.ExecContext(ctx, `UPDATE connection_audits SET ended_at = ?, updated_at = ?
+		WHERE device_rustdesk_id = ? AND ended_at IS NULL AND started_at <= ?`,
+		ms, nowMs, deviceID, ms)
+	if err != nil {
+		return 0, mapErr(err)
+	}
+	n, _ := res.RowsAffected()
+	return n, nil
+}
+
+// CloseInactiveDevices closes open rows whose controlled device has not been
+// seen since offlineBefore (or no longer exists in devices).
+func (r *ConnectionAudits) CloseInactiveDevices(ctx context.Context, offlineBefore time.Time) (int64, error) {
+	cutoffMs := toMs(offlineBefore)
+	nowMs := toMs(r.now())
+	res, err := r.q.ExecContext(ctx, `UPDATE connection_audits
+		SET ended_at = COALESCE(
+			(SELECT d.last_seen_at FROM devices d WHERE d.rustdesk_id = connection_audits.device_rustdesk_id),
+			?
+		), updated_at = ?
+		WHERE ended_at IS NULL AND started_at < ?
+		  AND NOT EXISTS (
+			SELECT 1 FROM devices d
+			WHERE d.rustdesk_id = connection_audits.device_rustdesk_id AND d.last_seen_at >= ?
+		  )`,
+		cutoffMs, nowMs, cutoffMs, cutoffMs)
+	if err != nil {
+		return 0, mapErr(err)
+	}
+	n, _ := res.RowsAffected()
+	return n, nil
+}
+
 // ClientAuditFilter selects client audit rows (newest first, keyset paging).
 type ClientAuditFilter struct {
 	DeviceID string

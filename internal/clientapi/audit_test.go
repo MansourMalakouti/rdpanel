@@ -3,6 +3,7 @@ package clientapi
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/bropines/rdpanel/internal/store"
 )
@@ -69,6 +70,60 @@ func TestAuditConn(t *testing.T) {
 	e.golden("invalid_request", e.do("POST", "/api/audit/conn", `{"session_id":-1}`, ""), 400)
 	if n := countRows(t, e, "connection_audits"); n != 2 {
 		t.Fatalf("rows = %d", n)
+	}
+}
+
+func TestAuditConnStaleCleanup(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	e.device("123456789", "dXVpZA==")
+	e.device("987654321", "dXVpZDI=")
+
+	// Simulate an open session whose controlled client crashed before sending "close",
+	// then restarted and opened a new session with the same conn_id=4.
+	e.empty("POST", "/api/audit/conn", `{"action":"new","id":"123456789","uuid":"dXVpZA==","conn_id":4,"nonce":"s-1"}`, "")
+	e.empty("POST", "/api/audit/conn", `{"action":"new","id":"123456789","uuid":"dXVpZA==","conn_id":4,"nonce":"s-2"}`, "")
+
+	rows, err := e.st.ConnectionAudits.List(ctx, store.ClientAuditFilter{DeviceID: "123456789"})
+	if err != nil || len(rows) != 2 {
+		t.Fatalf("rows=%+v err=%v", rows, err)
+	}
+	if rows[0].EndedAt != nil || rows[1].EndedAt == nil {
+		t.Fatalf("expected newest open and prior closed, got newest=%v prior=%v", rows[0].EndedAt, rows[1].EndedAt)
+	}
+
+	// CloseOpenForDevice closes remaining open rows for that device.
+	n, err := e.st.ConnectionAudits.CloseOpenForDevice(ctx, "123456789", time.Now().Add(time.Second))
+	if err != nil || n != 1 {
+		t.Fatalf("CloseOpenForDevice n=%d err=%v", n, err)
+	}
+
+	// CloseInactiveDevices closes open rows for offline devices and leaves online ones open.
+	e.empty("POST", "/api/audit/conn", `{"action":"new","id":"987654321","uuid":"dXVpZDI=","conn_id":1,"nonce":"s-3"}`, "")
+	oldSeen := time.Now().Add(-10 * time.Minute).UnixMilli()
+	if _, err := e.st.Querier().ExecContext(ctx, `UPDATE devices SET last_seen_at = ? WHERE rustdesk_id = '987654321'`, oldSeen); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.st.Querier().ExecContext(ctx, `UPDATE connection_audits SET started_at = ? WHERE device_rustdesk_id = '987654321'`, oldSeen); err != nil {
+		t.Fatal(err)
+	}
+	// Keep 123456789 online with a fresh open session.
+	if _, err := e.st.Querier().ExecContext(ctx, `UPDATE devices SET last_seen_at = ? WHERE rustdesk_id = '123456789'`, time.Now().UnixMilli()); err != nil {
+		t.Fatal(err)
+	}
+	e.empty("POST", "/api/audit/conn", `{"action":"new","id":"123456789","uuid":"dXVpZA==","conn_id":7,"nonce":"s-4"}`, "")
+
+	closed, err := e.st.ConnectionAudits.CloseInactiveDevices(ctx, time.Now().Add(-5*time.Minute))
+	if err != nil || closed != 1 {
+		t.Fatalf("CloseInactiveDevices closed=%d err=%v", closed, err)
+	}
+	offRows, _ := e.st.ConnectionAudits.List(ctx, store.ClientAuditFilter{DeviceID: "987654321"})
+	if len(offRows) != 1 || offRows[0].EndedAt == nil {
+		t.Fatalf("expected offline device audit closed: %+v", offRows)
+	}
+	onRows, _ := e.st.ConnectionAudits.List(ctx, store.ClientAuditFilter{DeviceID: "123456789"})
+	if len(onRows) == 0 || onRows[0].EndedAt != nil {
+		t.Fatalf("expected online device audit to remain open: %+v", onRows)
 	}
 }
 
