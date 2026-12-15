@@ -2710,9 +2710,10 @@
     "importFailed": "ملف JSON للمظهر غير صالح"
   },
   "profileTabs": {
-    "profile": "الملف والمظهر",
+    "profile": "الملف",
     "security": "الأمان",
     "connections": "الروابط",
-    "tokens": "API و MCP"
+    "tokens": "API و MCP",
+    "appearance": "المظهر"
   }
 }

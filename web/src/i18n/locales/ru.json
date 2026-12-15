@@ -2629,9 +2629,10 @@
     "importFailed": "Некорректный JSON-файл оформления"
   },
   "profileTabs": {
-    "profile": "Профиль и вид",
+    "profile": "Профиль",
     "security": "Безопасность",
     "connections": "Подключения",
-    "tokens": "API и MCP"
+    "tokens": "API и MCP",
+    "appearance": "Оформление"
   }
 }

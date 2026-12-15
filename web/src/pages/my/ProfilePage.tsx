@@ -367,6 +367,7 @@ export function ProfilePage() {
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <TabsList className="flex-wrap">
           <TabsTrigger value="profile">{t("profileTabs.profile")}</TabsTrigger>
+          <TabsTrigger value="appearance">{t("profileTabs.appearance")}</TabsTrigger>
           <TabsTrigger value="security">{t("profileTabs.security")}</TabsTrigger>
           <TabsTrigger value="connections">{t("profileTabs.connections")}</TabsTrigger>
           <TabsTrigger value="tokens">{t("profileTabs.tokens")}</TabsTrigger>
@@ -376,6 +377,9 @@ export function ProfilePage() {
           <Section title={t("security.profile")}>
             <ProfileForm />
           </Section>
+        </TabsContent>
+
+        <TabsContent value="appearance" className="space-y-4">
           <Section title={t("appearance.title")} description={t("appearance.hint")}>
             <AppearanceSection />
           </Section>

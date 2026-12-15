@@ -11,7 +11,6 @@ import { saveBlob } from "@/api/client";
 import { aboutQuery, backupApi, dashboardApi, settingsApi, type BackupBundle, type PanelSettings, type PanelSettingsPatch } from "@/api/system";
 import { ConfirmDialog, ErrorState, Field, Markdown, PageHeader, useToastError } from "@/components";
 import { Badge } from "@/components/ui/badge";
-import { AppearanceSection } from "@/components/AppearanceSection";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -1144,9 +1143,6 @@ export function SettingsPage() {
                 </Field>
               </>
             )}
-          </Section>
-          <Section title={t("appearance.title")} description={t("appearance.hint")}>
-            <AppearanceSection />
           </Section>
         </TabsContent>
 

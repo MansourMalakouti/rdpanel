@@ -217,7 +217,7 @@ export function AppShell() {
 
   return (
     <LiveProvider>
-      <div className="flex min-h-screen bg-background">
+      <div className="ui-shell flex min-h-screen bg-background">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-background focus:p-2"
@@ -250,7 +250,7 @@ export function AppShell() {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur md:px-5">
+          <header className="ui-header sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur md:px-5">
             <Button
               variant="ghost"
               size="icon"

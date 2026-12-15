@@ -2549,9 +2549,10 @@
     "importFailed": "Invalid appearance JSON file"
   },
   "profileTabs": {
-    "profile": "Profile & interface",
+    "profile": "Profile",
     "security": "Security",
     "connections": "Connections",
-    "tokens": "API & MCP"
+    "tokens": "API & MCP",
+    "appearance": "Appearance"
   }
 }

@@ -2509,9 +2509,10 @@
     "importFailed": "无效的外观 JSON 文件"
   },
   "profileTabs": {
-    "profile": "资料与界面",
+    "profile": "资料",
     "security": "安全",
     "connections": "关联账号",
-    "tokens": "API 与 MCP"
+    "tokens": "API 与 MCP",
+    "appearance": "外观"
   }
 }

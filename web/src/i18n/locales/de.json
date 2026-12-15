@@ -2549,9 +2549,10 @@
     "importFailed": "Ungültige Design-JSON-Datei"
   },
   "profileTabs": {
-    "profile": "Profil & Ansicht",
+    "profile": "Profil",
     "security": "Sicherheit",
     "connections": "Verbindungen",
-    "tokens": "API & MCP"
+    "tokens": "API & MCP",
+    "appearance": "Darstellung"
   }
 }
