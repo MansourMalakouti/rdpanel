@@ -2580,7 +2580,53 @@
     "paletteHint": "Готовые цветовые темы для этого браузера (поверх темы панели).",
     "accentLabel": "Акцентный цвет",
     "panelDefault": "По умолчанию",
-    "resetDefault": "Сбросить на тему панели"
+    "resetDefault": "Сбросить на тему панели",
+    "fromTheme": "Из темы",
+    "monoAccent": "Монохром",
+    "customAccent": "Свой",
+    "accents": {
+      "blue": "Синий",
+      "cyan": "Бирюзовый",
+      "violet": "Фиолетовый",
+      "pink": "Розовый",
+      "crimson": "Малиновый",
+      "red": "Красный",
+      "orange": "Оранжевый",
+      "amber": "Янтарный",
+      "yellow": "Жёлтый",
+      "green": "Зелёный"
+    },
+    "surfaceLabel": "Контраст поверхностей",
+    "surfaces": {
+      "flat": "Плоский",
+      "subtle": "Мягкий",
+      "strong": "Сильный"
+    },
+    "radiusLabel": "Углы",
+    "radii": {
+      "sharp": "2px",
+      "small": "5px",
+      "default": "8px",
+      "rounded": "12px",
+      "softer": "16px"
+    },
+    "backdropLabel": "Фон",
+    "backdropHint": "Мягкий градиент или узор позади страницы; карточки могут его просвечивать.",
+    "backdrops": {
+      "none": "Нет",
+      "aurora": "Сияние",
+      "sunset": "Закат",
+      "ocean": "Океан",
+      "nebula": "Туманность",
+      "dots": "Точки",
+      "grid": "Сетка"
+    },
+    "cardOpacity": "Непрозрачность карточек",
+    "export": "Экспорт",
+    "import": "Импорт",
+    "resetDone": "Оформление сброшено",
+    "importDone": "Пресет оформления загружен",
+    "importFailed": "Некорректный JSON-файл оформления"
   },
   "profileTabs": {
     "profile": "Профиль и вид",

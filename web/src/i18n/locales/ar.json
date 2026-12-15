@@ -2661,7 +2661,53 @@
     "paletteHint": "سمات جاهزة لهذا المتصفح (تتجاوز افتراضي اللوحة).",
     "accentLabel": "لون التمييز",
     "panelDefault": "افتراضي اللوحة",
-    "resetDefault": "إعادة للافتراضي"
+    "resetDefault": "إعادة للافتراضي",
+    "fromTheme": "من السمة",
+    "monoAccent": "أحادي",
+    "customAccent": "مخصص",
+    "accents": {
+      "blue": "أزرق",
+      "cyan": "سماوي",
+      "violet": "بنفسجي",
+      "pink": "وردي",
+      "crimson": "قرمزي",
+      "red": "أحمر",
+      "orange": "برتقالي",
+      "amber": "كهرماني",
+      "yellow": "أصفر",
+      "green": "أخضر"
+    },
+    "surfaceLabel": "تباين الأسطح",
+    "surfaces": {
+      "flat": "مسطح",
+      "subtle": "ناعم",
+      "strong": "قوي"
+    },
+    "radiusLabel": "استدارة الزوايا",
+    "radii": {
+      "sharp": "2px",
+      "small": "5px",
+      "default": "8px",
+      "rounded": "12px",
+      "softer": "16px"
+    },
+    "backdropLabel": "الخلفية",
+    "backdropHint": "تدرج ناعم أو نمط خلف الصفحة؛ يمكن للبطاقات إظهاره.",
+    "backdrops": {
+      "none": "بدون",
+      "aurora": "شفق",
+      "sunset": "غروب",
+      "ocean": "محيط",
+      "nebula": "سديم",
+      "dots": "نقاط",
+      "grid": "شبكة"
+    },
+    "cardOpacity": "عتامة البطاقات",
+    "export": "تصدير",
+    "import": "استيراد",
+    "resetDone": "تمت إعادة المظهر للافتراضي",
+    "importDone": "تم استيراد إعداد المظهر",
+    "importFailed": "ملف JSON للمظهر غير صالح"
   },
   "profileTabs": {
     "profile": "الملف والمظهر",

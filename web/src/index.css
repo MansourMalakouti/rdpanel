@@ -230,4 +230,44 @@
     border-color: hsl(var(--foreground) / 0.08);
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
   }
+
+  /* ── Surface contrast (flat / subtle / strong) ─────────────────────────── */
+  :root[data-surface="flat"] .ui-card {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  :root[data-surface="strong"] .ui-card {
+    border-color: hsl(var(--foreground) / 0.16);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 10px 26px rgba(0, 0, 0, 0.08);
+  }
+
+  /* ── Page Backdrop + Card Opacity ──────────────────────────────────────── */
+  :root[data-backdrop]:not([data-backdrop="none"]) {
+    background-color: hsl(var(--background));
+  }
+
+  :root[data-backdrop]:not([data-backdrop="none"])::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--rdp-backdrop-bg);
+  }
+
+  :root[data-backdrop]:not([data-backdrop="none"]) body,
+  :root[data-backdrop]:not([data-backdrop="none"]) .bg-background {
+    background-color: transparent;
+  }
+
+  :root[data-backdrop]:not([data-backdrop="none"]) .ui-card {
+    background-color: color-mix(in srgb, hsl(var(--card)) var(--rdp-card-alpha, 85%), transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  :root[data-backdrop]:not([data-backdrop="none"]) aside {
+    background-color: color-mix(in srgb, hsl(var(--sidebar)) var(--rdp-card-alpha, 85%), transparent);
+    backdrop-filter: blur(10px);
+  }
 }

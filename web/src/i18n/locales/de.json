@@ -2500,7 +2500,53 @@
     "paletteHint": "Vorgefertigte Themen für diesen Browser (überschreibt Panel-Standard).",
     "accentLabel": "Akzentfarbe",
     "panelDefault": "Panel-Standard",
-    "resetDefault": "Auf Standard zurücksetzen"
+    "resetDefault": "Auf Standard zurücksetzen",
+    "fromTheme": "Aus Thema",
+    "monoAccent": "Monochrom",
+    "customAccent": "Eigen",
+    "accents": {
+      "blue": "Blau",
+      "cyan": "Cyan",
+      "violet": "Violett",
+      "pink": "Pink",
+      "crimson": "Karmesin",
+      "red": "Rot",
+      "orange": "Orange",
+      "amber": "Bernstein",
+      "yellow": "Gelb",
+      "green": "Grün"
+    },
+    "surfaceLabel": "Oberflächenkontrast",
+    "surfaces": {
+      "flat": "Flach",
+      "subtle": "Weich",
+      "strong": "Stark"
+    },
+    "radiusLabel": "Eckenradius",
+    "radii": {
+      "sharp": "2px",
+      "small": "5px",
+      "default": "8px",
+      "rounded": "12px",
+      "softer": "16px"
+    },
+    "backdropLabel": "Hintergrund",
+    "backdropHint": "Sanfter Verlauf oder Muster hinter der Seite; Karten können durchscheinen.",
+    "backdrops": {
+      "none": "Keiner",
+      "aurora": "Aurora",
+      "sunset": "Sonnenuntergang",
+      "ocean": "Ozean",
+      "nebula": "Nebel",
+      "dots": "Punkte",
+      "grid": "Gitter"
+    },
+    "cardOpacity": "Karten-Deckkraft",
+    "export": "Export",
+    "import": "Import",
+    "resetDone": "Darstellung zurückgesetzt",
+    "importDone": "Design-Preset importiert",
+    "importFailed": "Ungültige Design-JSON-Datei"
   },
   "profileTabs": {
     "profile": "Profil & Ansicht",

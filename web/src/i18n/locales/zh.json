@@ -2460,7 +2460,53 @@
     "paletteHint": "此浏览器的预设主题配色（覆盖面板默认主题）。",
     "accentLabel": "强调色",
     "panelDefault": "面板默认",
-    "resetDefault": "恢复面板默认"
+    "resetDefault": "恢复面板默认",
+    "fromTheme": "跟随主题",
+    "monoAccent": "单色",
+    "customAccent": "自定义",
+    "accents": {
+      "blue": "蓝色",
+      "cyan": "青色",
+      "violet": "紫色",
+      "pink": "粉色",
+      "crimson": "玫红",
+      "red": "红色",
+      "orange": "橙色",
+      "amber": "琥珀",
+      "yellow": "黄色",
+      "green": "绿色"
+    },
+    "surfaceLabel": "表面对比度",
+    "surfaces": {
+      "flat": "扁平",
+      "subtle": "柔和",
+      "strong": "强烈"
+    },
+    "radiusLabel": "圆角大小",
+    "radii": {
+      "sharp": "2px",
+      "small": "5px",
+      "default": "8px",
+      "rounded": "12px",
+      "softer": "16px"
+    },
+    "backdropLabel": "背景装饰",
+    "backdropHint": "页面后方的柔和渐变或纹理，卡片可半透明透出。",
+    "backdrops": {
+      "none": "无",
+      "aurora": "极光",
+      "sunset": "日落",
+      "ocean": "海洋",
+      "nebula": "星云",
+      "dots": "圆点",
+      "grid": "网格"
+    },
+    "cardOpacity": "卡片不透明度",
+    "export": "导出",
+    "import": "导入",
+    "resetDone": "外观已恢复默认",
+    "importDone": "外观预设已导入",
+    "importFailed": "无效的外观 JSON 文件"
   },
   "profileTabs": {
     "profile": "资料与界面",

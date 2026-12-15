@@ -2500,7 +2500,53 @@
     "paletteHint": "Ready-made themes for this browser (overrides the panel default).",
     "accentLabel": "Accent color",
     "panelDefault": "Panel default",
-    "resetDefault": "Reset to panel default"
+    "resetDefault": "Reset to panel default",
+    "fromTheme": "From theme",
+    "monoAccent": "Monochrome",
+    "customAccent": "Custom",
+    "accents": {
+      "blue": "Blue",
+      "cyan": "Cyan",
+      "violet": "Violet",
+      "pink": "Pink",
+      "crimson": "Crimson",
+      "red": "Red",
+      "orange": "Orange",
+      "amber": "Amber",
+      "yellow": "Yellow",
+      "green": "Green"
+    },
+    "surfaceLabel": "Surface contrast",
+    "surfaces": {
+      "flat": "Flat",
+      "subtle": "Soft",
+      "strong": "Strong"
+    },
+    "radiusLabel": "Corner radius",
+    "radii": {
+      "sharp": "2px",
+      "small": "5px",
+      "default": "8px",
+      "rounded": "12px",
+      "softer": "16px"
+    },
+    "backdropLabel": "Backdrop",
+    "backdropHint": "Soft gradient or pattern behind the page; cards can let it shine through.",
+    "backdrops": {
+      "none": "None",
+      "aurora": "Aurora",
+      "sunset": "Sunset",
+      "ocean": "Ocean",
+      "nebula": "Nebula",
+      "dots": "Dots",
+      "grid": "Grid"
+    },
+    "cardOpacity": "Card opacity",
+    "export": "Export",
+    "import": "Import",
+    "resetDone": "Appearance reset to defaults",
+    "importDone": "Appearance preset imported",
+    "importFailed": "Invalid appearance JSON file"
   },
   "profileTabs": {
     "profile": "Profile & interface",

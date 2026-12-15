@@ -2540,7 +2540,53 @@
     "paletteHint": "Temas predefinidos para este navegador (anula el predeterminado del panel).",
     "accentLabel": "Color de acento",
     "panelDefault": "Predeterminado",
-    "resetDefault": "Restablecer al predeterminado"
+    "resetDefault": "Restablecer al predeterminado",
+    "fromTheme": "Del tema",
+    "monoAccent": "Monocromo",
+    "customAccent": "Personalizado",
+    "accents": {
+      "blue": "Azul",
+      "cyan": "Cian",
+      "violet": "Violeta",
+      "pink": "Rosa",
+      "crimson": "Carmesí",
+      "red": "Rojo",
+      "orange": "Naranja",
+      "amber": "Ámbar",
+      "yellow": "Amarillo",
+      "green": "Verde"
+    },
+    "surfaceLabel": "Contraste de superficie",
+    "surfaces": {
+      "flat": "Plano",
+      "subtle": "Suave",
+      "strong": "Fuerte"
+    },
+    "radiusLabel": "Esquinas",
+    "radii": {
+      "sharp": "2px",
+      "small": "5px",
+      "default": "8px",
+      "rounded": "12px",
+      "softer": "16px"
+    },
+    "backdropLabel": "Fondo",
+    "backdropHint": "Degradado o patrón suave detrás de la página; las tarjetas pueden transparentarlo.",
+    "backdrops": {
+      "none": "Ninguno",
+      "aurora": "Aurora",
+      "sunset": "Atardecer",
+      "ocean": "Océano",
+      "nebula": "Nebulosa",
+      "dots": "Puntos",
+      "grid": "Cuadrícula"
+    },
+    "cardOpacity": "Opacidad de tarjetas",
+    "export": "Exportar",
+    "import": "Importar",
+    "resetDone": "Apariencia restablecida",
+    "importDone": "Ajuste de apariencia importado",
+    "importFailed": "Archivo JSON de apariencia inválido"
   },
   "profileTabs": {
     "profile": "Perfil e interfaz",

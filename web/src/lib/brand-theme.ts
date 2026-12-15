@@ -17,59 +17,152 @@ export interface KitPalette {
   id: string;
   label: string;
   bg: string;
+  surface: string;
+  text: string;
   accent: string;
   dark: boolean;
+  mono?: boolean;
 }
 
-/** Ready-made colour palettes ported from pinus-ui-kit. */
+/** 31 ready-made themes ported from kemono-download-button & pinus-ui-kit. */
 export const KIT_PALETTES: readonly KitPalette[] = [
-  { id: "dark", label: "Dark", bg: "#111113", accent: "#3ea6ff", dark: true },
-  { id: "midnight", label: "Midnight", bg: "#000000", accent: "#4cc2ff", dark: true },
-  { id: "dim", label: "Dim blue", bg: "#15202b", accent: "#1d9bf0", dark: true },
-  { id: "nord", label: "Nord", bg: "#2e3440", accent: "#88c0d0", dark: true },
-  { id: "dusk", label: "Dusk", bg: "#17141f", accent: "#c084fc", dark: true },
-  { id: "forest", label: "Forest", bg: "#0f1712", accent: "#4ade80", dark: true },
-  { id: "rose", label: "Rose", bg: "#1a1215", accent: "#fb7185", dark: true },
-  { id: "coffee", label: "Coffee", bg: "#1c1714", accent: "#f0a35e", dark: true },
-  { id: "sepia", label: "Sepia", bg: "#efe6d6", accent: "#b5651d", dark: false },
-  { id: "paper", label: "Soft light", bg: "#e9ecf0", accent: "#0a7fd0", dark: false },
+  { id: "zinc", label: "Zinc (shadcn)", bg: "#09090b", surface: "#18181b", text: "#fafafa", accent: "#fafafa", dark: true, mono: true },
+  { id: "black", label: "Black (OLED)", bg: "#000000", surface: "#0c0c0d", text: "#fafafa", accent: "#fafafa", dark: true, mono: true },
+  { id: "neutral", label: "Neutral grey", bg: "#0a0a0a", surface: "#171717", text: "#fafafa", accent: "#fafafa", dark: true, mono: true },
+  { id: "slate", label: "Slate", bg: "#020617", surface: "#0f172a", text: "#f8fafc", accent: "#f8fafc", dark: true, mono: true },
+  { id: "stone", label: "Stone", bg: "#0c0a09", surface: "#1c1917", text: "#fafaf9", accent: "#fafaf9", dark: true, mono: true },
+  { id: "dim", label: "Dim (soft)", bg: "#1c1c22", surface: "#25252c", text: "#f4f4f5", accent: "#f4f4f5", dark: true, mono: true },
+  { id: "dark", label: "Dark", bg: "#111113", surface: "#1b1b1f", text: "#e6e6ea", accent: "#3ea6ff", dark: true },
+  { id: "midnight", label: "Midnight", bg: "#000000", surface: "#0d0d0f", text: "#e4e4e7", accent: "#4cc2ff", dark: true },
+  { id: "dimblue", label: "Dim blue", bg: "#15202b", surface: "#1c2a38", text: "#e1e8ed", accent: "#1d9bf0", dark: true },
+  { id: "nord", label: "Nord", bg: "#2e3440", surface: "#3b4252", text: "#eceff4", accent: "#88c0d0", dark: true },
+  { id: "dusk", label: "Dusk", bg: "#17141f", surface: "#221d2d", text: "#ece6f5", accent: "#c084fc", dark: true },
+  { id: "forest", label: "Forest", bg: "#0f1712", surface: "#17221b", text: "#e3efe6", accent: "#4ade80", dark: true },
+  { id: "rose", label: "Rose", bg: "#1a1215", surface: "#251a1e", text: "#f3e6ea", accent: "#fb7185", dark: true },
+  { id: "coffee", label: "Coffee", bg: "#1c1714", surface: "#27201b", text: "#efe5da", accent: "#f0a35e", dark: true },
+  { id: "sepia", label: "Sepia (light)", bg: "#efe6d6", surface: "#faf5eb", text: "#3d3326", accent: "#b5651d", dark: false },
+  { id: "paper", label: "Soft light", bg: "#e9ecf0", surface: "#f6f7f9", text: "#1f2328", accent: "#0a7fd0", dark: false },
+  { id: "dracula", label: "Dracula", bg: "#282a36", surface: "#343746", text: "#f8f8f2", accent: "#bd93f9", dark: true },
+  { id: "onedark", label: "One Dark", bg: "#282c34", surface: "#31363f", text: "#abb2bf", accent: "#61afef", dark: true },
+  { id: "tokyostorm", label: "Tokyo Night Storm", bg: "#24283b", surface: "#2f344d", text: "#c0caf5", accent: "#7aa2f7", dark: true },
+  { id: "mocha", label: "Catppuccin Mocha", bg: "#1e1e2e", surface: "#2a2b3c", text: "#cdd6f4", accent: "#cba6f7", dark: true },
+  { id: "macchiato", label: "Catppuccin Macchiato", bg: "#24273a", surface: "#2f3247", text: "#cad3f5", accent: "#8aadf4", dark: true },
+  { id: "frappe", label: "Catppuccin Frappé", bg: "#303446", surface: "#3b3f54", text: "#c6d0f5", accent: "#ca9ee6", dark: true },
+  { id: "gruvbox", label: "Gruvbox", bg: "#282828", surface: "#32302f", text: "#ebdbb2", accent: "#fabd2f", dark: true },
+  { id: "solarized", label: "Solarized Dark", bg: "#002b36", surface: "#073642", text: "#93a1a1", accent: "#268bd2", dark: true },
+  { id: "everforest", label: "Everforest", bg: "#2d353b", surface: "#343f44", text: "#d3c6aa", accent: "#a7c080", dark: true },
+  { id: "rosepine", label: "Rosé Pine Moon", bg: "#232136", surface: "#2a273f", text: "#e0def4", accent: "#c4a7e7", dark: true },
+  { id: "kanagawa", label: "Kanagawa", bg: "#1f1f28", surface: "#2a2a37", text: "#dcd7ba", accent: "#7e9cd8", dark: true },
+  { id: "ayumirage", label: "Ayu Mirage", bg: "#1f2430", surface: "#272d38", text: "#cccac2", accent: "#ffcc66", dark: true },
+  { id: "githubdimmed", label: "GitHub Dimmed", bg: "#22272e", surface: "#2d333b", text: "#adbac7", accent: "#539bf5", dark: true },
+  { id: "palenight", label: "Palenight", bg: "#292d3e", surface: "#32364a", text: "#a6accd", accent: "#82aaff", dark: true },
+  { id: "monokai", label: "Monokai Pro", bg: "#2d2a2e", surface: "#363337", text: "#fcfcfa", accent: "#ffd866", dark: true },
 ];
 
-/** Named quick accent swatches from pinus-ui-kit. */
+/** 10 named accent swatches from kemono-download-button. */
 export const KIT_ACCENTS: ReadonlyArray<{ id: string; hex: string }> = [
   { id: "blue", hex: "#3b82f6" },
   { id: "cyan", hex: "#06b6d4" },
-  { id: "green", hex: "#22c55e" },
-  { id: "yellow", hex: "#eab308" },
-  { id: "orange", hex: "#f97316" },
-  { id: "red", hex: "#ef4444" },
-  { id: "pink", hex: "#ec4899" },
   { id: "violet", hex: "#8b5cf6" },
+  { id: "pink", hex: "#ec4899" },
+  { id: "crimson", hex: "#f43f5e" },
+  { id: "red", hex: "#ef4444" },
+  { id: "orange", hex: "#f97316" },
+  { id: "amber", hex: "#f59e0b" },
+  { id: "yellow", hex: "#eab308" },
+  { id: "green", hex: "#22c55e" },
 ];
+
+export type SurfaceContrast = "flat" | "subtle" | "strong";
+export type RadiusPreset = "sharp" | "small" | "default" | "rounded" | "softer";
+export type BackdropKind = "none" | "aurora" | "sunset" | "ocean" | "nebula" | "dots" | "grid";
+
+export const RADII_VALUES: Record<RadiusPreset, string> = {
+  sharp: "2px",
+  small: "5px",
+  default: "0.5rem",
+  rounded: "12px",
+  softer: "16px",
+};
 
 export interface UserThemeOverride {
   palette: string | null;
-  accent: string | null;
+  accent: string | null; // "mono" | "#rrggbb" | null
+  surface: SurfaceContrast;
+  radius: RadiusPreset;
+  backdrop: BackdropKind;
+  glass: number; // 50..100
 }
+
+export const DEFAULT_USER_THEME: UserThemeOverride = {
+  palette: null,
+  accent: null,
+  surface: "subtle",
+  radius: "default",
+  backdrop: "none",
+  glass: 85,
+};
 
 export function readStoredUserTheme(storage: Pick<Storage, "getItem"> = localStorage): UserThemeOverride {
   try {
     const raw = storage.getItem(USER_THEME_STORAGE_KEY);
-    if (!raw) return { palette: null, accent: null };
+    if (!raw) return DEFAULT_USER_THEME;
     const parsed = JSON.parse(raw) as Partial<UserThemeOverride>;
     const palette = typeof parsed.palette === "string" && KIT_PALETTES.some((p) => p.id === parsed.palette) ? parsed.palette : null;
-    const accent = isHexColor(parsed.accent) ? parsed.accent.toLowerCase() : null;
-    return { palette, accent };
+    const accent = parsed.accent === "mono" || isHexColor(parsed.accent) ? parsed.accent.toLowerCase() : null;
+    const surface: SurfaceContrast = parsed.surface === "flat" || parsed.surface === "strong" ? parsed.surface : "subtle";
+    const radius: RadiusPreset = parsed.radius && parsed.radius in RADII_VALUES ? parsed.radius : "default";
+    const backdrop: BackdropKind =
+      parsed.backdrop === "aurora" ||
+      parsed.backdrop === "sunset" ||
+      parsed.backdrop === "ocean" ||
+      parsed.backdrop === "nebula" ||
+      parsed.backdrop === "dots" ||
+      parsed.backdrop === "grid"
+        ? parsed.backdrop
+        : "none";
+    const glass = typeof parsed.glass === "number" ? Math.min(100, Math.max(50, Math.round(parsed.glass))) : 85;
+    return { palette, accent, surface, radius, backdrop, glass };
   } catch {
-    return { palette: null, accent: null };
+    return DEFAULT_USER_THEME;
+  }
+}
+
+function backdropCssLayers(kind: BackdropKind, bgHex: string, textHex: string, accentHex: string): string | null {
+  const tint = (c: string, p: number) => `color-mix(in srgb, ${c} ${p}%, transparent)`;
+  switch (kind) {
+    case "aurora":
+      return [
+        `radial-gradient(60% 50% at 12% 8%, ${tint(accentHex, 32)}, transparent 70%)`,
+        `radial-gradient(45% 40% at 88% 18%, ${tint("#a855f7", 26)}, transparent 70%)`,
+        `radial-gradient(60% 55% at 50% 105%, ${tint("#14b8a6", 22)}, transparent 70%)`,
+      ].join(",") + `, ${bgHex}`;
+    case "sunset":
+      return `linear-gradient(165deg, ${tint("#f97316", 22)}, ${tint("#db2777", 16)} 45%, ${tint("#7c3aed", 18)}), ${bgHex}`;
+    case "ocean":
+      return `linear-gradient(180deg, ${tint("#0ea5e9", 18)}, ${tint("#1e3a8a", 24)}), ${bgHex}`;
+    case "nebula":
+      return [
+        `radial-gradient(40% 35% at 75% 25%, ${tint("#ec4899", 24)}, transparent 70%)`,
+        `radial-gradient(45% 40% at 20% 70%, ${tint("#6366f1", 26)}, transparent 70%)`,
+        `radial-gradient(30% 30% at 55% 55%, ${tint(accentHex, 14)}, transparent 70%)`,
+      ].join(",") + `, ${bgHex}`;
+    case "dots":
+      return `radial-gradient(${tint(textHex, 16)} 1px, transparent 1.6px) 0 0 / 22px 22px, ${bgHex}`;
+    case "grid":
+      return [
+        `linear-gradient(${tint(textHex, 7)} 1px, transparent 1px) 0 0 / 32px 32px`,
+        `linear-gradient(90deg, ${tint(textHex, 7)} 1px, transparent 1px) 0 0 / 32px 32px`,
+      ].join(",") + `, ${bgHex}`;
+    default:
+      return null;
   }
 }
 
 export function applyUserTheme(next: UserThemeOverride, persist = true, root: HTMLElement = document.documentElement) {
   if (persist) {
     try {
-      if (!next.palette && !next.accent) localStorage.removeItem(USER_THEME_STORAGE_KEY);
-      else localStorage.setItem(USER_THEME_STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(USER_THEME_STORAGE_KEY, JSON.stringify(next));
     } catch {
       // ignore storage errors
     }
@@ -206,17 +299,36 @@ export function applyBrandTheme(theme: Partial<BrandTheme> | null | undefined, p
       /* storage off: colours still apply for this page */
     }
   }
-  const user = typeof localStorage !== "undefined" ? readStoredUserTheme() : { palette: null, accent: null };
+  const user = typeof localStorage !== "undefined" ? readStoredUserTheme() : DEFAULT_USER_THEME;
   const pal = user.palette ? KIT_PALETTES.find((p) => p.id === user.palette) : undefined;
+  const effectiveAccent =
+    user.accent === "mono" ? (pal?.text ?? "#fafafa") : (user.accent ?? pal?.accent ?? base.accent);
   const t: BrandTheme = {
     preset: base.preset,
     background_light: pal && !pal.dark ? pal.bg : base.background_light,
     background_dark: pal && pal.dark ? pal.bg : base.background_dark,
-    accent: user.accent ?? pal?.accent ?? base.accent,
+    accent: effectiveAccent,
   };
   if (t.preset === "rustdesk") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", t.preset);
-  const css = brandThemeCss(t);
+  root.dataset.surface = user.surface;
+  root.dataset.backdrop = user.backdrop;
+  let css = brandThemeCss(t);
+  const extraVars: string[] = [];
+  if (user.radius !== "default") extraVars.push(`--radius:${RADII_VALUES[user.radius]};`);
+  if (user.backdrop !== "none") {
+    const bgHex = pal?.bg ?? (root.classList.contains("dark") ? base.background_dark ?? "#18191e" : base.background_light ?? "#ffffff");
+    const txtHex = pal?.text ?? (root.classList.contains("dark") ? "#fafafa" : "#18181b");
+    const accHex = effectiveAccent ?? "#3b82f6";
+    const layers = backdropCssLayers(user.backdrop, bgHex, txtHex, accHex);
+    if (layers) {
+      extraVars.push(`--rdp-backdrop-bg:${layers};`);
+      extraVars.push(`--rdp-card-alpha:${user.glass}%;`);
+    }
+  }
+  if (extraVars.length) {
+    css += `:root{${extraVars.join("")}}`;
+  }
   root.toggleAttribute("data-brand", css !== "");
   let el = document.getElementById(STYLE_ID) as HTMLStyleElement | null;
   if (css) {
