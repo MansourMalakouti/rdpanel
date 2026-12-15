@@ -223,8 +223,53 @@ export function DashboardPage() {
         </Card>
       </div>
 
+      {isAdmin && <ActiveConnections />}
       <RecentConnections isAdmin={isAdmin} />
     </div>
+  );
+}
+
+function ActiveConnections() {
+  const { t } = useTranslation();
+  const q = useQuery({
+    queryKey: ["audit", "connections", "active"],
+    queryFn: () => auditApi.connections({ active: true, page_size: 8 }),
+    refetchInterval: 30_000,
+  });
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Activity className="h-4 w-4 text-emerald-500" /> {t("dashboard.activeConnectionsTitle")}
+        </CardTitle>
+        <Link to="/audit" search={{ tab: "connections", active: "true" }} className="text-xs text-primary hover:underline">
+          {t("dashboard.viewAll")}
+        </Link>
+      </CardHeader>
+      <CardContent>
+        {q.isLoading ? (
+          <Skeleton className="h-24" />
+        ) : !q.data?.items.length ? (
+          <p className="py-4 text-sm text-muted-foreground">{t("dashboard.noActiveConnections")}</p>
+        ) : (
+          <ul className="divide-y text-sm">
+            {q.data.items.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                <span className="min-w-0 flex-1 truncate">
+                  <span className="font-medium">{c.controller_name || c.controller_rustdesk_id || "—"}</span>
+                  <span className="text-muted-foreground"> → </span>
+                  <span className="font-medium">{c.device_alias || c.device_rustdesk_id}</span>
+                </span>
+                <ConnTypeBadge type={c.conn_type} />
+                <span className="w-28 text-right text-xs text-muted-foreground">
+                  <RelativeTime iso={c.started_at} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

@@ -32,6 +32,7 @@ import (
 
 	"github.com/bropines/rdpanel/internal/clientdl"
 	"github.com/bropines/rdpanel/internal/crypto"
+	"github.com/bropines/rdpanel/internal/events"
 	"github.com/bropines/rdpanel/internal/httpx"
 	"github.com/bropines/rdpanel/internal/store"
 )
@@ -185,6 +186,8 @@ func (h *sharePublic) page(w http.ResponseWriter, r *http.Request) {
 	case code == 0 && st == store.ShareLinkActive:
 		if err := h.d.Store.ServerShareLinks.RecordView(r.Context(), l.ID); err != nil {
 			h.log.WarnContext(r.Context(), "share link view", slog.Any("err", err))
+		} else {
+			h.emitUsed(r, l, "view")
 		}
 		code = http.StatusOK
 	case code == 0:
@@ -198,6 +201,19 @@ func (h *sharePublic) page(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(code)
 	_, _ = w.Write(html)
+}
+
+func (h *sharePublic) emitUsed(r *http.Request, l *store.ServerShareLink, kind string) {
+	if h.d.Events == nil || l == nil {
+		return
+	}
+	h.d.Events.Publish(events.ShareLinkUsed, events.ShareLinkUse{
+		ID:    l.ID,
+		Label: l.Label,
+		Owner: l.Username,
+		Kind:  kind,
+		IP:    httpx.ClientIPString(r),
+	}, events.Audience{UserIDs: []int64{l.UserID}})
 }
 
 // pageHTML is web/share.html with its absolute /assets/ and favicon URLs moved
@@ -328,6 +344,7 @@ func (h *sharePublic) windows(w http.ResponseWriter, r *http.Request) {
 			httpx.WriteError(w, http.StatusGone, "gone", "this link is no longer valid")
 			return
 		}
+		h.emitUsed(r, l, "download")
 	}
 	w.Header().Set("Content-Type", "application/vnd.microsoft.portable-executable")
 	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))

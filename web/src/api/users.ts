@@ -25,6 +25,7 @@ export const usersApi = {
     api.request<Schemas["RevokeResult"]>(`/users/${id}/sessions/revoke`, { method: "POST", body: { kind } }),
   unlinkIdentity: (id: number, identityId: number) =>
     api.request<void>(`/users/${id}/identities/${identityId}`, { method: "DELETE" }),
+  unlinkTelegram: (id: number) => api.request<void>(`/users/${id}/telegram`, { method: "DELETE" }),
   passkeys: (id: number) => api.request<{ items: Schemas["Passkey"][] }>(`/users/${id}/passkeys`),
   revokePasskey: (id: number, passkeyId: number) =>
     api.request<void>(`/users/${id}/passkeys/${passkeyId}`, { method: "DELETE" }),

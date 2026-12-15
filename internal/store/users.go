@@ -58,6 +58,8 @@ type User struct {
 	// access window (docs/acl-policy.md#access-windows).
 	AccessWindows     bool
 	LDAPDN            string
+	TelegramID        string
+	TelegramUsername  string
 	PasswordChangedAt *time.Time
 	LastLoginAt       *time.Time
 	CreatedAt         time.Time
@@ -93,7 +95,8 @@ type Users struct {
 
 const userColumns = `id, username, email, display_name, avatar_url, note, password_hash, password_algo,
 	role, status, user_group_id, totp_required, password_changed_at, last_login_at, created_at, updated_at,
-	email_verified_at, email_2fa_enabled, locale, is_ldap, coalesce(ldap_dn, ''), is_service, access_windows`
+	email_verified_at, email_2fa_enabled, locale, is_ldap, coalesce(ldap_dn, ''), is_service, access_windows,
+	coalesce(telegram_id, ''), coalesce(telegram_username, '')`
 
 func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	var (
@@ -104,11 +107,13 @@ func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 		totp, email2FA, isLDAP    int
 		isService, accessWindows  int
 		ldapDN                    string
+		tgID, tgUsername          string
 		createdAt, updatedAt      int64
 	)
 	err := row.Scan(&u.ID, &u.Username, &email, &u.DisplayName, &u.AvatarURL, &u.Note, &hash, &algo,
 		&u.Role, &u.Status, &groupID, &totp, &pwAt, &lastAt, &createdAt, &updatedAt,
-		&verifiedAt, &email2FA, &locale, &isLDAP, &ldapDN, &isService, &accessWindows)
+		&verifiedAt, &email2FA, &locale, &isLDAP, &ldapDN, &isService, &accessWindows,
+		&tgID, &tgUsername)
 	if err != nil {
 		return nil, mapErr(err)
 	}
@@ -118,6 +123,8 @@ func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	u.IsService = isService == 1
 	u.AccessWindows = accessWindows == 1
 	u.LDAPDN = ldapDN
+	u.TelegramID = tgID
+	u.TelegramUsername = tgUsername
 	u.UserGroupID = ptrID(groupID)
 	u.TOTPRequired = totp == 1
 	u.PasswordChangedAt, u.LastLoginAt = ptrMs(pwAt), ptrMs(lastAt)
@@ -170,6 +177,20 @@ func (r *Users) GetByLDAPDN(ctx context.Context, dn string) (*User, error) {
 		return nil, ErrNotFound
 	}
 	return scanUser(r.q.QueryRowContext(ctx, `SELECT `+userColumns+` FROM users WHERE ldap_dn = ?`, dn))
+}
+
+// GetByTelegramID returns the user with telegram_id (exact match).
+func (r *Users) GetByTelegramID(ctx context.Context, telegramID string) (*User, error) {
+	if telegramID == "" {
+		return nil, ErrNotFound
+	}
+	return scanUser(r.q.QueryRowContext(ctx, `SELECT `+userColumns+` FROM users WHERE telegram_id = ?`, telegramID))
+}
+
+// SetTelegram sets or clears (when telegramID is "") the user's Telegram link.
+func (r *Users) SetTelegram(ctx context.Context, userID int64, telegramID, telegramUsername string) error {
+	return expectOne(r.q.ExecContext(ctx, `UPDATE users SET telegram_id = ?, telegram_username = ?, updated_at = ? WHERE id = ?`,
+		nullStr(telegramID), nullStr(telegramUsername), toMs(r.now()), userID))
 }
 
 // ListUsersParams filters and pages List.

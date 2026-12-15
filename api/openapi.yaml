@@ -385,6 +385,35 @@ paths:
                 properties:
                   items: { type: array, items: { $ref: "#/components/schemas/LoginProvider" } }
                   passkey: { type: boolean, description: '"Sign in with a passkey" is available (WebAuthn relying party configured).' }
+                  telegram:
+                    type: object
+                    required: [enabled, bot_id]
+                    properties:
+                      enabled: { type: boolean }
+                      bot_id: { type: string, description: "Numeric bot ID prefix before ':' (never the bot token)." }
+  /auth/telegram:
+    post:
+      tags: [auth]
+      operationId: loginWithTelegram
+      summary: Sign in with a Telegram Login Widget payload.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TelegramAuthInput" }
+      responses:
+        "200":
+          description: Signed in or MFA required.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoginResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
   /auth/passkey/begin:
     post:
       tags: [auth]
@@ -881,6 +910,35 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+  /me/telegram:
+    post:
+      tags: [security]
+      operationId: linkMyTelegram
+      summary: Link a Telegram account to the current user via Telegram Login Widget payload.
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TelegramAuthInput" }
+      responses:
+        "200":
+          description: Linked.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [security]
+      operationId: unlinkMyTelegram
+      summary: Unlink Telegram from the current user.
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      responses:
+        "204": { description: Unlinked. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /me/security/passkeys:
     get:
       tags: [security]
@@ -1813,6 +1871,19 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+  /users/{user_id}/telegram:
+    delete:
+      tags: [users]
+      operationId: unlinkUserTelegram
+      summary: Unlink Telegram from a user (admin).
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/CsrfHeader"
+      responses:
+        "204": { description: Unlinked. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /users/{user_id}/passkeys:
     get:
       tags: [users]
@@ -4385,6 +4456,40 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+  /backup/export:
+    get:
+      tags: [settings]
+      operationId: exportBackup
+      summary: Export control roles, ACL rules, client strategies and non-secret panel settings (admin).
+      responses:
+        "200":
+          description: Backup bundle.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BackupBundle" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /backup/import:
+    post:
+      tags: [settings]
+      operationId: importBackup
+      summary: Import control roles, ACL rules, client strategies and non-secret panel settings in a transaction (admin).
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BackupBundle" }
+      responses:
+        "200":
+          description: Imported.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BackupImportResult" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /settings/email/test:
     post:
       tags: [settings]
@@ -5373,6 +5478,8 @@ components:
         is_ldap: { type: boolean }
         is_service: { type: boolean, description: "A service account for an agent: no password, never an admin, never signs in; acts only through API tokens an admin issues." }
         access_windows: { type: boolean, description: "Service accounts: connections need an open access window while agents.access_windows_enforce is on (docs/acl-policy.md#access-windows)." }
+        telegram_linked: { type: boolean }
+        telegram_username: { type: string }
         last_login_at: { type: [string, "null"], format: date-time }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
@@ -5755,7 +5862,7 @@ components:
       description: Neither `expires_in` nor `expires_at` = permanent (until revoked).
       properties:
         label: { type: string, maxLength: 64 }
-        expires_in: { type: string, enum: ["1h", "24h", "7d", "30d"] }
+        expires_in: { type: string, enum: ["15m", "1h", "24h", "7d", "30d"] }
         expires_at: { type: string, format: date-time, description: "Custom expiry, 1 minute to 1 year ahead" }
         max_downloads: { type: integer, minimum: 1, maximum: 100000 }
     ShareLinkList:
@@ -7250,11 +7357,13 @@ components:
         telegram:
           type: object
           description: "Approval requests and critical alerts to a Telegram chat through a bot (notifications only). Defaults RDPANEL_TELEGRAM_BOT_TOKEN, RDPANEL_TELEGRAM_CHAT_ID and RDPANEL_TELEGRAM_THREAD_ID. The token is never returned."
-          required: [chat_id, thread_id, has_token]
+          required: [chat_id, thread_id, has_token, login_enabled, proxy_url]
           properties:
             chat_id: { type: string, description: "Empty = off." }
             thread_id: { type: string, description: "Topic of a forum group (message_thread_id); empty = the chat itself." }
             has_token: { type: boolean }
+            login_enabled: { type: boolean, description: "Allow Telegram Login Widget sign-in." }
+            proxy_url: { type: string, description: "Optional proxy URL (http, https, socks5, socks5h); credentials are masked." }
         monitoring:
           type: object
           required: [metrics_per_device]
@@ -7383,6 +7492,8 @@ components:
             chat_id: { type: string, description: "Numeric chat id (negative for groups) or @channel; empty = off." }
             thread_id: { type: string, description: "Numeric topic id of a forum group; empty = the chat itself." }
             bot_token: { type: [string, "null"], description: "From @BotFather. Absent = keep; null or empty = off. Stored encrypted." }
+            login_enabled: { type: boolean }
+            proxy_url: { type: [string, "null"], description: "Optional proxy URL (http, https, socks5, socks5h); null or empty = direct." }
         monitoring:
           type: object
           additionalProperties: false
@@ -7758,3 +7869,83 @@ components:
           type: array
           items:
             type: string
+    TelegramAuthInput:
+      type: object
+      required: [id, auth_date, hash]
+      properties:
+        id: { type: integer, format: int64 }
+        first_name: { type: string }
+        last_name: { type: string }
+        username: { type: string }
+        photo_url: { type: string }
+        auth_date: { type: integer, format: int64 }
+        hash: { type: string }
+    BackupControlRole:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 64 }
+        note: { type: string, maxLength: 4096 }
+        allow_keyboard_mouse: { type: boolean }
+        allow_clipboard: { type: boolean }
+        allow_file_transfer: { type: boolean }
+        allow_audio: { type: boolean }
+        allow_tcp_tunneling: { type: boolean }
+        allow_terminal: { type: boolean }
+        allow_restart: { type: boolean }
+        is_default: { type: boolean }
+    BackupACLRule:
+      type: object
+      required: [name, action, priority, enabled]
+      properties:
+        name: { type: string, maxLength: 64 }
+        note: { type: string, maxLength: 4096 }
+        user_id: { type: [integer, "null"], format: int64 }
+        user_group_id: { type: [integer, "null"], format: int64 }
+        device_id: { type: [integer, "null"], format: int64 }
+        device_group_id: { type: [integer, "null"], format: int64 }
+        control_role_id: { type: [integer, "null"], format: int64 }
+        control_role_name: { type: string }
+        action: { type: string, enum: [allow, deny] }
+        priority: { type: integer, minimum: 1, maximum: 1000000 }
+        enabled: { type: boolean }
+    BackupStrategy:
+      type: object
+      required: [name, config_options]
+      properties:
+        name: { type: string, maxLength: 64 }
+        note: { type: string, maxLength: 4096 }
+        config_options:
+          type: object
+          additionalProperties: { type: string }
+        is_default: { type: boolean }
+    BackupBundle:
+      type: object
+      required: [version, control_roles, acl_rules, client_strategies, settings]
+      properties:
+        version: { type: integer, enum: [1] }
+        exported_at: { type: string, format: date-time }
+        control_roles:
+          type: array
+          items: { $ref: "#/components/schemas/BackupControlRole" }
+        acl_rules:
+          type: array
+          items: { $ref: "#/components/schemas/BackupACLRule" }
+        client_strategies:
+          type: array
+          items: { $ref: "#/components/schemas/BackupStrategy" }
+        settings:
+          type: object
+          additionalProperties: true
+    BackupImportResult:
+      type: object
+      required: [imported]
+      properties:
+        imported:
+          type: object
+          required: [control_roles, acl_rules, client_strategies, settings]
+          properties:
+            control_roles: { type: integer }
+            acl_rules: { type: integer }
+            client_strategies: { type: integer }
+            settings: { type: integer }

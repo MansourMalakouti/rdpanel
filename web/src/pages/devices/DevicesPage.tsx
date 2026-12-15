@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef, RowSelectionState } from "@tanstack/react-table";
-import { BookPlus, Download, FolderInput, MoreHorizontal, Power, ShieldCheck, Trash2, UserPlus, X } from "lucide-react";
+import { BookPlus, Copy, Download, FolderInput, MoreHorizontal, Power, ShieldCheck, Terminal, Trash2, UserPlus, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -79,6 +79,13 @@ function DevicesView({ my }: { my: boolean }) {
   const ownerNames = useQuery({ queryKey: ["user-names"], queryFn: () => lookupApi.users(), enabled: admin, staleTime: 60_000 });
   const groupNames = useQuery({ queryKey: ["device-groups", "names"], queryFn: () => groupsApi.listDeviceGroups({ page_size: 500 }), enabled: admin, staleTime: 60_000 });
   const selectedIds = Object.keys(selection).filter((k) => selection[k]).map(Number);
+  const selectedTargets = useMemo(() => {
+    const byId = new Map((list.data?.items ?? []).map((d) => [d.id, d.rustdesk_id]));
+    return selectedIds.map((id) => byId.get(id) ?? String(id)).join(",");
+  }, [list.data?.items, selectedIds]);
+  const copyRdcli = (cmd: string) => {
+    void navigator.clipboard.writeText(cmd).then(() => toast.success(t("devices.rdcliCopied")));
+  };
 
   const bulkAction = useMutation({
     mutationFn: (action: "delete" | "kick") => devicesApi.bulk({ action, device_ids: selectedIds }),
@@ -365,6 +372,24 @@ function DevicesView({ my }: { my: boolean }) {
               <BookPlus />
               {t("devices.addToBook")}
             </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="sm" variant="outline">
+                  <Terminal />
+                  {t("devices.rdcli")}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => copyRdcli(`rdcli inventory -t ${selectedTargets}`)}>
+                  <Copy />
+                  {t("devices.rdcliInventory")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => copyRdcli(`rdcli shell -t ${selectedTargets} "<cmd>"`)}>
+                  <Copy />
+                  {t("devices.rdcliShell")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             {admin && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

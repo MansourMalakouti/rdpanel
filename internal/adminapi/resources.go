@@ -119,6 +119,7 @@ func registerResources(r chi.Router, c *authCore) {
 		r.Post("/users/{user_id}/sessions/revoke", a.handleRevokeUserSessions)
 		r.Delete("/users/{user_id}/sessions/{session_id}", a.handleRevokeUserSession)
 		r.Delete("/users/{user_id}/identities/{identity_id}", a.handleUnlinkUserIdentity)
+		r.Delete("/users/{user_id}/telegram", a.handleUnlinkUserTelegram)
 		r.Get("/users/{user_id}/passkeys", a.handleListUserPasskeys)
 		r.Delete("/users/{user_id}/passkeys/{passkey_id}", a.handleDeleteUserPasskey)
 
@@ -164,6 +165,9 @@ func registerResources(r chi.Router, c *authCore) {
 		r.Put("/settings/ldap", a.handleUpdateLDAPSettings)
 		r.Post("/settings/ldap/test", a.handleTestLDAP)
 		r.Post("/settings/ldap/sync", a.handleSyncLDAP)
+
+		r.Get("/backup/export", a.handleBackupExport)
+		r.Post("/backup/import", a.handleBackupImport)
 	})
 }
 

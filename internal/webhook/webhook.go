@@ -127,7 +127,7 @@ func Alert(e events.Event) bool {
 			return !h.Up
 		}
 		return true
-	case events.ApprovalRequested:
+	case events.ApprovalRequested, events.ShareLinkUsed:
 		return true
 	}
 	return false
@@ -223,6 +223,20 @@ func formatAlert(ev events.Event) (title, body, priority string) {
 			prio = "high"
 		}
 		return fmt.Sprintf("Relay %s is %s", d.Name, d.Health), msg, prio
+	case events.ShareLinkUse:
+		action := "opened"
+		if d.Kind == "download" {
+			action = "downloaded"
+		}
+		label := d.Label
+		if label == "" {
+			label = fmt.Sprintf("#%d", d.ID)
+		}
+		msg := fmt.Sprintf("Share link %q (owner: %s) %s", label, d.Owner, action)
+		if d.IP != "" {
+			msg += " from " + d.IP
+		}
+		return fmt.Sprintf("Share link %s", action), msg, "default"
 	default:
 		return fmt.Sprintf("RD Panel: %s", ev.Type), fmt.Sprintf("Event %s", ev.Type), "default"
 	}

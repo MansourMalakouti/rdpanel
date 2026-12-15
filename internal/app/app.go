@@ -180,10 +180,11 @@ func New(ctx context.Context, cfg *config.Config, log *slog.Logger, opts ...Opti
 		Log:     log.With("component", "webhook"),
 	})
 	a.Telegram = telegram.New(telegram.Config{
-		Resolve: a.Runtime.Telegram,
-		Locale:  cfg.Telegram.Locale,
-		Bus:     a.Events,
-		Log:     log.With("component", "telegram"),
+		Resolve:      a.Runtime.Telegram,
+		ResolveProxy: a.Runtime.TelegramProxy,
+		Locale:       cfg.Telegram.Locale,
+		Bus:          a.Events,
+		Log:          log.With("component", "telegram"),
 	})
 	a.WebFS = webdist.Dist()
 	a.SPA = web.NewSPA(a.WebFS)

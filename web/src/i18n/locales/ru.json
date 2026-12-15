@@ -246,7 +246,9 @@
     "emailSendFailed": "Не удалось отправить письмо. Повторите позже или обратитесь к администратору.",
     "emailNotConfigured": "Отправка почты на этом сервере не настроена.",
     "resetTokenInvalid": "Ссылка для сброса недействительна или устарела. Запросите новую.",
-    "resetUnavailable": "Сброс пароля по почте недоступен."
+    "resetUnavailable": "Сброс пароля по почте недоступен.",
+    "continueWithTelegram": "Войти через Telegram",
+    "telegramPopupBlocked": "Всплывающее окно заблокировано. Разрешите всплывающие окна для этого сайта и повторите попытку."
   },
   "placeholder": {
     "notFound": "Страница не найдена",
@@ -286,7 +288,9 @@
     "welcomeEmpty": "Приветственный текст не задан.",
     "recentConnections": "Последние подключения",
     "viewAll": "Все",
-    "version": "rdpanel {{version}}"
+    "version": "rdpanel {{version}}",
+    "activeConnectionsTitle": "Активные подключения",
+    "noActiveConnections": "Сейчас нет активных подключений."
   },
   "health": {
     "up": "Работает",
@@ -454,7 +458,11 @@
     "webFiles": "Только файлы",
     "webTerminal": "Терминал",
     "notRegistered": "Нет на ID-сервере",
-    "notRegisteredHint": "Клиент достаёт до панели (heartbeat), но не зарегистрирован на ID-сервере, поэтому подключиться к нему нельзя. Обычно в его сети закрыт порт 21116 (UDP/TCP) или в настройках сети клиента включено «Использовать WebSocket»: выключите его или откройте порт."
+    "notRegisteredHint": "Клиент достаёт до панели (heartbeat), но не зарегистрирован на ID-сервере, поэтому подключиться к нему нельзя. Обычно в его сети закрыт порт 21116 (UDP/TCP) или в настройках сети клиента включено «Использовать WebSocket»: выключите его или откройте порт.",
+    "rdcli": "rdcli",
+    "rdcliInventory": "Копировать rdcli inventory",
+    "rdcliShell": "Копировать rdcli shell",
+    "rdcliCopied": "Команда rdcli скопирована"
   },
   "users": {
     "description": "Учётные записи, роли, 2FA и сеансы.",
@@ -816,6 +824,39 @@
       "allow": "Разрешено",
       "deny": "Запрещено",
       "approval_required": "Нужно одобрение"
+    },
+    "detail": {
+      "copyJson": "Копировать JSON",
+      "guid": "GUID",
+      "deviceId": "ID устройства",
+      "controllerId": "ID контроллера",
+      "controllerName": "Имя контроллера",
+      "controllerIp": "IP контроллера",
+      "startedAt": "Начало",
+      "endedAt": "Окончание",
+      "isFile": "Тип объекта",
+      "file": "Файл",
+      "directory": "Каталог",
+      "fileCount": "Количество файлов",
+      "connId": "ID подключения",
+      "usernameAttempted": "Указанное имя пользователя",
+      "provider": "Провайдер",
+      "failureReason": "Причина отказа",
+      "platform": "Платформа",
+      "userAgent": "User-Agent",
+      "actorId": "ID пользователя",
+      "actorIp": "IP инициатора",
+      "targetType": "Тип цели",
+      "targetId": "ID цели",
+      "targetLabel": "Метка цели",
+      "eventId": "ID события",
+      "userId": "ID пользователя",
+      "occurredAt": "Произошло",
+      "receivedAt": "Получено",
+      "level": "Уровень",
+      "approvedBy": "Одобрено",
+      "error": "Ошибка",
+      "rawRecord": "Запись"
     }
   },
   "idp": {
@@ -1324,7 +1365,12 @@
       "windowMax": "Самое длинное окно, мин",
       "windowMaxHint": "Самое длинное окно, которое агент может запросить. До 1440 (сутки).",
       "windowDefaultTooLong": "Не может быть длиннее самого длинного окна",
-      "downloadsVersionPlaceholder": "последняя"
+      "downloadsVersionPlaceholder": "последняя",
+      "telegramLoginEnabled": "Вход через Telegram",
+      "telegramLoginEnabledHint": "Разрешить пользователям входить и привязывать аккаунты через Telegram Login Widget.",
+      "telegramProxy": "Прокси для Telegram",
+      "telegramProxyHint": "Необязательный прокси для запросов к Telegram API (http://, https://, socks5://, socks5h://).",
+      "telegramProxyInvalid": "Укажите корректный URL прокси (http, https, socks5 или socks5h)."
     },
     "clientServers": {
       "title": "Адреса для клиентов",
@@ -1347,7 +1393,18 @@
       "invalid_credentials": "Сервер LDAP отклонил учётные данные пользователя",
       "failed": "Проверка LDAP не удалась"
     },
-    "ldapTestUsernamePlaceholder": "ivanov"
+    "ldapTestUsernamePlaceholder": "ivanov",
+    "backup": {
+      "title": "Резервное копирование и восстановление",
+      "description": "Экспорт и импорт конфигурации панели (роли управления, правила ACL, стратегии клиентов и настройки).",
+      "export": "Экспорт JSON",
+      "exported": "Резервная копия экспортирована",
+      "import": "Импорт JSON",
+      "imported": "Импортировано: {{roles}} ролей, {{rules}} правил ACL, {{strategies}} стратегий, {{settings}} настроек",
+      "confirmTitle": "Импортировать резервную копию?",
+      "confirmDescription": "Это перезапишет совпадающие роли управления, правила ACL, стратегии клиентов и настройки панели.",
+      "invalidFile": "Некорректный JSON-файл резервной копии."
+    }
   },
   "security": {
     "description": "Ваш профиль, пароль, двухфакторная аутентификация и привязанные аккаунты.",
@@ -1574,6 +1631,7 @@
       "temporary": "Временная",
       "expiresIn": "Истекает через",
       "durations": {
+        "15m": "15 минут",
         "1h": "1 час",
         "24h": "24 часа",
         "7d": "7 дней",
@@ -1957,7 +2015,8 @@
       "cancel": "Отмена",
       "reset": "Сбросить",
       "execute": "Выполнить"
-    }
+    },
+    "overviewToggle": "Справка по API и авторизации"
   },
   "strategies": {
     "title": "Стратегии клиентов",
@@ -2453,5 +2512,18 @@
     "command": "Команда",
     "whyTitle": "Почему нужно одобрение",
     "expiresIn": "Истекает через"
+  },
+  "telegram": {
+    "title": "Telegram",
+    "hint": "Привяжите аккаунт Telegram для входа в один клик.",
+    "linked": "Привязан",
+    "link": "Привязать Telegram",
+    "unlink": "Отвязать",
+    "unlinkTitle": "Отвязать Telegram?",
+    "unlinkDescription": "Вы больше не сможете входить с помощью этого аккаунта Telegram.",
+    "unlinkUserDescription": "Отвязать Telegram от {{name}}? Пользователь больше не сможет входить через Telegram.",
+    "linkedToast": "Аккаунт Telegram привязан",
+    "unlinkedToast": "Аккаунт Telegram отвязан",
+    "notConfigured": "Вход через Telegram не настроен на этом сервере."
   }
 }

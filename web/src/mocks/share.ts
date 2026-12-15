@@ -112,7 +112,7 @@ export function shareHandlers(currentUser: () => db.MockUser | undefined) {
       if (u instanceof Response) return u;
       const b = (await request.json().catch(() => ({}))) as S["ShareLinkInput"];
       let expires: string | null = null;
-      if (b.expires_in) expires = future({ "1h": HOUR, "24h": DAY, "7d": 7 * DAY, "30d": 30 * DAY }[b.expires_in]);
+      if (b.expires_in) expires = future({ "15m": 15 * 60_000, "1h": HOUR, "24h": DAY, "7d": 7 * DAY, "30d": 30 * DAY }[b.expires_in]);
       if (b.expires_at) {
         const t = Date.parse(b.expires_at);
         if (Number.isNaN(t) || t < Date.now() + 60_000 || t > Date.now() + 366 * DAY)

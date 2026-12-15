@@ -242,7 +242,9 @@
     "emailSendFailed": "Die E-Mail konnte nicht gesendet werden. Versuchen Sie es später erneut oder wenden Sie sich an den Administrator.",
     "emailNotConfigured": "E-Mail ist auf diesem Server nicht eingerichtet.",
     "resetTokenInvalid": "Der Link zum Zurücksetzen ist ungültig oder abgelaufen. Fordern Sie einen neuen an.",
-    "resetUnavailable": "Das Zurücksetzen des Passworts per E-Mail ist nicht verfügbar."
+    "resetUnavailable": "Das Zurücksetzen des Passworts per E-Mail ist nicht verfügbar.",
+    "continueWithTelegram": "Mit Telegram fortfahren",
+    "telegramPopupBlocked": "Das Popup wurde blockiert. Bitte erlauben Sie Popups für diese Website und versuchen Sie es erneut."
   },
   "placeholder": {
     "notFound": "Seite nicht gefunden",
@@ -274,7 +276,9 @@
     "welcomeEmpty": "Kein Begrüßungstext eingerichtet.",
     "recentConnections": "Letzte Verbindungen",
     "viewAll": "Alle anzeigen",
-    "version": "rdpanel {{version}}"
+    "version": "rdpanel {{version}}",
+    "activeConnectionsTitle": "Aktive Verbindungen",
+    "noActiveConnections": "Derzeit keine aktiven Verbindungen."
   },
   "health": {
     "up": "Läuft",
@@ -428,7 +432,11 @@
     "webFiles": "Nur Dateien",
     "webTerminal": "Terminal",
     "notRegistered": "Nicht am ID-Server",
-    "notRegisteredHint": "Der Client erreicht dieses Panel (Heartbeat), ist aber nicht am ID-Server registriert, daher kann sich niemand mit ihm verbinden. Meist ist UDP/TCP-Port 21116 in seinem Netzwerk blockiert, oder in den Netzwerkeinstellungen des Clients ist „WebSocket verwenden“ aktiviert: Deaktivieren Sie die Option oder öffnen Sie den Port."
+    "notRegisteredHint": "Der Client erreicht dieses Panel (Heartbeat), ist aber nicht am ID-Server registriert, daher kann sich niemand mit ihm verbinden. Meist ist UDP/TCP-Port 21116 in seinem Netzwerk blockiert, oder in den Netzwerkeinstellungen des Clients ist „WebSocket verwenden“ aktiviert: Deaktivieren Sie die Option oder öffnen Sie den Port.",
+    "rdcli": "rdcli",
+    "rdcliInventory": "rdcli inventory kopieren",
+    "rdcliShell": "rdcli shell kopieren",
+    "rdcliCopied": "rdcli-Befehl kopiert"
   },
   "users": {
     "description": "Konten, Rollen, 2FA und Sitzungen.",
@@ -776,6 +784,39 @@
       "allow": "Erlaubt",
       "deny": "Abgelehnt",
       "approval_required": "Freigabe erforderlich"
+    },
+    "detail": {
+      "copyJson": "JSON kopieren",
+      "guid": "GUID",
+      "deviceId": "Geräte-ID",
+      "controllerId": "Controller-ID",
+      "controllerName": "Controller-Name",
+      "controllerIp": "Controller-IP",
+      "startedAt": "Gestartet am",
+      "endedAt": "Beendet am",
+      "isFile": "Eintragstyp",
+      "file": "Datei",
+      "directory": "Verzeichnis",
+      "fileCount": "Dateianzahl",
+      "connId": "Verbindungs-ID",
+      "usernameAttempted": "Versuchter Benutzername",
+      "provider": "Anbieter",
+      "failureReason": "Fehlergrund",
+      "platform": "Plattform",
+      "userAgent": "User-Agent",
+      "actorId": "Akteur-Benutzer-ID",
+      "actorIp": "Akteur-IP",
+      "targetType": "Zieltyp",
+      "targetId": "Ziel-ID",
+      "targetLabel": "Zielbezeichnung",
+      "eventId": "Ereignis-ID",
+      "userId": "Benutzer-ID",
+      "occurredAt": "Aufgetreten am",
+      "receivedAt": "Empfangen am",
+      "level": "Stufe",
+      "approvedBy": "Freigegeben von",
+      "error": "Fehler",
+      "rawRecord": "Eintrag"
     }
   },
   "idp": {
@@ -1270,7 +1311,12 @@
       "windowMax": "Längstes Zugriffsfenster, Min.",
       "windowMaxHint": "Das längste Fenster, das ein Agent anfordern darf. Bis 1440 (ein Tag).",
       "windowDefaultTooLong": "Darf nicht länger als das längste Fenster sein",
-      "downloadsVersionPlaceholder": "neueste"
+      "downloadsVersionPlaceholder": "neueste",
+      "telegramLoginEnabled": "Telegram-Login-Widget",
+      "telegramLoginEnabledHint": "Benutzern erlauben, sich über Telegram anzumelden und Konten zu verknüpfen.",
+      "telegramProxy": "Telegram-Proxy-URL",
+      "telegramProxyHint": "Optionaler Proxy für Telegram-API-Anfragen (http://, https://, socks5://, socks5h://).",
+      "telegramProxyInvalid": "Geben Sie eine gültige http-, https-, socks5- oder socks5h-Proxy-URL ein."
     },
     "clientServers": {
       "title": "Adressen für Clients",
@@ -1293,7 +1339,18 @@
       "invalid_credentials": "Der LDAP-Server hat die Benutzerdaten abgelehnt",
       "failed": "LDAP-Test fehlgeschlagen"
     },
-    "ldapTestUsernamePlaceholder": "mmustermann"
+    "ldapTestUsernamePlaceholder": "mmustermann",
+    "backup": {
+      "title": "Sicherung & Wiederherstellung",
+      "description": "Panel-Konfiguration exportieren oder importieren (Kontrollrollen, ACL-Regeln, Client-Strategien und Einstellungen).",
+      "export": "JSON exportieren",
+      "exported": "Sicherung exportiert",
+      "import": "JSON importieren",
+      "imported": "{{roles}} Rollen, {{rules}} ACL-Regeln, {{strategies}} Strategien und {{settings}} Einstellungen importiert",
+      "confirmTitle": "Sicherung importieren?",
+      "confirmDescription": "Dies überschreibt übereinstimmende Kontrollrollen, ACL-Regeln, Client-Strategien und Panel-Einstellungen.",
+      "invalidFile": "Ungültige Sicherungs-JSON-Datei."
+    }
   },
   "security": {
     "description": "Ihr Profil, Ihr Passwort, die Zwei-Faktor-Authentifizierung und verknüpfte Konten.",
@@ -1514,6 +1571,7 @@
       "temporary": "Befristet",
       "expiresIn": "Gültigkeitsdauer",
       "durations": {
+        "15m": "15 Minuten",
         "1h": "1 Stunde",
         "24h": "24 Stunden",
         "7d": "7 Tage",
@@ -1889,7 +1947,8 @@
       "cancel": "Abbrechen",
       "reset": "Zurücksetzen",
       "execute": "Ausführen"
-    }
+    },
+    "overviewToggle": "API-Übersicht & Authentifizierungshandbuch"
   },
   "strategies": {
     "title": "Client-Strategien",
@@ -2373,5 +2432,18 @@
     "command": "Befehl",
     "whyTitle": "Warum eine Freigabe nötig ist",
     "expiresIn": "Läuft ab in"
+  },
+  "telegram": {
+    "title": "Telegram",
+    "hint": "Verknüpfen Sie Ihr Telegram-Konto für die Anmeldung mit einem Klick.",
+    "linked": "Verknüpft",
+    "link": "Telegram verknüpfen",
+    "unlink": "Verknüpfung aufheben",
+    "unlinkTitle": "Telegram-Verknüpfung aufheben?",
+    "unlinkDescription": "Sie können sich nicht mehr mit diesem Telegram-Konto anmelden.",
+    "unlinkUserDescription": "Telegram-Verknüpfung von {{name}} aufheben? Anmeldung über Telegram ist dann nicht mehr möglich.",
+    "linkedToast": "Telegram-Konto verknüpft",
+    "unlinkedToast": "Telegram-Verknüpfung aufgehoben",
+    "notConfigured": "Die Telegram-Anmeldung ist auf diesem Server nicht konfiguriert."
   }
 }

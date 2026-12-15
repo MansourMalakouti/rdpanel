@@ -184,6 +184,7 @@ type TelegramConfig struct {
 	// which is the General topic in a forum group).
 	ThreadID string `yaml:"thread_id"`
 	Locale   string `yaml:"locale"`
+	Proxy    Secret `yaml:"proxy"`
 }
 
 // TelegramChatIDRe matches a chat id: a number (negative for groups) or a
@@ -607,6 +608,7 @@ func (c *Config) envVars() []envVar {
 		{"RDPANEL_TELEGRAM_CHAT_ID", str(&c.Telegram.ChatID)},
 		{"RDPANEL_TELEGRAM_THREAD_ID", str(&c.Telegram.ThreadID)},
 		{"RDPANEL_TELEGRAM_LOCALE", str(&c.Telegram.Locale)},
+		{"RDPANEL_TELEGRAM_PROXY", sec(&c.Telegram.Proxy)},
 		{"RDPANEL_WEBCLIENT_ENABLED", boolean(&c.WebClient.Enabled)},
 		{"RDPANEL_WEBCLIENT_ADMIN_ONLY", boolean(&c.WebClient.AdminOnly)},
 		{"RDPANEL_WEBCLIENT_ID_URL", str(&c.WebClient.IDURL)},
@@ -886,6 +888,12 @@ func (c *Config) Validate() error {
 	}
 	if c.Telegram.Locale != "" && c.Telegram.Locale != "en" && c.Telegram.Locale != "zh" {
 		add("telegram.locale %q: must be en or zh", c.Telegram.Locale)
+	}
+	if p := c.Telegram.Proxy.Reveal(); p != "" {
+		u, err := url.Parse(p)
+		if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https" && u.Scheme != "socks5" && u.Scheme != "socks5h") {
+			add("telegram.proxy %q: must be an http, https, socks5 or socks5h URL", c.Telegram.Proxy.String())
+		}
 	}
 	if c.Federation.Enabled {
 		if tok := c.Federation.Token.Reveal(); strings.TrimSpace(tok) != tok || len(tok) < MinFederationTokenLen {

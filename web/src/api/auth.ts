@@ -26,7 +26,9 @@ export type AuthProvider = Schemas["LoginProvider"];
 export type MfaMethod = NonNullable<LoginResponse["mfa_methods"]>[number];
 export type LoginResult = { kind: "ok"; me: Me } | { kind: "mfa"; methods?: MfaMethod[]; emailHint?: string };
 export type AuthOptions = Schemas["AuthOptions"];
-export type LoginOptions = { providers: AuthProvider[]; passkey: boolean };
+export type TelegramLoginOption = { enabled: boolean; bot_id: string };
+export type TelegramAuthInput = Schemas["TelegramAuthInput"];
+export type LoginOptions = { providers: AuthProvider[]; passkey: boolean; telegram?: TelegramLoginOption };
 export type PasskeyCeremony = Schemas["PasskeyCeremony"];
 
 /** Maps a login/MFA response to the next UI step. */
@@ -75,9 +77,12 @@ export function authApi(client: ApiClient = api) {
       (await client.request<{ items: AuthProvider[] }>("/auth/providers")).items ?? [],
     /** Login page options: provider buttons and whether passkey sign-in is offered. */
     loginOptions: async (): Promise<LoginOptions> => {
-      const r = await client.request<{ items: AuthProvider[]; passkey?: boolean }>("/auth/providers");
-      return { providers: r.items ?? [], passkey: !!r.passkey };
+      const r = await client.request<{ items: AuthProvider[]; passkey?: boolean; telegram?: TelegramLoginOption }>("/auth/providers");
+      return { providers: r.items ?? [], passkey: !!r.passkey, telegram: r.telegram };
     },
+    /** Sign in with a Telegram Login Widget payload. */
+    telegramLogin: async (body: TelegramAuthInput): Promise<LoginResult> =>
+      loginResult(await client.request<LoginResponse>("/auth/telegram", { method: "POST", body })),
     /** Starts a panel OIDC login; resolves to the IdP URL to navigate to. */
     oidcStart: async (slug: string, next?: string): Promise<string> =>
       (

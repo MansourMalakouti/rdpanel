@@ -47,6 +47,8 @@ func (c *authCore) registerSecurity(r chi.Router) {
 		r.Post("/me/security/step-up/passkey", c.handleStepUpPasskeyBegin)
 		r.Patch("/me/security/passkeys/{id}", c.handleRenamePasskey)
 		r.Delete("/me/security/passkeys/{id}", c.handleDeleteMyPasskey)
+		r.Post("/me/telegram", c.handleLinkMyTelegram)
+		r.Delete("/me/telegram", c.handleUnlinkMyTelegram)
 	})
 	r.With(RequireUser).Patch("/me", c.handleUpdateProfile)
 }

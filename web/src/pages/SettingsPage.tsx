@@ -1,14 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { GraduationCap, ImageUp, Lock, RotateCcw, Save, Trash2, X } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { Download, GraduationCap, ImageUp, Lock, RotateCcw, Save, Trash2, Upload, X } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { aboutQuery, dashboardApi, settingsApi, type PanelSettings, type PanelSettingsPatch } from "@/api/system";
-import { ErrorState, Field, Markdown, PageHeader, useToastError } from "@/components";
+import { saveBlob } from "@/api/client";
+import { aboutQuery, backupApi, dashboardApi, settingsApi, type BackupBundle, type PanelSettings, type PanelSettingsPatch } from "@/api/system";
+import { ConfirmDialog, ErrorState, Field, Markdown, PageHeader, useToastError } from "@/components";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,6 +65,19 @@ export const TELEGRAM_THREAD_RE = /^[1-9][0-9]{0,9}$/;
 /** A bot token from @BotFather. */
 export const TELEGRAM_TOKEN_RE = /^[0-9]{3,20}:[A-Za-z0-9_-]{30,64}$/;
 
+const telegramProxyUrl = z
+  .string()
+  .trim()
+  .refine((v) => {
+    if (!v) return true;
+    try {
+      const u = new URL(v);
+      return ["http:", "https:", "socks5:", "socks5h:"].includes(u.protocol) && !!u.hostname;
+    } catch {
+      return false;
+    }
+  }, "settings.rt.telegramProxyInvalid");
+
 const hexColor = z
   .string()
   .trim()
@@ -106,6 +120,9 @@ export const settingsSchema = z.object({
   telegram_thread_id: z.string().trim().refine((v) => !v || TELEGRAM_THREAD_RE.test(v), "settings.rt.telegramThreadInvalid"),
   telegram_token: z.string().trim().refine((v) => !v || TELEGRAM_TOKEN_RE.test(v), "settings.rt.telegramTokenInvalid"),
   telegram_token_clear: z.boolean(),
+  telegram_login_enabled: z.boolean(),
+  telegram_proxy_url: telegramProxyUrl,
+  telegram_proxy_url_clear: z.boolean(),
   share_page_title: z.string().trim().max(80, "validation.tooLong"),
   share_description: z.string().max(500, "validation.tooLong"),
   password_login_enabled: z.boolean(),
@@ -175,6 +192,9 @@ function toValues(s: PanelSettings): SettingsValues {
     telegram_thread_id: s.telegram.thread_id,
     telegram_token: "",
     telegram_token_clear: false,
+    telegram_login_enabled: s.telegram.login_enabled,
+    telegram_proxy_url: "",
+    telegram_proxy_url_clear: false,
     share_page_title: s.share_links.page_title,
     share_description: s.share_links.description,
     password_login_enabled: s.auth.password_login_enabled,
@@ -224,7 +244,9 @@ export function toPatch(v: SettingsValues): PanelSettingsPatch {
     telegram: {
       chat_id: v.telegram_chat_id.trim(),
       thread_id: v.telegram_thread_id.trim(),
+      login_enabled: v.telegram_login_enabled,
       ...(v.telegram_token_clear ? { bot_token: null } : v.telegram_token.trim() ? { bot_token: v.telegram_token.trim() } : {}),
+      ...(v.telegram_proxy_url_clear ? { proxy_url: null } : v.telegram_proxy_url.trim() ? { proxy_url: v.telegram_proxy_url.trim() } : {}),
     },
     share_links: { enabled: v.share_links_enabled, page_title: v.share_page_title.trim(), description: v.share_description.trim() },
     auth: {
@@ -415,7 +437,8 @@ function TelegramFields({ form, settings }: { form: ReturnType<typeof useForm<Se
   const { t } = useTranslation();
   const toastError = useToastError();
   const errors = form.formState.errors;
-  const msg = (k: "telegram_chat_id" | "telegram_thread_id" | "telegram_token") => (errors[k]?.message ? t(errors[k]!.message!) : undefined);
+  const msg = (k: "telegram_chat_id" | "telegram_thread_id" | "telegram_token" | "telegram_proxy_url") =>
+    errors[k]?.message ? t(errors[k]!.message!) : undefined;
   const test = useMutation({
     mutationFn: settingsApi.testTelegram,
     onSuccess: () => toast.success(t("settings.rt.telegramTestSent")),
@@ -426,7 +449,9 @@ function TelegramFields({ form, settings }: { form: ReturnType<typeof useForm<Se
     !!form.formState.dirtyFields.telegram_chat_id ||
     !!form.formState.dirtyFields.telegram_thread_id ||
     !!form.watch("telegram_token") ||
-    form.watch("telegram_token_clear");
+    form.watch("telegram_token_clear") ||
+    !!form.watch("telegram_proxy_url") ||
+    form.watch("telegram_proxy_url_clear");
   return (
     <>
       <Field label={t("settings.rt.telegramChat")} htmlFor="s-telegram_chat_id" error={msg("telegram_chat_id")} hint={t("settings.rt.telegramChatHint")}>
@@ -475,7 +500,130 @@ function TelegramFields({ form, settings }: { form: ReturnType<typeof useForm<Se
           </Button>
         </div>
       </Field>
+      <SwitchRow
+        id="s-telegram_login_enabled"
+        label={t("settings.rt.telegramLoginEnabled")}
+        hint={t("settings.rt.telegramLoginEnabledHint")}
+        control={
+          <Controller
+            control={form.control}
+            name="telegram_login_enabled"
+            render={({ field }) => <Switch id="s-telegram_login_enabled" checked={field.value} onCheckedChange={field.onChange} />}
+          />
+        }
+      />
+      <Field label={t("settings.rt.telegramProxy")} htmlFor="s-telegram_proxy_url" error={msg("telegram_proxy_url")} hint={t("settings.rt.telegramProxyHint")}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            id="s-telegram_proxy_url"
+            autoComplete="off"
+            spellCheck={false}
+            className="max-w-80 font-mono text-xs"
+            placeholder={saved.proxy_url && !form.watch("telegram_proxy_url_clear") ? saved.proxy_url : "socks5://127.0.0.1:1080"}
+            disabled={form.watch("telegram_proxy_url_clear")}
+            {...form.register("telegram_proxy_url")}
+          />
+          {saved.proxy_url && (
+            <Controller
+              control={form.control}
+              name="telegram_proxy_url_clear"
+              render={({ field }) => (
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  {t("settings.rt.webhookSecretClear")}
+                </label>
+              )}
+            />
+          )}
+        </div>
+      </Field>
     </>
+  );
+}
+
+function BackupRestoreSection() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const toastError = useToastError();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [pendingBundle, setPendingBundle] = useState<BackupBundle | null>(null);
+
+  const exportBackup = useMutation({
+    mutationFn: () => backupApi.export(),
+    onSuccess: (bundle) => {
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      saveBlob(blob, `rdpanel-backup-${new Date().toISOString().slice(0, 10)}.json`);
+      toast.success(t("settings.backup.exported"));
+    },
+    onError: toastError,
+  });
+
+  const importBackup = useMutation({
+    mutationFn: (bundle: BackupBundle) => backupApi.import(bundle),
+    onSuccess: (res) => {
+      setPendingBundle(null);
+      toast.success(
+        t("settings.backup.imported", {
+          roles: res.imported.control_roles,
+          rules: res.imported.acl_rules,
+          strategies: res.imported.client_strategies,
+          settings: res.imported.settings,
+        }),
+      );
+      void qc.invalidateQueries({ queryKey: ["settings"] });
+      void qc.invalidateQueries({ queryKey: ["branding"] });
+      void qc.invalidateQueries({ queryKey: ["acl"] });
+      void qc.invalidateQueries({ queryKey: ["strategies"] });
+    },
+    onError: toastError,
+  });
+
+  return (
+    <Section title={t("settings.backup.title")} description={t("settings.backup.description")}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" size="sm" disabled={exportBackup.isPending} onClick={() => exportBackup.mutate()}>
+          <Download />
+          {t("settings.backup.export")}
+        </Button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            void file.text().then((text) => {
+              try {
+                const parsed = JSON.parse(text) as BackupBundle;
+                if (!parsed || typeof parsed !== "object" || parsed.version !== 1) {
+                  toast.error(t("settings.backup.invalidFile"));
+                  return;
+                }
+                setPendingBundle(parsed);
+              } catch {
+                toast.error(t("settings.backup.invalidFile"));
+              }
+            });
+          }}
+        />
+        <Button type="button" variant="outline" size="sm" disabled={importBackup.isPending} onClick={() => fileInput.current?.click()}>
+          <Upload />
+          {t("settings.backup.import")}
+        </Button>
+      </div>
+      <ConfirmDialog
+        open={pendingBundle !== null}
+        onOpenChange={(o) => !o && setPendingBundle(null)}
+        title={t("settings.backup.confirmTitle")}
+        description={t("settings.backup.confirmDescription")}
+        confirmLabel={t("settings.backup.import")}
+        destructive
+        pending={importBackup.isPending}
+        onConfirm={() => pendingBundle && importBackup.mutate(pendingBundle)}
+      />
+    </Section>
   );
 }
 
@@ -794,6 +942,7 @@ export function SettingsPage() {
             )}
             <TelegramFields form={form} settings={q.data} />
           </Section>
+          <BackupRestoreSection />
         </TabsContent>
 
         <TabsContent value="branding" className="space-y-4">

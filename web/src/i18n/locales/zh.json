@@ -240,7 +240,9 @@
     "emailSendFailed": "电子邮件无法发送。请稍后重试或联系管理员。",
     "emailNotConfigured": "该服务器上未配置电子邮件。",
     "resetTokenInvalid": "重置链接无效或已过期，请重新获取。",
-    "resetUnavailable": "无法通过电子邮件重置密码。"
+    "resetUnavailable": "无法通过电子邮件重置密码。",
+    "continueWithTelegram": "使用 Telegram 登录",
+    "telegramPopupBlocked": "弹窗被拦截，请允许此网站弹出窗口后重试。"
   },
   "placeholder": {
     "notFound": "找不到页面",
@@ -268,7 +270,9 @@
     "welcomeEmpty": "未配置欢迎文本。",
     "recentConnections": "最近的连接",
     "viewAll": "查看全部",
-    "version": "rdpanel {{version}}"
+    "version": "rdpanel {{version}}",
+    "activeConnectionsTitle": "当前连接",
+    "noActiveConnections": "当前没有活动连接。"
   },
   "health": {
     "up": "运行中",
@@ -415,7 +419,11 @@
     "webFiles": "仅文件",
     "webTerminal": "终端",
     "notRegistered": "未在 ID 服务器注册",
-    "notRegisteredHint": "面板收到了客户端的心跳，但客户端尚未在 ID 服务器上注册，无法接收连接。通常是网络屏蔽了 UDP/TCP 21116 端口，或客户端启用了「使用 WebSocket」。请放行该端口或关闭该选项。"
+    "notRegisteredHint": "面板收到了客户端的心跳，但客户端尚未在 ID 服务器上注册，无法接收连接。通常是网络屏蔽了 UDP/TCP 21116 端口，或客户端启用了「使用 WebSocket」。请放行该端口或关闭该选项。",
+    "rdcli": "rdcli",
+    "rdcliInventory": "复制 rdcli inventory",
+    "rdcliShell": "复制 rdcli shell",
+    "rdcliCopied": "已复制 rdcli 命令"
   },
   "users": {
     "description": "账户、角色、2FA 和会话。",
@@ -756,6 +764,39 @@
       "allow": "允许",
       "deny": "拒绝",
       "approval_required": "需要审批"
+    },
+    "detail": {
+      "copyJson": "复制 JSON",
+      "guid": "GUID",
+      "deviceId": "设备 ID",
+      "controllerId": "控制端 ID",
+      "controllerName": "控制端名称",
+      "controllerIp": "控制端 IP",
+      "startedAt": "开始时间",
+      "endedAt": "结束时间",
+      "isFile": "条目类型",
+      "file": "文件",
+      "directory": "目录",
+      "fileCount": "文件数量",
+      "connId": "连接 ID",
+      "usernameAttempted": "尝试的用户名",
+      "provider": "提供商",
+      "failureReason": "失败原因",
+      "platform": "平台",
+      "userAgent": "User-Agent",
+      "actorId": "操作者用户 ID",
+      "actorIp": "操作者 IP",
+      "targetType": "目标类型",
+      "targetId": "目标 ID",
+      "targetLabel": "目标名称",
+      "eventId": "事件 ID",
+      "userId": "用户 ID",
+      "occurredAt": "发生时间",
+      "receivedAt": "接收时间",
+      "level": "级别",
+      "approvedBy": "审批人",
+      "error": "错误",
+      "rawRecord": "原始记录"
     }
   },
   "idp": {
@@ -1243,7 +1284,12 @@
       "windowMax": "最长访问窗口（分钟）",
       "windowMaxHint": "代理可申请的最长窗口。最多 1440（一天）。",
       "windowDefaultTooLong": "不能超过最长窗口",
-      "downloadsVersionPlaceholder": "最新"
+      "downloadsVersionPlaceholder": "最新",
+      "telegramLoginEnabled": "Telegram 登录组件",
+      "telegramLoginEnabledHint": "允许用户通过 Telegram 登录并绑定账号。",
+      "telegramProxy": "Telegram 代理 URL",
+      "telegramProxyHint": "用于 Telegram API 请求的可选代理（http://、https://、socks5://、socks5h://）。",
+      "telegramProxyInvalid": "请输入有效的 http、https、socks5 或 socks5h 代理 URL。"
     },
     "clientServers": {
       "title": "客户端地址",
@@ -1266,7 +1312,18 @@
       "invalid_credentials": "LDAP 服务器拒绝了该用户的凭据",
       "failed": "LDAP 测试失败"
     },
-    "ldapTestUsernamePlaceholder": "zhangsan"
+    "ldapTestUsernamePlaceholder": "zhangsan",
+    "backup": {
+      "title": "备份与恢复",
+      "description": "导出或导入面板配置（控制角色、ACL 规则、客户端策略和设置）。",
+      "export": "导出 JSON",
+      "exported": "备份已导出",
+      "import": "导入 JSON",
+      "imported": "已导入 {{roles}} 个角色、{{rules}} 条 ACL 规则、{{strategies}} 个策略和 {{settings}} 项设置",
+      "confirmTitle": "导入备份？",
+      "confirmDescription": "这将覆盖匹配的控制角色、ACL 规则、客户端策略和面板设置。",
+      "invalidFile": "无效的备份 JSON 文件。"
+    }
   },
   "security": {
     "description": "您的个人资料、密码、双因素身份验证和关联账户。",
@@ -1484,6 +1541,7 @@
       "temporary": "临时的",
       "expiresIn": "有效期",
       "durations": {
+        "15m": "15 分钟",
         "1h": "1小时",
         "24h": "24小时",
         "7d": "7天",
@@ -1855,7 +1913,8 @@
       "cancel": "取消",
       "reset": "重置",
       "execute": "执行"
-    }
+    },
+    "overviewToggle": "API 概览与认证指南"
   },
   "strategies": {
     "title": "客户端策略",
@@ -2333,5 +2392,18 @@
     "command": "命令",
     "whyTitle": "需要批准的原因",
     "expiresIn": "剩余时间"
+  },
+  "telegram": {
+    "title": "Telegram",
+    "hint": "绑定您的 Telegram 账号以实现一键登录。",
+    "linked": "已绑定",
+    "link": "绑定 Telegram",
+    "unlink": "解绑",
+    "unlinkTitle": "解绑 Telegram？",
+    "unlinkDescription": "解绑后将无法再使用此 Telegram 账号登录。",
+    "unlinkUserDescription": "确定解绑 {{name}} 的 Telegram 吗？解绑后将无法使用 Telegram 登录。",
+    "linkedToast": "Telegram 账号已绑定",
+    "unlinkedToast": "Telegram 账号已解绑",
+    "notConfigured": "此服务器尚未配置 Telegram 登录。"
   }
 }

@@ -31,6 +31,8 @@ const (
 	// ApprovalChanged: an approval was decided or consumed (data: Approval).
 	// Admins only.
 	ApprovalChanged Type = "approval.changed"
+	// ShareLinkUsed: a public server share link was opened or downloaded (data: ShareLinkUse).
+	ShareLinkUsed Type = "share_link.used"
 )
 
 // Audience restricts who may receive an event.
@@ -126,6 +128,15 @@ type RelayState struct {
 	Previous  string `json:"previous,omitempty"`
 	Connected bool   `json:"connected"`
 	Error     string `json:"error,omitempty"`
+}
+
+// ShareLinkUse is the payload of ShareLinkUsed.
+type ShareLinkUse struct {
+	ID    int64  `json:"id"`
+	Label string `json:"label"`
+	Owner string `json:"owner"`
+	Kind  string `json:"kind"` // "view" or "download"
+	IP    string `json:"ip,omitempty"`
 }
 
 // DefaultBuffer is the per-subscriber queue length.

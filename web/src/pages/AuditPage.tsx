@@ -20,9 +20,10 @@ import { cn } from "@/lib/utils";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import { localInputToIso, rangeToQuery, RANGE_PRESETS } from "@/lib/time-range";
 import { useTableSearch } from "@/lib/use-table";
+import { AuditDetailDrawer, type AuditEntry, type AuditKind } from "@/pages/AuditDetailDrawer";
 import { ConnTypeBadge } from "@/pages/devices/DeviceDrawer";
 
-type Kind = "connections" | "files" | "alarms" | "logins" | "admin" | "agents";
+type Kind = AuditKind;
 const KINDS: Kind[] = ["connections", "files", "alarms", "logins", "admin", "agents"];
 const DEFAULT_SORT: Record<Kind, string> = {
   connections: "-started_at",
@@ -516,6 +517,10 @@ export function auditQuery(query: Record<string, string | number | boolean>, now
 
 function AuditTable({ kind, refetchInterval }: { kind: Kind; refetchInterval: number }) {
   const { t } = useTranslation();
+  const [selected, setSelected] = useState<AuditEntry | null>(null);
+  useEffect(() => {
+    setSelected(null);
+  }, [kind]);
   const table = useTableSearch({ sort: DEFAULT_SORT[kind], filterKeys: KIND_FILTERS[kind], prefix: `${kind[0]}${kind[1]}_` });
   const { state, update } = table;
   // Rounded "now" keeps the query key stable for a minute (no refetch loop on re-render).
@@ -622,8 +627,11 @@ function AuditTable({ kind, refetchInterval }: { kind: Kind; refetchInterval: nu
         sort={state.sort}
         onSortChange={(sort) => update({ sort: sort ?? DEFAULT_SORT[kind] })}
         getRowId={(r) => String((r as { id: number }).id)}
+        onRowClick={(r) => setSelected(r as AuditEntry)}
+        activeRowId={selected ? String(selected.id) : undefined}
         empty={<EmptyState icon={FileClock} title={t("audit.empty")} description={t("audit.emptyHint")} />}
       />
+      <AuditDetailDrawer kind={kind} entry={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

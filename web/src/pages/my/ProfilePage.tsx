@@ -7,10 +7,11 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { auth, meQueryKey, navigateExternal } from "@/api/auth";
+import { auth, meQueryKey, navigateExternal, type TelegramAuthInput } from "@/api/auth";
 import { ApiError } from "@/api/client";
 import { security } from "@/api/security";
 import { ConfirmDialog, Field, Mono, PageHeader, RelativeTime, useToastError } from "@/components";
+import { TelegramIcon } from "@/components/TelegramIcon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/misc";
 import { API_DOCS_URL } from "@/lib/api-docs";
 import { useMe } from "@/lib/session";
+import { clearTelegramAuthHash, openTelegramAuthPopup, parseTelegramAuthHash } from "@/lib/telegram-auth";
 import { useTableSearch } from "@/lib/use-table";
 import { oidcErrorKey } from "@/pages/login-errors";
 import { ApiTokensSection } from "@/pages/my/ApiTokensSection";
@@ -211,6 +213,92 @@ function Identities() {
   );
 }
 
+function TelegramSection() {
+  const { t } = useTranslation();
+  const me = useMe();
+  const qc = useQueryClient();
+  const toastError = useToastError();
+  const [confirmUnlink, setConfirmUnlink] = useState(false);
+  const loginOptions = useQuery({ queryKey: ["auth", "providers", "login-options"], queryFn: () => auth.loginOptions(), staleTime: 300_000 });
+
+  const link = useMutation({
+    mutationFn: (payload: TelegramAuthInput) => security.linkTelegram(payload),
+    onSuccess: () => {
+      toast.success(t("telegram.linkedToast"));
+      void qc.invalidateQueries({ queryKey: meQueryKey });
+    },
+    onError: toastError,
+  });
+
+  const unlink = useMutation({
+    mutationFn: () => security.unlinkTelegram(),
+    onSuccess: () => {
+      toast.success(t("telegram.unlinkedToast"));
+      setConfirmUnlink(false);
+      void qc.invalidateQueries({ queryKey: meQueryKey });
+    },
+    onError: toastError,
+  });
+
+  useEffect(() => {
+    const payload = parseTelegramAuthHash(window.location.hash);
+    if (!payload) return;
+    clearTelegramAuthHash();
+    link.mutate(payload);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const botId = loginOptions.data?.telegram?.bot_id;
+  if (me.user.telegram_linked) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-sm">
+          <TelegramIcon className="h-4 w-4 text-[#2AABEE]" />
+          <Badge variant="secondary">{me.user.telegram_username ? `@${me.user.telegram_username}` : t("telegram.linked")}</Badge>
+        </div>
+        <Button size="sm" variant="outline" onClick={() => setConfirmUnlink(true)} disabled={unlink.isPending}>
+          <Unlink />
+          {t("telegram.unlink")}
+        </Button>
+        <ConfirmDialog
+          open={confirmUnlink}
+          onOpenChange={setConfirmUnlink}
+          title={t("telegram.unlinkTitle")}
+          description={t("telegram.unlinkDescription")}
+          confirmLabel={t("telegram.unlink")}
+          destructive
+          pending={unlink.isPending}
+          onConfirm={() => unlink.mutate()}
+        />
+      </div>
+    );
+  }
+
+  if (!botId) {
+    return <p className="text-sm text-muted-foreground">{t("telegram.notConfigured")}</p>;
+  }
+
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      className="border-[#2AABEE]/40 text-[#2AABEE] hover:bg-[#2AABEE]/10 hover:text-[#229ED9] dark:border-[#2AABEE]/50"
+      disabled={link.isPending}
+      onClick={() => {
+        void openTelegramAuthPopup(botId)
+          .then((payload) => {
+            if (payload) link.mutate(payload);
+          })
+          .catch(() => toast.error(t("login.telegramPopupBlocked")));
+      }}
+    >
+      <TelegramIcon />
+      {t("telegram.link")}
+    </Button>
+  );
+}
+
 export function ProfilePage() {
   const { t } = useTranslation();
   const table = useTableSearch({});
@@ -249,6 +337,9 @@ export function ProfilePage() {
       </Section>
       <Section title={t("identities.title")} description={t("identities.hint")}>
         <Identities />
+      </Section>
+      <Section title={t("telegram.title")} description={t("telegram.hint")}>
+        <TelegramSection />
       </Section>
       <Section title={t("apiTokens.title")} description={t("apiTokens.hint")}>
         <p className="mb-3 text-sm">

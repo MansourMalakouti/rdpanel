@@ -134,3 +134,13 @@ export const settingsApi = {
   testEmail: (body: Schemas["TestEmailRequest"]) =>
     api.request<Schemas["TestEmailResult"]>("/settings/email/test", { method: "POST", body }),
 };
+
+/* ── Backup & restore ─────────────────────────────────────────────────── */
+
+export type BackupBundle = Schemas["BackupBundle"];
+export type BackupImportResult = Schemas["BackupImportResult"];
+
+export const backupApi = {
+  export: () => api.request<BackupBundle>("/backup/export"),
+  import: (body: BackupBundle) => api.request<BackupImportResult>("/backup/import", { method: "POST", body }),
+};

@@ -32,10 +32,12 @@ type UserDTO struct {
 	TOTPRequired    bool       `json:"totp_required"`
 	EmailVerified   bool       `json:"email_verified"`
 	Email2FAEnabled bool       `json:"email_2fa_enabled"`
-	IsLDAP          bool       `json:"is_ldap"`
-	IsService       bool       `json:"is_service"`
-	AccessWindows   bool       `json:"access_windows"`
-	LastLoginAt     *time.Time `json:"last_login_at"`
+	IsLDAP           bool       `json:"is_ldap"`
+	IsService        bool       `json:"is_service"`
+	AccessWindows    bool       `json:"access_windows"`
+	TelegramLinked   bool       `json:"telegram_linked"`
+	TelegramUsername string     `json:"telegram_username,omitempty"`
+	LastLoginAt      *time.Time `json:"last_login_at"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
 }
@@ -46,6 +48,7 @@ func NewUserDTO(u *store.User, totpEnabled bool) UserDTO {
 		Note: u.Note, Role: u.Role, Status: string(u.Status), UserGroupID: u.UserGroupID,
 		HasPassword: u.HasPassword(), TOTPEnabled: totpEnabled, TOTPRequired: u.TOTPRequired,
 		EmailVerified: u.EmailVerified(), Email2FAEnabled: u.Email2FAEnabled, IsLDAP: u.IsLDAP, IsService: u.IsService, AccessWindows: u.AccessWindows,
+		TelegramLinked: u.TelegramID != "", TelegramUsername: u.TelegramUsername,
 		LastLoginAt: u.LastLoginAt, CreatedAt: u.CreatedAt, UpdatedAt: u.UpdatedAt}
 	if u.Email != "" {
 		e := u.Email

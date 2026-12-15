@@ -3,7 +3,7 @@
 
 import type { ShareLink, ShareLinkInput, ShareLinkStatus } from "@/api/share";
 
-export const SHARE_DURATIONS = ["1h", "24h", "7d", "30d"] as const;
+export const SHARE_DURATIONS = ["15m", "1h", "24h", "7d", "30d"] as const;
 export type ShareDuration = (typeof SHARE_DURATIONS)[number];
 export type ShareExpiry = "permanent" | ShareDuration | "custom";
 

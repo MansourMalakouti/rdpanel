@@ -27,6 +27,7 @@ const (
 	KeyClientDownloadVersion = "client_downloads.version"
 	KeyWebhook               = "webhook"
 	KeyTelegram              = "telegram"
+	KeyTelegramProxy         = "telegram.proxy_url"
 	KeyMetricsPerDevice      = "metrics.per_device"
 	KeySysinfoPresets        = "clients.sysinfo_presets"
 	KeyLogLevel              = "log.level"
@@ -268,6 +269,20 @@ func (r *Runtime) SealTelegramToken(token string) ([]byte, error) {
 		return nil, errors.New("runtimecfg: no AEAD key for the Telegram bot token")
 	}
 	return r.aead.SealString(token, crypto.TelegramTokenAD())
+}
+
+// TelegramProxy returns the configured Telegram proxy URL (panel setting, else
+// RDPANEL_TELEGRAM_PROXY; "" = direct).
+func (r *Runtime) TelegramProxy(ctx context.Context) string {
+	c := r.Config().Telegram.Proxy.Reveal()
+	if r == nil || r.st == nil {
+		return c
+	}
+	v, err := store.GetOr(ctx, r.st, KeyTelegramProxy, c)
+	if err != nil {
+		return c
+	}
+	return v
 }
 
 // ValidClientServer reports whether s is "" (automatic) or host[:port].

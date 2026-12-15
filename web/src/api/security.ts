@@ -81,6 +81,8 @@ export function securityApi(client: ApiClient = api) {
     apiTokens: () => client.request<{ items: ApiToken[] }>("/me/api-tokens"),
     createApiToken: (body: CreateApiToken) => client.request<ApiTokenCreated>("/me/api-tokens", { method: "POST", body }),
     revokeApiToken: (id: number) => client.request<void>(`/me/api-tokens/${id}`, { method: "DELETE" }),
+    linkTelegram: (body: Schemas["TelegramAuthInput"]) => client.request<Schemas["User"]>("/me/telegram", { method: "POST", body }),
+    unlinkTelegram: () => client.request<void>("/me/telegram", { method: "DELETE" }),
   };
 }
 

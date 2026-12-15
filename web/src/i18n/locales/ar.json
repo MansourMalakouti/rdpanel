@@ -251,7 +251,9 @@
     "emailSendFailed": "تعذّر إرسال البريد الإلكتروني. حاول مرة أخرى لاحقًا أو تواصل مع المشرف.",
     "emailNotConfigured": "البريد الإلكتروني غير مهيأ على هذا الخادم.",
     "resetTokenInvalid": "رابط إعادة التعيين غير صالح أو منتهي الصلاحية. اطلب رابطًا جديدًا.",
-    "resetUnavailable": "إعادة تعيين كلمة المرور عبر البريد الإلكتروني غير متاحة."
+    "resetUnavailable": "إعادة تعيين كلمة المرور عبر البريد الإلكتروني غير متاحة.",
+    "continueWithTelegram": "المتابعة عبر Telegram",
+    "telegramPopupBlocked": "تم حظر النافذة المنبثقة. يرجى السماح بالنوافذ المنبثقة لهذا الموقع والمحاولة مرة أخرى."
   },
   "placeholder": {
     "notFound": "الصفحة غير موجودة",
@@ -299,7 +301,9 @@
     "welcomeEmpty": "لم يُهيأ نص ترحيب.",
     "recentConnections": "الاتصالات الأخيرة",
     "viewAll": "عرض الكل",
-    "version": "rdpanel {{version}}"
+    "version": "rdpanel {{version}}",
+    "activeConnectionsTitle": "الاتصالات النشطة",
+    "noActiveConnections": "لا توجد اتصالات نشطة حالياً."
   },
   "health": {
     "up": "يعمل",
@@ -481,7 +485,11 @@
     "webFiles": "الملفات فقط",
     "webTerminal": "الطرفية",
     "notRegistered": "غير مسجل على خادم المعرفات",
-    "notRegisteredHint": "يصل العميل إلى هذه اللوحة (النبضات) لكنه غير مسجل على خادم المعرفات، لذا لا يمكن لأحد الاتصال به. عادةً يكون منفذ UDP/TCP رقم 21116 محظورًا على شبكته، أو يكون خيار “Use WebSocket” مفعّلًا في إعدادات الشبكة بالعميل: أوقفه أو افتح المنفذ."
+    "notRegisteredHint": "يصل العميل إلى هذه اللوحة (النبضات) لكنه غير مسجل على خادم المعرفات، لذا لا يمكن لأحد الاتصال به. عادةً يكون منفذ UDP/TCP رقم 21116 محظورًا على شبكته، أو يكون خيار “Use WebSocket” مفعّلًا في إعدادات الشبكة بالعميل: أوقفه أو افتح المنفذ.",
+    "rdcli": "rdcli",
+    "rdcliInventory": "نسخ rdcli inventory",
+    "rdcliShell": "نسخ rdcli shell",
+    "rdcliCopied": "تم نسخ أمر rdcli"
   },
   "users": {
     "description": "الحسابات والأدوار والمصادقة الثنائية والجلسات.",
@@ -857,6 +865,39 @@
       "allow": "مسموح",
       "approval_required": "يتطلب موافقة",
       "deny": "مرفوض"
+    },
+    "detail": {
+      "copyJson": "نسخ JSON",
+      "guid": "GUID",
+      "deviceId": "معرّف الجهاز",
+      "controllerId": "معرّف المتحكم",
+      "controllerName": "اسم المتحكم",
+      "controllerIp": "IP المتحكم",
+      "startedAt": "وقت البدء",
+      "endedAt": "وقت الانتهاء",
+      "isFile": "نوع العنصر",
+      "file": "ملف",
+      "directory": "مجلد",
+      "fileCount": "عدد الملفات",
+      "connId": "معرّف الاتصال",
+      "usernameAttempted": "اسم المستخدم المُحاول",
+      "provider": "الموفر",
+      "failureReason": "سبب الفشل",
+      "platform": "المنصة",
+      "userAgent": "وكيل المستخدم",
+      "actorId": "معرّف المنفّذ",
+      "actorIp": "IP المنفّذ",
+      "targetType": "نوع الهدف",
+      "targetId": "معرّف الهدف",
+      "targetLabel": "تسمية الهدف",
+      "eventId": "معرّف الحدث",
+      "userId": "معرّف المستخدم",
+      "occurredAt": "وقت الحدوث",
+      "receivedAt": "وقت الاستلام",
+      "level": "المستوى",
+      "approvedBy": "تمت الموافقة بواسطة",
+      "error": "خطأ",
+      "rawRecord": "السجل"
     }
   },
   "idp": {
@@ -1379,7 +1420,12 @@
       "windowMax": "أطول نافذة وصول، بالدقائق",
       "windowMaxHint": "أطول نافذة يمكن للوكيل طلبها. حتى 1440 (يوم واحد).",
       "windowDefaultTooLong": "يجب ألا تكون أطول من أطول نافذة",
-      "downloadsVersionPlaceholder": "latest"
+      "downloadsVersionPlaceholder": "latest",
+      "telegramLoginEnabled": "تسجيل الدخول عبر Telegram",
+      "telegramLoginEnabledHint": "السماح للمستخدمين بتسجيل الدخول وربط حساباتهم عبر Telegram.",
+      "telegramProxy": "عنوان وكيل Telegram",
+      "telegramProxyHint": "وكيل اختياري لطلبات Telegram API (http:// أو https:// أو socks5:// أو socks5h://).",
+      "telegramProxyInvalid": "أدخل عنوان وكيل صالحاً (http أو https أو socks5 أو socks5h)."
     },
     "clientServers": {
       "title": "العناوين للعملاء",
@@ -1402,7 +1448,18 @@
       "invalid_credentials": "رفض خادم LDAP بيانات اعتماد المستخدم",
       "failed": "فشل اختبار LDAP"
     },
-    "ldapTestUsernamePlaceholder": "ahmad"
+    "ldapTestUsernamePlaceholder": "ahmad",
+    "backup": {
+      "title": "النسخ الاحتياطي والاستعادة",
+      "description": "تصدير أو استيراد إعدادات اللوحة (أدوار التحكم، قواعد ACL، استراتيجيات العملاء، والإعدادات).",
+      "export": "تصدير JSON",
+      "exported": "تم تصدير النسخة الاحتياطية",
+      "import": "استيراد JSON",
+      "imported": "تم استيراد {{roles}} أدوار، {{rules}} قواعد ACL، {{strategies}} استراتيجيات، و{{settings}} إعدادات",
+      "confirmTitle": "استيراد النسخة الاحتياطية؟",
+      "confirmDescription": "سيؤدي هذا إلى استبدال أدوار التحكم وقواعد ACL واستراتيجيات العملاء وإعدادات اللوحة المطابقة.",
+      "invalidFile": "ملف JSON للنسخة الاحتياطية غير صالح."
+    }
   },
   "security": {
     "description": "ملفك الشخصي وكلمة المرور والمصادقة الثنائية والحسابات المرتبطة.",
@@ -1635,6 +1692,7 @@
       "temporary": "مؤقت",
       "expiresIn": "ينتهي بعد",
       "durations": {
+        "15m": "15 دقيقة",
         "1h": "ساعة واحدة",
         "24h": "24 ساعة",
         "7d": "7 أيام",
@@ -2026,7 +2084,8 @@
       "cancel": "إلغاء",
       "reset": "إعادة تعيين",
       "execute": "تنفيذ"
-    }
+    },
+    "overviewToggle": "نظرة عامة على API ودليل المصادقة"
   },
   "strategies": {
     "title": "استراتيجيات العملاء",
@@ -2534,5 +2593,18 @@
     "command": "الأمر",
     "whyTitle": "لماذا تلزم الموافقة",
     "expiresIn": "ينتهي خلال"
+  },
+  "telegram": {
+    "title": "Telegram",
+    "hint": "اربط حساب Telegram الخاص بك لتسجيل الدخول بنقرة واحدة.",
+    "linked": "مرتبط",
+    "link": "ربط Telegram",
+    "unlink": "إلغاء الربط",
+    "unlinkTitle": "إلغاء ربط Telegram؟",
+    "unlinkDescription": "لن تتمكن بعد الآن من تسجيل الدخول باستخدام حساب Telegram هذا.",
+    "unlinkUserDescription": "إلغاء ربط Telegram من {{name}}؟ لن يتمكن من تسجيل الدخول عبر Telegram بعد الآن.",
+    "linkedToast": "تم ربط حساب Telegram",
+    "unlinkedToast": "تم إلغاء ربط حساب Telegram",
+    "notConfigured": "تسجيل الدخول عبر Telegram غير مُعد على هذا الخادم."
   }
 }

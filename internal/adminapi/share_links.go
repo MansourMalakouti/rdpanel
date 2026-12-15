@@ -59,7 +59,7 @@ const (
 
 // shareLinkDurations are the accepted ShareLinkInput.expires_in presets.
 var shareLinkDurations = map[string]time.Duration{
-	"1h": time.Hour, "24h": 24 * time.Hour, "7d": 7 * 24 * time.Hour, "30d": 30 * 24 * time.Hour,
+	"15m": 15 * time.Minute, "1h": time.Hour, "24h": 24 * time.Hour, "7d": 7 * 24 * time.Hour, "30d": 30 * 24 * time.Hour,
 }
 
 // shareLinkDTO is components.schemas.ShareLink.
@@ -229,7 +229,7 @@ func (c *b2bCore) handleCreateShareLink(w http.ResponseWriter, r *http.Request) 
 	case in.ExpiresIn != nil:
 		d, ok := shareLinkDurations[*in.ExpiresIn]
 		if !ok {
-			f["expires_in"] = "must be one of 1h, 24h, 7d, 30d"
+			f["expires_in"] = "must be one of 15m, 1h, 24h, 7d, 30d"
 		}
 		t := now.Add(d)
 		expires = &t

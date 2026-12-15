@@ -131,7 +131,7 @@ function SecurityTab({ user }: { user: UserDetail }) {
   const qc = useQueryClient();
   const toastError = useToastError();
   const [pwOpen, setPwOpen] = useState(false);
-  const [confirm, setConfirm] = useState<"totp" | "revoke" | null>(null);
+  const [confirm, setConfirm] = useState<"totp" | "revoke" | "telegram" | null>(null);
   const [unlinkId, setUnlinkId] = useState<number | null>(null);
   const [revokePasskey, setRevokePasskey] = useState<{ id: number; name: string } | null>(null);
   const [revokeToken, setRevokeToken] = useState<{ id: number; name: string } | null>(null);
@@ -190,6 +190,16 @@ function SecurityTab({ user }: { user: UserDetail }) {
     },
     onError: toastError,
   });
+  const unlinkTelegram = useMutation({
+    mutationFn: () => usersApi.unlinkTelegram(user.id),
+    onSuccess: () => {
+      toast.success(t("telegram.unlinkedToast"));
+      setConfirm(null);
+      void qc.invalidateQueries({ queryKey: userKeys.detail(user.id) });
+      void qc.invalidateQueries({ queryKey: userKeys.all });
+    },
+    onError: toastError,
+  });
 
   return (
     <div className="space-y-6">
@@ -217,6 +227,20 @@ function SecurityTab({ user }: { user: UserDetail }) {
                   {user.email_verified ? <Badge variant="success">{t("email.verifiedBadge")}</Badge> : <Badge variant="outline">{t("email.unverifiedBadge")}</Badge>}
                   {user.email_2fa_enabled && <Badge variant="secondary">{t("users.email2fa")}</Badge>}
                 </span>
+              ),
+            ],
+            [
+              t("telegram.title"),
+              user.telegram_linked ? (
+                <span className="flex flex-wrap items-center gap-2">
+                  <Badge variant="secondary">{user.telegram_username ? `@${user.telegram_username}` : t("telegram.linked")}</Badge>
+                  <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setConfirm("telegram")}>
+                    <Unlink className="h-3 w-3" />
+                    {t("telegram.unlink")}
+                  </Button>
+                </span>
+              ) : (
+                <span className="text-muted-foreground">—</span>
               ),
             ],
           ]}
@@ -367,6 +391,16 @@ function SecurityTab({ user }: { user: UserDetail }) {
         destructive
         pending={revokeApiToken.isPending}
         onConfirm={() => revokeToken && revokeApiToken.mutate(revokeToken.id)}
+      />
+      <ConfirmDialog
+        open={confirm === "telegram"}
+        onOpenChange={(o) => !o && setConfirm(null)}
+        title={t("telegram.unlinkTitle")}
+        description={t("telegram.unlinkUserDescription", { name: user.username })}
+        confirmLabel={t("telegram.unlink")}
+        destructive
+        pending={unlinkTelegram.isPending}
+        onConfirm={() => unlinkTelegram.mutate()}
       />
       <ConfirmDialog
         open={unlinkId !== null}

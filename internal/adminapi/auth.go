@@ -143,6 +143,7 @@ func (c *authCore) registerAuth(r chi.Router) {
 	r.Post("/auth/logout", c.handleLogout)
 	r.With(requireSessionOrToken).Get("/auth/me", c.handleMe)
 	r.Get("/auth/providers", c.handleProviders)
+	r.Post("/auth/telegram", c.handleTelegramLogin)
 	r.Post("/auth/oidc/{slug}/start", c.handleOIDCStart)
 	r.Get("/auth/oidc/complete", c.handleOIDCComplete)
 }
@@ -480,11 +481,17 @@ type providerOptionDTO struct {
 	Kind        string `json:"kind"`
 }
 
+type telegramLoginOptionDTO struct {
+	Enabled bool   `json:"enabled"`
+	BotID   string `json:"bot_id"`
+}
+
 // loginOptionsDTO is the /auth/providers body: provider buttons plus whether
 // "Sign in with a passkey" is offered.
 type loginOptionsDTO struct {
-	Items   []providerOptionDTO `json:"items"`
-	Passkey bool                `json:"passkey"`
+	Items    []providerOptionDTO     `json:"items"`
+	Passkey  bool                    `json:"passkey"`
+	Telegram *telegramLoginOptionDTO `json:"telegram,omitempty"`
 }
 
 // handleProviders lists enabled providers for the login page buttons.
@@ -506,7 +513,15 @@ func (c *authCore) handleProviders(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	httpx.WriteJSON(w, http.StatusOK, loginOptionsDTO{Items: out, Passkey: c.pk.available()})
+	var tgOpt *telegramLoginOptionDTO
+	if enabled, err := store.GetOr(r.Context(), c.d.Store.Settings, SettingTelegramLoginEnabled, false); err == nil && enabled {
+		if tok, _, _ := c.d.rt().Telegram(r.Context()); tok != "" {
+			if botID := telegramBotID(tok); botID != "" {
+				tgOpt = &telegramLoginOptionDTO{Enabled: true, BotID: botID}
+			}
+		}
+	}
+	httpx.WriteJSON(w, http.StatusOK, loginOptionsDTO{Items: out, Passkey: c.pk.available(), Telegram: tgOpt})
 }
 
 type oidcStartRequest struct {

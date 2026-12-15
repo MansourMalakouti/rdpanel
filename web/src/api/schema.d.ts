@@ -261,6 +261,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with a Telegram Login Widget payload. */
+        post: operations["loginWithTelegram"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/passkey/begin": {
         parameters: {
             query?: never;
@@ -735,6 +752,24 @@ export interface paths {
          */
         post: operations["linkMyIdentity"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link a Telegram account to the current user via Telegram Login Widget payload. */
+        post: operations["linkMyTelegram"];
+        /** Unlink Telegram from the current user. */
+        delete: operations["unlinkMyTelegram"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1453,6 +1488,23 @@ export interface paths {
         post?: never;
         /** Unlink an IdP identity from a user (admin). 409 `last_login_method` if it is the only way to log in. */
         delete: operations["unlinkUserIdentity"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{user_id}/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unlink Telegram from a user (admin). */
+        delete: operations["unlinkUserTelegram"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3176,6 +3228,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/backup/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export control roles, ACL rules, client strategies and non-secret panel settings (admin). */
+        get: operations["exportBackup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backup/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import control roles, ACL rules, client strategies and non-secret panel settings in a transaction (admin). */
+        post: operations["importBackup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings/email/test": {
         parameters: {
             query?: never;
@@ -3870,6 +3956,8 @@ export interface components {
             is_service?: boolean;
             /** @description Service accounts: connections need an open access window while agents.access_windows_enforce is on (docs/acl-policy.md#access-windows). */
             access_windows?: boolean;
+            telegram_linked?: boolean;
+            telegram_username?: string;
             /** Format: date-time */
             last_login_at?: string | null;
             /** Format: date-time */
@@ -4247,7 +4335,7 @@ export interface components {
         ShareLinkInput: {
             label?: string;
             /** @enum {string} */
-            expires_in?: "1h" | "24h" | "7d" | "30d";
+            expires_in?: "15m" | "1h" | "24h" | "7d" | "30d";
             /**
              * Format: date-time
              * @description Custom expiry, 1 minute to 1 year ahead
@@ -5649,6 +5737,10 @@ export interface components {
                 /** @description Topic of a forum group (message_thread_id); empty = the chat itself. */
                 thread_id: string;
                 has_token: boolean;
+                /** @description Allow Telegram Login Widget sign-in. */
+                login_enabled: boolean;
+                /** @description Optional proxy URL (http, https, socks5, socks5h); credentials are masked. */
+                proxy_url: string;
             };
             monitoring: {
                 /** @description Export rdpanel_presence_device_online, one series per device. Default RDPANEL_METRICS_PER_DEVICE. */
@@ -5767,6 +5859,9 @@ export interface components {
                 thread_id?: string;
                 /** @description From @BotFather. Absent = keep; null or empty = off. Stored encrypted. */
                 bot_token?: string | null;
+                login_enabled?: boolean;
+                /** @description Optional proxy URL (http, https, socks5, socks5h); null or empty = direct. */
+                proxy_url?: string | null;
             };
             monitoring?: {
                 metrics_per_device?: boolean;
@@ -6067,6 +6162,76 @@ export interface components {
             tests_count: number;
             test_results: components["schemas"]["ACLPolicyTestResult"][];
             errors?: string[];
+        };
+        TelegramAuthInput: {
+            /** Format: int64 */
+            id: number;
+            first_name?: string;
+            last_name?: string;
+            username?: string;
+            photo_url?: string;
+            /** Format: int64 */
+            auth_date: number;
+            hash: string;
+        };
+        BackupControlRole: {
+            name: string;
+            note?: string;
+            allow_keyboard_mouse?: boolean;
+            allow_clipboard?: boolean;
+            allow_file_transfer?: boolean;
+            allow_audio?: boolean;
+            allow_tcp_tunneling?: boolean;
+            allow_terminal?: boolean;
+            allow_restart?: boolean;
+            is_default?: boolean;
+        };
+        BackupACLRule: {
+            name: string;
+            note?: string;
+            /** Format: int64 */
+            user_id?: number | null;
+            /** Format: int64 */
+            user_group_id?: number | null;
+            /** Format: int64 */
+            device_id?: number | null;
+            /** Format: int64 */
+            device_group_id?: number | null;
+            /** Format: int64 */
+            control_role_id?: number | null;
+            control_role_name?: string;
+            /** @enum {string} */
+            action: "allow" | "deny";
+            priority: number;
+            enabled: boolean;
+        };
+        BackupStrategy: {
+            name: string;
+            note?: string;
+            config_options: {
+                [key: string]: string;
+            };
+            is_default?: boolean;
+        };
+        BackupBundle: {
+            /** @enum {integer} */
+            version: 1;
+            /** Format: date-time */
+            exported_at?: string;
+            control_roles: components["schemas"]["BackupControlRole"][];
+            acl_rules: components["schemas"]["BackupACLRule"][];
+            client_strategies: components["schemas"]["BackupStrategy"][];
+            settings: {
+                [key: string]: unknown;
+            };
+        };
+        BackupImportResult: {
+            imported: {
+                control_roles: number;
+                acl_rules: number;
+                client_strategies: number;
+                settings: number;
+            };
         };
     };
     responses: {
@@ -6536,9 +6701,45 @@ export interface operations {
                         items: components["schemas"]["LoginProvider"][];
                         /** @description "Sign in with a passkey" is available (WebAuthn relying party configured). */
                         passkey: boolean;
+                        telegram?: {
+                            enabled: boolean;
+                            /** @description Numeric bot ID prefix before ':' (never the bot token). */
+                            bot_id: string;
+                        };
                     };
                 };
             };
+        };
+    };
+    loginWithTelegram: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must equal the rdpanel_csrf cookie. */
+                "X-CSRF-Token": components["parameters"]["CsrfHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelegramAuthInput"];
+            };
+        };
+        responses: {
+            /** @description Signed in or MFA required. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["RateLimited"];
         };
     };
     beginPasskeyLogin: {
@@ -7246,6 +7447,57 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    linkMyTelegram: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must equal the rdpanel_csrf cookie. */
+                "X-CSRF-Token": components["parameters"]["CsrfHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelegramAuthInput"];
+            };
+        };
+        responses: {
+            /** @description Linked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    unlinkMyTelegram: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must equal the rdpanel_csrf cookie. */
+                "X-CSRF-Token": components["parameters"]["CsrfHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unlinked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
         };
     };
     listMyPasskeys: {
@@ -8592,6 +8844,32 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    unlinkUserTelegram: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must equal the rdpanel_csrf cookie. */
+                "X-CSRF-Token": components["parameters"]["CsrfHeader"];
+            };
+            path: {
+                user_id: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unlinked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listUserPasskeys: {
@@ -12241,6 +12519,58 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+        };
+    };
+    exportBackup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Backup bundle. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupBundle"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    importBackup: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must equal the rdpanel_csrf cookie. */
+                "X-CSRF-Token": components["parameters"]["CsrfHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupBundle"];
+            };
+        };
+        responses: {
+            /** @description Imported. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupImportResult"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     sendTestEmail: {

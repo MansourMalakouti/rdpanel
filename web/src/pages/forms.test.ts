@@ -251,6 +251,9 @@ describe("panel settings form", () => {
     telegram_thread_id: "",
     telegram_token: "",
     telegram_token_clear: false,
+    telegram_login_enabled: false,
+    telegram_proxy_url: "",
+    telegram_proxy_url_clear: false,
   };
 
   it("validates URLs, ranges and proxies", () => {
@@ -319,11 +322,15 @@ describe("panel settings form", () => {
     expect(settingsSchema.safeParse({ ...values, access_window_max_minutes: "1441" }).success).toBe(false);
     expect(p.share_links).toEqual({ enabled: true, page_title: "Connect to Acme", description: "Call IT" });
     // the forum topic is optional and numeric; the bot token stays write-only
-    expect(p.telegram).toEqual({ chat_id: "", thread_id: "" });
-    expect(toPatch({ ...values, telegram_chat_id: "-1001234567890", telegram_thread_id: " 42 " }).telegram).toEqual({
+    expect(p.telegram).toEqual({ chat_id: "", thread_id: "", login_enabled: false });
+    expect(toPatch({ ...values, telegram_chat_id: "-1001234567890", telegram_thread_id: " 42 ", telegram_login_enabled: true, telegram_proxy_url: "socks5h://127.0.0.1:1080" }).telegram).toEqual({
       chat_id: "-1001234567890",
       thread_id: "42",
+      login_enabled: true,
+      proxy_url: "socks5h://127.0.0.1:1080",
     });
+    expect(settingsSchema.safeParse({ ...values, telegram_proxy_url: "socks5://user:pass@127.0.0.1:1080" }).success).toBe(true);
+    expect(settingsSchema.safeParse({ ...values, telegram_proxy_url: "ftp://127.0.0.1:21" }).success).toBe(false);
     expect(issues(settingsSchema.safeParse({ ...values, telegram_thread_id: "general" }))).toEqual({
       telegram_thread_id: "settings.rt.telegramThreadInvalid",
     });

@@ -8,6 +8,7 @@ describe("share link form", () => {
     const f = defaultShareForm(now);
     expect(f.expiry).toBe("permanent");
     expect(buildShareInput(f, now)).toEqual({ ok: true, body: {} });
+    expect(buildShareInput({ ...f, expiry: "15m" }, now)).toEqual({ ok: true, body: { expires_in: "15m" } });
     expect(buildShareInput({ ...f, expiry: "24h", label: "  Front desk ", maxDownloads: " 5 " }, now)).toEqual({
       ok: true,
       body: { expires_in: "24h", label: "Front desk", max_downloads: 5 },

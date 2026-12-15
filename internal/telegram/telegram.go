@@ -29,7 +29,9 @@ type Config struct {
 	// and the topic of a forum group ("" = none): the panel setting can
 	// change them at runtime.
 	Resolve func(context.Context) (token, chatID, threadID string)
-	Locale  string
+	// ResolveProxy returns an optional proxy URL (http, https, socks5, socks5h).
+	ResolveProxy func(context.Context) string
+	Locale       string
 	Bus     *events.Bus
 	Log     *slog.Logger
 	Client  *http.Client
@@ -122,6 +124,20 @@ func format(ev events.Event, locale string) string {
 				health = d.Health
 			}
 			return fmt.Sprintf("中继 %s 的状态：%s", d.Name, health)
+		case events.ShareLinkUse:
+			action := "被打开"
+			if d.Kind == "download" {
+				action = "被用于下载安装程序"
+			}
+			label := d.Label
+			if label == "" {
+				label = fmt.Sprintf("#%d", d.ID)
+			}
+			msg := fmt.Sprintf("分享链接「%s」（创建者：%s）%s", label, d.Owner, action)
+			if d.IP != "" {
+				msg += "\n来源 IP：" + d.IP
+			}
+			return msg
 		}
 		return ""
 	}
@@ -142,6 +158,20 @@ func format(ev events.Event, locale string) string {
 		return msg
 	case events.RelayState:
 		return fmt.Sprintf("Relay %s is %s", d.Name, d.Health)
+	case events.ShareLinkUse:
+		action := "opened"
+		if d.Kind == "download" {
+			action = "downloaded"
+		}
+		label := d.Label
+		if label == "" {
+			label = fmt.Sprintf("#%d", d.ID)
+		}
+		msg := fmt.Sprintf("Share link %q (owner: %s) %s", label, d.Owner, action)
+		if d.IP != "" {
+			msg += " from " + d.IP
+		}
+		return msg
 	}
 	return ""
 }
@@ -166,7 +196,11 @@ func (s *Service) Send(ctx context.Context, token, chat, thread, text string) er
 		return errors.New("telegram: bad request")
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	resp, err := s.cfg.Client.Do(req)
+	client, err := s.httpClient(ctx)
+	if err != nil {
+		return err
+	}
+	resp, err := client.Do(req)
 	if err != nil {
 		var ue *url.Error
 		if errors.As(err, &ue) {
@@ -184,4 +218,23 @@ func (s *Service) Send(ctx context.Context, token, chat, thread, text string) er
 	_ = json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&out)
 	desc := strings.ReplaceAll(out.Description, token, "<token>")
 	return fmt.Errorf("telegram: HTTP %d: %s", resp.StatusCode, desc)
+}
+
+func (s *Service) httpClient(ctx context.Context) (*http.Client, error) {
+	if s.cfg.ResolveProxy == nil {
+		return s.cfg.Client, nil
+	}
+	proxyURL := strings.TrimSpace(s.cfg.ResolveProxy(ctx))
+	if proxyURL == "" {
+		return s.cfg.Client, nil
+	}
+	tr, err := newProxyTransport(proxyURL)
+	if err != nil {
+		return nil, err
+	}
+	timeout := 10 * time.Second
+	if s.cfg.Client != nil && s.cfg.Client.Timeout > 0 {
+		timeout = s.cfg.Client.Timeout
+	}
+	return &http.Client{Timeout: timeout, Transport: tr}, nil
 }

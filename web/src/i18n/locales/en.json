@@ -242,7 +242,9 @@
     "emailSendFailed": "The e-mail could not be sent. Try again later or contact the administrator.",
     "emailNotConfigured": "E-mail is not configured on this server.",
     "resetTokenInvalid": "The reset link is invalid or has expired. Request a new one.",
-    "resetUnavailable": "Password reset by e-mail is not available."
+    "resetUnavailable": "Password reset by e-mail is not available.",
+    "continueWithTelegram": "Continue with Telegram",
+    "telegramPopupBlocked": "Popup was blocked. Please allow popups for this site and try again."
   },
   "placeholder": {
     "notFound": "Page not found",
@@ -274,7 +276,9 @@
     "welcomeEmpty": "No welcome text configured.",
     "recentConnections": "Recent connections",
     "viewAll": "View all",
-    "version": "rdpanel {{version}}"
+    "version": "rdpanel {{version}}",
+    "activeConnectionsTitle": "Active connections",
+    "noActiveConnections": "No active connections right now."
   },
   "health": {
     "up": "Up",
@@ -428,7 +432,11 @@
     "webFiles": "Files only",
     "webTerminal": "Terminal",
     "notRegistered": "Not on the ID server",
-    "notRegisteredHint": "The client reaches this panel (heartbeat) but is not registered on the ID server, so nobody can connect to it. Usually UDP/TCP port 21116 is blocked on its network, or “Use WebSocket” is on in the client's network settings: turn it off or open the port."
+    "notRegisteredHint": "The client reaches this panel (heartbeat) but is not registered on the ID server, so nobody can connect to it. Usually UDP/TCP port 21116 is blocked on its network, or “Use WebSocket” is on in the client's network settings: turn it off or open the port.",
+    "rdcli": "rdcli",
+    "rdcliInventory": "Copy rdcli inventory",
+    "rdcliShell": "Copy rdcli shell",
+    "rdcliCopied": "rdcli command copied"
   },
   "users": {
     "description": "Accounts, roles, 2FA and sessions.",
@@ -776,6 +784,39 @@
       "allow": "Allowed",
       "deny": "Denied",
       "approval_required": "Approval required"
+    },
+    "detail": {
+      "copyJson": "Copy JSON",
+      "guid": "GUID",
+      "deviceId": "Device ID",
+      "controllerId": "Controller ID",
+      "controllerName": "Controller name",
+      "controllerIp": "Controller IP",
+      "startedAt": "Started at",
+      "endedAt": "Ended at",
+      "isFile": "Entry type",
+      "file": "File",
+      "directory": "Directory",
+      "fileCount": "File count",
+      "connId": "Connection ID",
+      "usernameAttempted": "Username attempted",
+      "provider": "Provider",
+      "failureReason": "Failure reason",
+      "platform": "Platform",
+      "userAgent": "User agent",
+      "actorId": "Actor user ID",
+      "actorIp": "Actor IP",
+      "targetType": "Target type",
+      "targetId": "Target ID",
+      "targetLabel": "Target label",
+      "eventId": "Event ID",
+      "userId": "User ID",
+      "occurredAt": "Occurred at",
+      "receivedAt": "Received at",
+      "level": "Level",
+      "approvedBy": "Approved by",
+      "error": "Error",
+      "rawRecord": "Record"
     }
   },
   "idp": {
@@ -1270,7 +1311,12 @@
       "windowMax": "Longest access window, min",
       "windowMaxHint": "The longest window an agent may ask for. Up to 1440 (a day).",
       "windowDefaultTooLong": "Must not be longer than the longest window",
-      "downloadsVersionPlaceholder": "latest"
+      "downloadsVersionPlaceholder": "latest",
+      "telegramLoginEnabled": "Telegram Login Widget",
+      "telegramLoginEnabledHint": "Allow users to sign in and link their accounts via Telegram.",
+      "telegramProxy": "Telegram proxy URL",
+      "telegramProxyHint": "Optional proxy for Telegram API requests (http://, https://, socks5://, socks5h://).",
+      "telegramProxyInvalid": "Enter a valid http, https, socks5, or socks5h proxy URL."
     },
     "clientServers": {
       "title": "Addresses for clients",
@@ -1293,7 +1339,18 @@
       "invalid_credentials": "The LDAP server rejected the user's credentials",
       "failed": "LDAP test failed"
     },
-    "ldapTestUsernamePlaceholder": "johndoe"
+    "ldapTestUsernamePlaceholder": "johndoe",
+    "backup": {
+      "title": "Backup & Restore",
+      "description": "Export or import panel configuration (control roles, ACL rules, client strategies, and settings).",
+      "export": "Export JSON",
+      "exported": "Backup exported",
+      "import": "Import JSON",
+      "imported": "Imported {{roles}} roles, {{rules}} ACL rules, {{strategies}} strategies, and {{settings}} settings",
+      "confirmTitle": "Import backup?",
+      "confirmDescription": "This will overwrite matching control roles, ACL rules, client strategies, and panel settings.",
+      "invalidFile": "Invalid backup JSON file."
+    }
   },
   "security": {
     "description": "Your profile, password, two-factor authentication and linked accounts.",
@@ -1514,6 +1571,7 @@
       "temporary": "Temporary",
       "expiresIn": "Expires after",
       "durations": {
+        "15m": "15 minutes",
         "1h": "1 hour",
         "24h": "24 hours",
         "7d": "7 days",
@@ -1889,7 +1947,8 @@
       "cancel": "Cancel",
       "reset": "Reset",
       "execute": "Execute"
-    }
+    },
+    "overviewToggle": "API overview & authentication guide"
   },
   "strategies": {
     "title": "Client Strategies",
@@ -2373,5 +2432,18 @@
     "command": "Command",
     "whyTitle": "Why approval is needed",
     "expiresIn": "Expires in"
+  },
+  "telegram": {
+    "title": "Telegram",
+    "hint": "Link your Telegram account to sign in with one click.",
+    "linked": "Linked",
+    "link": "Link Telegram",
+    "unlink": "Unlink",
+    "unlinkTitle": "Unlink Telegram?",
+    "unlinkDescription": "You will no longer be able to sign in with this Telegram account.",
+    "unlinkUserDescription": "Unlink Telegram from {{name}}? They will no longer be able to sign in with Telegram.",
+    "linkedToast": "Telegram account linked",
+    "unlinkedToast": "Telegram account unlinked",
+    "notConfigured": "Telegram login is not configured on this server."
   }
 }

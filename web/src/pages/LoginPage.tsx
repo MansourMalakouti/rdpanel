@@ -2,21 +2,23 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Fingerprint, KeyRound, Loader2, Mail } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
-import { auth, meQueryKey, navigateExternal, type AuthProvider, type Me, type MfaMethod } from "@/api/auth";
+import { auth, meQueryKey, navigateExternal, type AuthProvider, type Me, type MfaMethod, type TelegramAuthInput } from "@/api/auth";
 import { dashboardApi } from "@/api/system";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { TelegramIcon } from "@/components/TelegramIcon";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/misc";
 import { isServerPath, safeNext } from "@/lib/redirect";
+import { clearTelegramAuthHash, openTelegramAuthPopup, parseTelegramAuthHash } from "@/lib/telegram-auth";
 import { passkeysSupported, webauthnErrorKey } from "@/lib/webauthn";
 import { loginErrorKey, oidcErrorKey } from "@/pages/login-errors";
 
@@ -137,9 +139,33 @@ export function LoginPage() {
 
   const passkeyLogin = useMutation({ mutationFn: () => auth.passkeyLogin(), onSuccess: done, onError: passkeyError });
   const passkeyMfa = useMutation({ mutationFn: () => auth.passkeyMfa(), onSuccess: done, onError: passkeyError });
+  const telegramLogin = useMutation({
+    mutationFn: (payload: TelegramAuthInput) => auth.telegramLogin(payload),
+    onSuccess: (res) => {
+      setError(null);
+      if (res.kind === "mfa") {
+        setMfaMethods(res.methods);
+        setEmailHint(res.emailHint);
+        setNotice(null);
+        setStep("mfa");
+        return;
+      }
+      done(res.me);
+    },
+    onError: (err) => setError(loginErrorKey(err)),
+  });
+
+  useEffect(() => {
+    const payload = parseTelegramAuthHash(window.location.hash);
+    if (!payload) return;
+    clearTelegramAuthHash();
+    telegramLogin.mutate(payload);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const title = branding.data?.title || t("app.title");
   const oidc: AuthProvider[] = options.data?.providers ?? [];
+  const telegramBotId = options.data?.telegram?.enabled ? options.data.telegram.bot_id : undefined;
   const mfaPasskey = canPasskey && !isEmail && (mfaMethods === undefined || mfaMethods.includes("passkey"));
   const headTitle = step === "mfa" ? t("login.mfaTitle") : step === "forgot" ? t("login.forgotTitle") : title;
   const headDesc =
@@ -248,7 +274,7 @@ export function LoginPage() {
                   {login.isPending && <Loader2 className="animate-spin" />}
                   {login.isPending ? t("login.submitting") : t("login.submit")}
                 </Button>
-                {(oidc.length > 0 || canPasskey) && (
+                {(oidc.length > 0 || canPasskey || !!telegramBotId) && (
                   <>
                     <div className="flex w-full items-center gap-3 text-xs text-muted-foreground">
                       <Separator className="flex-1" />
@@ -268,6 +294,25 @@ export function LoginPage() {
                       >
                         {passkeyLogin.isPending ? <Loader2 className="animate-spin" /> : <Fingerprint />}
                         {t("login.passkey")}
+                      </Button>
+                    )}
+                    {telegramBotId && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full border-[#2AABEE]/40 text-[#2AABEE] hover:bg-[#2AABEE]/10 hover:text-[#229ED9] dark:border-[#2AABEE]/50"
+                        disabled={telegramLogin.isPending}
+                        onClick={() => {
+                          setError(null);
+                          void openTelegramAuthPopup(telegramBotId)
+                            .then((payload) => {
+                              if (payload) telegramLogin.mutate(payload);
+                            })
+                            .catch(() => setError("login.telegramPopupBlocked"));
+                        }}
+                      >
+                        {telegramLogin.isPending ? <Loader2 className="animate-spin" /> : <TelegramIcon />}
+                        {t("login.continueWithTelegram")}
                       </Button>
                     )}
                     {oidc.map((p) => (

@@ -171,11 +171,16 @@ type webhookSettings struct {
 	HasSecret bool   `json:"has_secret"`
 }
 
+// SettingTelegramLoginEnabled enables Telegram Login Widget sign-in.
+const SettingTelegramLoginEnabled = "telegram.login_enabled"
+
 // telegramSettings never carries the bot token, only whether one is set.
 type telegramSettings struct {
-	ChatID   string `json:"chat_id"`
-	ThreadID string `json:"thread_id"`
-	HasToken bool   `json:"has_token"`
+	ChatID       string `json:"chat_id"`
+	ThreadID     string `json:"thread_id"`
+	HasToken     bool   `json:"has_token"`
+	LoginEnabled bool   `json:"login_enabled"`
+	ProxyURL     string `json:"proxy_url"`
 }
 
 type monitoringSettings struct {
@@ -351,7 +356,10 @@ func (a *resources) loadSettings(ctx context.Context) (panelSettingsDTO, error) 
 	whURL, whSecret := rt.Webhook(ctx)
 	s.Webhook = webhookSettings{URL: whURL, HasSecret: whSecret != ""}
 	tgToken, tgChat, tgThread := rt.Telegram(ctx)
-	s.Telegram = telegramSettings{ChatID: tgChat, ThreadID: tgThread, HasToken: tgToken != ""}
+	tgLoginEnabled, e := store.GetOr(ctx, st, SettingTelegramLoginEnabled, false)
+	errs(e)
+	tgProxy := telegram.MaskProxyURL(rt.TelegramProxy(ctx))
+	s.Telegram = telegramSettings{ChatID: tgChat, ThreadID: tgThread, HasToken: tgToken != "", LoginEnabled: tgLoginEnabled, ProxyURL: tgProxy}
 	s.Monitoring.MetricsPerDevice = rt.MetricsPerDevice(ctx)
 	s.Clients.SysinfoPresets = rt.SysinfoPresets(ctx)
 	s.Agents.AccessWindowsEnforce = rt.AgentWindowsEnforced(ctx)
@@ -443,9 +451,11 @@ type panelSettingsPatch struct {
 		Secret opt[string] `json:"secret"`
 	} `json:"webhook"`
 	Telegram *struct {
-		ChatID   *string     `json:"chat_id"`
-		ThreadID *string     `json:"thread_id"`
-		BotToken opt[string] `json:"bot_token"`
+		ChatID       *string     `json:"chat_id"`
+		ThreadID     *string     `json:"thread_id"`
+		BotToken     opt[string] `json:"bot_token"`
+		LoginEnabled *bool       `json:"login_enabled"`
+		ProxyURL     opt[string] `json:"proxy_url"`
 	} `json:"telegram"`
 	Monitoring *struct {
 		MetricsPerDevice *bool `json:"metrics_per_device"`
@@ -655,42 +665,61 @@ func (a *resources) handleUpdateSettings(w http.ResponseWriter, r *http.Request)
 		set[runtimecfg.KeyWebhook] = wh
 		webhookSecrets = append(webhook.URLSecrets(wh.URL), secret)
 	}
-	if p := in.Telegram; p != nil && (p.ChatID != nil || p.ThreadID != nil || p.BotToken.Set) {
-		curToken, curChat, curThread := a.d.rt().Telegram(ctx)
-		tg := runtimecfg.Telegram{ChatID: curChat, ThreadID: curThread}
-		if p.ChatID != nil {
-			tg.ChatID = strings.TrimSpace(*p.ChatID)
-			if tg.ChatID != "" && !config.TelegramChatIDRe.MatchString(tg.ChatID) {
-				f["telegram.chat_id"] = "must be a numeric chat id (negative for groups) or @channel"
+	if p := in.Telegram; p != nil {
+		if p.LoginEnabled != nil {
+			set[SettingTelegramLoginEnabled] = *p.LoginEnabled
+		}
+		if p.ProxyURL.Set {
+			proxy := ""
+			if !p.ProxyURL.Null {
+				proxy = strings.TrimSpace(p.ProxyURL.V)
+			}
+			if !telegram.ValidProxyURL(proxy) {
+				f["telegram.proxy_url"] = "must be an http, https, socks5 or socks5h URL"
+			} else if proxy == "" {
+				del = append(del, runtimecfg.KeyTelegramProxy)
+			} else {
+				set[runtimecfg.KeyTelegramProxy] = proxy
+				webhookSecrets = append(webhookSecrets, proxy)
 			}
 		}
-		if p.ThreadID != nil {
-			tg.ThreadID = strings.TrimSpace(*p.ThreadID)
-			if tg.ThreadID != "" && !config.TelegramThreadIDRe.MatchString(tg.ThreadID) {
-				f["telegram.thread_id"] = "must be a numeric topic id"
+		if p.ChatID != nil || p.ThreadID != nil || p.BotToken.Set {
+			curToken, curChat, curThread := a.d.rt().Telegram(ctx)
+			tg := runtimecfg.Telegram{ChatID: curChat, ThreadID: curThread}
+			if p.ChatID != nil {
+				tg.ChatID = strings.TrimSpace(*p.ChatID)
+				if tg.ChatID != "" && !config.TelegramChatIDRe.MatchString(tg.ChatID) {
+					f["telegram.chat_id"] = "must be a numeric chat id (negative for groups) or @channel"
+				}
 			}
-		}
-		token := curToken
-		if p.BotToken.Set {
-			token = ""
-			if !p.BotToken.Null {
-				token = strings.TrimSpace(p.BotToken.V)
+			if p.ThreadID != nil {
+				tg.ThreadID = strings.TrimSpace(*p.ThreadID)
+				if tg.ThreadID != "" && !config.TelegramThreadIDRe.MatchString(tg.ThreadID) {
+					f["telegram.thread_id"] = "must be a numeric topic id"
+				}
 			}
-			if token != "" && !config.TelegramBotTokenRe.MatchString(token) {
-				f["telegram.bot_token"] = "not a bot token (123456:ABC... from @BotFather)"
+			token := curToken
+			if p.BotToken.Set {
+				token = ""
+				if !p.BotToken.Null {
+					token = strings.TrimSpace(p.BotToken.V)
+				}
+				if token != "" && !config.TelegramBotTokenRe.MatchString(token) {
+					f["telegram.bot_token"] = "not a bot token (123456:ABC... from @BotFather)"
+				}
 			}
-		}
-		if token != "" && len(f) == 0 {
-			enc, err := a.d.rt().SealTelegramToken(token)
-			if err != nil {
-				a.fail500(w, r, "update settings", err)
-				return
+			if token != "" && len(f) == 0 {
+				enc, err := a.d.rt().SealTelegramToken(token)
+				if err != nil {
+					a.fail500(w, r, "update settings", err)
+					return
+				}
+				tg.TokenEnc = enc
 			}
-			tg.TokenEnc = enc
-		}
-		set[runtimecfg.KeyTelegram] = tg
-		if token != "" {
-			webhookSecrets = append(webhookSecrets, token)
+			set[runtimecfg.KeyTelegram] = tg
+			if token != "" {
+				webhookSecrets = append(webhookSecrets, token)
+			}
 		}
 	}
 	if p := in.Monitoring; p != nil && p.MetricsPerDevice != nil {
@@ -805,7 +834,7 @@ func (a *resources) handleUpdateSettings(w http.ResponseWriter, r *http.Request)
 			if err := tx.Settings.Set(ctx, k, v, &actor); err != nil {
 				return err
 			}
-			if k == store.SettingBrandingWelcome || k == runtimecfg.KeyWebhook || k == runtimecfg.KeyTelegram {
+			if k == store.SettingBrandingWelcome || k == runtimecfg.KeyWebhook || k == runtimecfg.KeyTelegram || k == runtimecfg.KeyTelegramProxy {
 				changes[k] = "changed"
 			} else {
 				changes[k] = []any{rawOrNil(old), v}

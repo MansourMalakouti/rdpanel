@@ -244,7 +244,9 @@
     "emailSendFailed": "No se pudo enviar el correo. Inténtelo más tarde o contacte con el administrador.",
     "emailNotConfigured": "El correo no está configurado en este servidor.",
     "resetTokenInvalid": "El enlace para restablecer la contraseña no es válido o ha caducado. Solicite uno nuevo.",
-    "resetUnavailable": "El restablecimiento de contraseña por correo no está disponible."
+    "resetUnavailable": "El restablecimiento de contraseña por correo no está disponible.",
+    "continueWithTelegram": "Continuar con Telegram",
+    "telegramPopupBlocked": "La ventana emergente fue bloqueada. Permite las ventanas emergentes para este sitio e inténtalo de nuevo."
   },
   "placeholder": {
     "notFound": "Página no encontrada",
@@ -280,7 +282,9 @@
     "welcomeEmpty": "No hay texto de bienvenida configurado.",
     "recentConnections": "Conexiones recientes",
     "viewAll": "Ver todo",
-    "version": "rdpanel {{version}}"
+    "version": "rdpanel {{version}}",
+    "activeConnectionsTitle": "Conexiones activas",
+    "noActiveConnections": "No hay conexiones activas en este momento."
   },
   "health": {
     "up": "Activo",
@@ -441,7 +445,11 @@
     "webFiles": "Solo archivos",
     "webTerminal": "Terminal",
     "notRegistered": "No está en el servidor de IDs",
-    "notRegisteredHint": "El cliente llega a este panel (latido), pero no está registrado en el servidor de IDs, así que nadie puede conectarse a él. Normalmente el puerto UDP/TCP 21116 está bloqueado en su red o la opción «Use WebSocket» está activada en los ajustes de red del cliente: desactívela o abra el puerto."
+    "notRegisteredHint": "El cliente llega a este panel (latido), pero no está registrado en el servidor de IDs, así que nadie puede conectarse a él. Normalmente el puerto UDP/TCP 21116 está bloqueado en su red o la opción «Use WebSocket» está activada en los ajustes de red del cliente: desactívela o abra el puerto.",
+    "rdcli": "rdcli",
+    "rdcliInventory": "Copiar rdcli inventory",
+    "rdcliShell": "Copiar rdcli shell",
+    "rdcliCopied": "Comando rdcli copiado"
   },
   "users": {
     "description": "Cuentas, roles, 2FA y sesiones.",
@@ -796,6 +804,39 @@
       "allow": "Permitido",
       "deny": "Denegado",
       "approval_required": "Requiere aprobación"
+    },
+    "detail": {
+      "copyJson": "Copiar JSON",
+      "guid": "GUID",
+      "deviceId": "ID de dispositivo",
+      "controllerId": "ID de controlador",
+      "controllerName": "Nombre de controlador",
+      "controllerIp": "IP de controlador",
+      "startedAt": "Iniciado el",
+      "endedAt": "Finalizado el",
+      "isFile": "Tipo de entrada",
+      "file": "Archivo",
+      "directory": "Directorio",
+      "fileCount": "Cantidad de archivos",
+      "connId": "ID de conexión",
+      "usernameAttempted": "Usuario intentado",
+      "provider": "Proveedor",
+      "failureReason": "Motivo del fallo",
+      "platform": "Plataforma",
+      "userAgent": "User-Agent",
+      "actorId": "ID de actor",
+      "actorIp": "IP de actor",
+      "targetType": "Tipo de destino",
+      "targetId": "ID de destino",
+      "targetLabel": "Etiqueta de destino",
+      "eventId": "ID de evento",
+      "userId": "ID de usuario",
+      "occurredAt": "Ocurrido el",
+      "receivedAt": "Recibido el",
+      "level": "Nivel",
+      "approvedBy": "Aprobado por",
+      "error": "Error",
+      "rawRecord": "Registro"
     }
   },
   "idp": {
@@ -1297,7 +1338,12 @@
       "downloadsVersionPlaceholder": "última",
       "telegramThread": "ID del tema",
       "telegramThreadHint": "Opcional: un tema de un grupo tipo foro donde publicar. En un enlace de tema como t.me/c/1234567890/42 el tema es 42. Vacío = el chat principal. Por defecto RDPANEL_TELEGRAM_THREAD_ID.",
-      "telegramThreadInvalid": "Un ID de tema numérico"
+      "telegramThreadInvalid": "Un ID de tema numérico",
+      "telegramLoginEnabled": "Widget de inicio de sesión de Telegram",
+      "telegramLoginEnabledHint": "Permite a los usuarios iniciar sesión y vincular sus cuentas mediante Telegram.",
+      "telegramProxy": "URL de proxy de Telegram",
+      "telegramProxyHint": "Proxy opcional para solicitudes a la API de Telegram (http://, https://, socks5://, socks5h://).",
+      "telegramProxyInvalid": "Introduce una URL de proxy válida (http, https, socks5 o socks5h)."
     },
     "clientServers": {
       "title": "Direcciones para los clientes",
@@ -1320,6 +1366,17 @@
       "success": "Prueba de LDAP completada correctamente",
       "user_bind_connection_failed": "No se pudo conectar para verificar las credenciales del usuario",
       "user_not_found": "No se encontró al usuario en el directorio"
+    },
+    "backup": {
+      "title": "Copia de seguridad y restauración",
+      "description": "Exportar o importar la configuración del panel (roles de control, reglas ACL, estrategias de cliente y ajustes).",
+      "export": "Exportar JSON",
+      "exported": "Copia de seguridad exportada",
+      "import": "Importar JSON",
+      "imported": "Importados {{roles}} roles, {{rules}} reglas ACL, {{strategies}} estrategias y {{settings}} ajustes",
+      "confirmTitle": "¿Importar copia de seguridad?",
+      "confirmDescription": "Esto sobrescribirá los roles de control, reglas ACL, estrategias de cliente y ajustes del panel coincidentes.",
+      "invalidFile": "Archivo JSON de copia de seguridad no válido."
     }
   },
   "security": {
@@ -1544,6 +1601,7 @@
       "temporary": "Temporal",
       "expiresIn": "Caduca tras",
       "durations": {
+        "15m": "15 minutos",
         "1h": "1 hora",
         "24h": "24 horas",
         "7d": "7 días",
@@ -1923,7 +1981,8 @@
       "execute": "Ejecutar",
       "reset": "Restablecer",
       "tryOut": "Probar"
-    }
+    },
+    "overviewToggle": "Resumen de la API y guía de autenticación"
   },
   "strategies": {
     "title": "Estrategias de cliente",
@@ -2413,5 +2472,18 @@
     "command": "Orden",
     "whyTitle": "Por qué se necesita aprobación",
     "expiresIn": "Caduca en"
+  },
+  "telegram": {
+    "title": "Telegram",
+    "hint": "Vincula tu cuenta de Telegram para iniciar sesión con un clic.",
+    "linked": "Vinculado",
+    "link": "Vincular Telegram",
+    "unlink": "Desvincular",
+    "unlinkTitle": "¿Desvincular Telegram?",
+    "unlinkDescription": "Ya no podrás iniciar sesión con esta cuenta de Telegram.",
+    "unlinkUserDescription": "¿Desvincular Telegram de {{name}}? Ya no podrá iniciar sesión con Telegram.",
+    "linkedToast": "Cuenta de Telegram vinculada",
+    "unlinkedToast": "Cuenta de Telegram desvinculada",
+    "notConfigured": "El inicio de sesión con Telegram no está configurado en este servidor."
   }
 }
