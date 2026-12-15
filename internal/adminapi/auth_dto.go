@@ -18,28 +18,28 @@ const maxJSONBody = 64 << 10
 
 // UserDTO is the API representation of a user (components.schemas.User).
 type UserDTO struct {
-	ID              int64      `json:"id"`
-	Username        string     `json:"username"`
-	Email           *string    `json:"email"`
-	DisplayName     string     `json:"display_name"`
-	AvatarURL       string     `json:"avatar_url"`
-	Note            string     `json:"note"`
-	Role            store.Role `json:"role"`
-	Status          string     `json:"status"`
-	UserGroupID     *int64     `json:"user_group_id"`
-	HasPassword     bool       `json:"has_password"`
-	TOTPEnabled     bool       `json:"totp_enabled"`
-	TOTPRequired    bool       `json:"totp_required"`
-	EmailVerified   bool       `json:"email_verified"`
-	Email2FAEnabled bool       `json:"email_2fa_enabled"`
+	ID               int64      `json:"id"`
+	Username         string     `json:"username"`
+	Email            *string    `json:"email"`
+	DisplayName      string     `json:"display_name"`
+	AvatarURL        string     `json:"avatar_url"`
+	Note             string     `json:"note"`
+	Role             store.Role `json:"role"`
+	Status           string     `json:"status"`
+	UserGroupID      *int64     `json:"user_group_id"`
+	HasPassword      bool       `json:"has_password"`
+	TOTPEnabled      bool       `json:"totp_enabled"`
+	TOTPRequired     bool       `json:"totp_required"`
+	EmailVerified    bool       `json:"email_verified"`
+	Email2FAEnabled  bool       `json:"email_2fa_enabled"`
 	IsLDAP           bool       `json:"is_ldap"`
 	IsService        bool       `json:"is_service"`
 	AccessWindows    bool       `json:"access_windows"`
 	TelegramLinked   bool       `json:"telegram_linked"`
 	TelegramUsername string     `json:"telegram_username,omitempty"`
 	LastLoginAt      *time.Time `json:"last_login_at"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	CreatedAt        time.Time  `json:"created_at"`
+	UpdatedAt        time.Time  `json:"updated_at"`
 }
 
 // NewUserDTO converts a user row.

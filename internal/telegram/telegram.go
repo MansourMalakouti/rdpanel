@@ -32,9 +32,9 @@ type Config struct {
 	// ResolveProxy returns an optional proxy URL (http, https, socks5, socks5h).
 	ResolveProxy func(context.Context) string
 	Locale       string
-	Bus     *events.Bus
-	Log     *slog.Logger
-	Client  *http.Client
+	Bus          *events.Bus
+	Log          *slog.Logger
+	Client       *http.Client
 	// APIBase replaces DefaultAPIBase (tests).
 	APIBase string
 }
