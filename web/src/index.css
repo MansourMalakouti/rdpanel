@@ -287,6 +287,12 @@
     backdrop-filter: blur(10px);
   }
 
+  :root[data-backdrop]:not([data-backdrop="none"]) .ui-control,
+  :root[data-backdrop]:not([data-backdrop="none"]) .ui-btn.bg-background {
+    background-color: color-mix(in srgb, hsl(var(--card)) var(--rdp-card-alpha, 88%), transparent);
+    backdrop-filter: blur(8px);
+  }
+
   :root[data-backdrop]:not([data-backdrop="none"]) aside {
     background-color: color-mix(in srgb, hsl(var(--sidebar)) var(--rdp-card-alpha, 85%), transparent);
     backdrop-filter: blur(10px);

@@ -145,7 +145,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const colCount = table.getVisibleLeafColumns().length;
 
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="ui-card rounded-lg border bg-card">
       {selectable && selectedIds.length > 0 && props.bulkActions && (
         <div className="flex flex-wrap items-center gap-2 border-b bg-primary/5 px-3 py-2 text-sm">
           <span className="font-medium">{t("table.selected", { count: selectedIds.length })}</span>
