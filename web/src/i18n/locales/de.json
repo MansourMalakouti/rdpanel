@@ -244,7 +244,14 @@
     "resetTokenInvalid": "Der Link zum Zurücksetzen ist ungültig oder abgelaufen. Fordern Sie einen neuen an.",
     "resetUnavailable": "Das Zurücksetzen des Passworts per E-Mail ist nicht verfügbar.",
     "continueWithTelegram": "Mit Telegram fortfahren",
-    "telegramPopupBlocked": "Das Popup wurde blockiert. Bitte erlauben Sie Popups für diese Website und versuchen Sie es erneut."
+    "telegramPopupBlocked": "Das Popup wurde blockiert. Bitte erlauben Sie Popups für diese Website und versuchen Sie es erneut.",
+    "telegramMfaDescription": "Geben Sie den 6-stelligen Code ein, der an Ihr Telegram-Konto gesendet wurde.",
+    "telegramCode": "Telegram-Code",
+    "telegramCodeHint": "Geben Sie den 6-stelligen Code vom Panel-Bot ein.",
+    "telegramCodeHintTo": "Per Telegram an {{target}} gesendet.",
+    "telegramResend": "Telegram-Code erneut senden",
+    "telegramCodeSent": "Bestätigungscode an Telegram gesendet.",
+    "useTelegramCode": "Code an Telegram senden"
   },
   "placeholder": {
     "notFound": "Seite nicht gefunden",
@@ -2452,6 +2459,20 @@
     "unlinkUserDescription": "Telegram-Verknüpfung von {{name}} aufheben? Anmeldung über Telegram ist dann nicht mehr möglich.",
     "linkedToast": "Telegram-Konto verknüpft",
     "unlinkedToast": "Telegram-Verknüpfung aufgehoben",
-    "notConfigured": "Die Telegram-Anmeldung ist auf diesem Server nicht konfiguriert."
+    "notConfigured": "Die Telegram-Anmeldung ist auf diesem Server nicht konfiguriert.",
+    "botLoginHint": "Öffnen Sie den Bot in Telegram oder scannen Sie den QR-Code und tippen Sie auf Start.",
+    "botLinkHint": "Öffnen Sie den Bot in Telegram oder scannen Sie den QR-Code und tippen Sie auf Start, um Ihr Konto zu verknüpfen.",
+    "botQrLabel": "Telegram-Login-QR-Code",
+    "openInApp": "{{bot}} in Telegram öffnen",
+    "openInWeb": "t.me-Link im Browser öffnen",
+    "waitingConfirm": "Warte auf Bestätigung in Telegram…",
+    "botExpired": "Dieser Bestätigungslink ist abgelaufen.",
+    "botRetry": "Neuen Link erzeugen",
+    "botStartError": "Telegram Bot API nicht erreichbar.",
+    "useBrowserWidget": "Oder Browser-Widget verwenden",
+    "mfaToggle": "Telegram als 2FA verwenden",
+    "mfaToggleHint": "Bei der Anmeldung einen 6-stelligen Code an dieses Telegram-Konto senden.",
+    "mfaEnabledToast": "Telegram-2FA aktiviert",
+    "mfaDisabledToast": "Telegram-2FA deaktiviert"
   }
 }

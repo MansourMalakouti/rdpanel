@@ -11,10 +11,12 @@ import { auth, meQueryKey, navigateExternal, type TelegramAuthInput } from "@/ap
 import { ApiError } from "@/api/client";
 import { security } from "@/api/security";
 import { ConfirmDialog, Field, Mono, PageHeader, RelativeTime, useToastError } from "@/components";
+import { TelegramBotDialog } from "@/components/TelegramBotDialog";
 import { TelegramIcon } from "@/components/TelegramIcon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/misc";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/misc";
 import { API_DOCS_URL } from "@/lib/api-docs";
@@ -219,6 +221,7 @@ function TelegramSection() {
   const qc = useQueryClient();
   const toastError = useToastError();
   const [confirmUnlink, setConfirmUnlink] = useState(false);
+  const [botLinkOpen, setBotLinkOpen] = useState(false);
   const loginOptions = useQuery({ queryKey: ["auth", "providers", "login-options"], queryFn: () => auth.loginOptions(), staleTime: 300_000 });
 
   const link = useMutation({
@@ -240,6 +243,15 @@ function TelegramSection() {
     onError: toastError,
   });
 
+  const toggleMfa = useMutation({
+    mutationFn: (enabled: boolean) => security.setTelegramMfa(enabled),
+    onSuccess: (_res, enabled) => {
+      toast.success(enabled ? t("telegram.mfaEnabledToast") : t("telegram.mfaDisabledToast"));
+      void qc.invalidateQueries({ queryKey: meQueryKey });
+    },
+    onError: toastError,
+  });
+
   useEffect(() => {
     const payload = parseTelegramAuthHash(window.location.hash);
     if (!payload) return;
@@ -249,27 +261,37 @@ function TelegramSection() {
   }, []);
 
   const botId = loginOptions.data?.telegram?.bot_id;
+  const tgMfaEnabled = !!(me.user as { telegram_mfa_enabled?: boolean }).telegram_mfa_enabled;
   if (me.user.telegram_linked) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm">
-          <TelegramIcon className="h-4 w-4 text-[#2AABEE]" />
-          <Badge variant="secondary">{me.user.telegram_username ? `@${me.user.telegram_username}` : t("telegram.linked")}</Badge>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm">
+            <TelegramIcon className="h-4 w-4 text-[#2AABEE]" />
+            <Badge variant="secondary">{me.user.telegram_username ? `@${me.user.telegram_username}` : t("telegram.linked")}</Badge>
+          </div>
+          <Button size="sm" variant="outline" onClick={() => setConfirmUnlink(true)} disabled={unlink.isPending}>
+            <Unlink />
+            {t("telegram.unlink")}
+          </Button>
+          <ConfirmDialog
+            open={confirmUnlink}
+            onOpenChange={setConfirmUnlink}
+            title={t("telegram.unlinkTitle")}
+            description={t("telegram.unlinkDescription")}
+            confirmLabel={t("telegram.unlink")}
+            destructive
+            pending={unlink.isPending}
+            onConfirm={() => unlink.mutate()}
+          />
         </div>
-        <Button size="sm" variant="outline" onClick={() => setConfirmUnlink(true)} disabled={unlink.isPending}>
-          <Unlink />
-          {t("telegram.unlink")}
-        </Button>
-        <ConfirmDialog
-          open={confirmUnlink}
-          onOpenChange={setConfirmUnlink}
-          title={t("telegram.unlinkTitle")}
-          description={t("telegram.unlinkDescription")}
-          confirmLabel={t("telegram.unlink")}
-          destructive
-          pending={unlink.isPending}
-          onConfirm={() => unlink.mutate()}
-        />
+        <label className="flex items-center justify-between gap-3 rounded-lg border p-3">
+          <div>
+            <p className="text-sm font-medium">{t("telegram.mfaToggle")}</p>
+            <p className="text-xs text-muted-foreground">{t("telegram.mfaToggleHint")}</p>
+          </div>
+          <Switch checked={tgMfaEnabled} disabled={toggleMfa.isPending} onCheckedChange={(v: boolean) => toggleMfa.mutate(v)} />
+        </label>
       </div>
     );
   }
@@ -279,23 +301,41 @@ function TelegramSection() {
   }
 
   return (
-    <Button
-      type="button"
-      size="sm"
-      variant="outline"
-      className="border-[#2AABEE]/40 text-[#2AABEE] hover:bg-[#2AABEE]/10 hover:text-[#229ED9] dark:border-[#2AABEE]/50"
-      disabled={link.isPending}
-      onClick={() => {
-        void openTelegramAuthPopup(botId)
-          .then((payload) => {
-            if (payload) link.mutate(payload);
-          })
-          .catch(() => toast.error(t("login.telegramPopupBlocked")));
-      }}
-    >
-      <TelegramIcon />
-      {t("telegram.link")}
-    </Button>
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="border-[#2AABEE]/40 text-[#2AABEE] hover:bg-[#2AABEE]/10 hover:text-[#229ED9] dark:border-[#2AABEE]/50"
+        disabled={link.isPending}
+        onClick={() => setBotLinkOpen(true)}
+      >
+        <TelegramIcon />
+        {t("telegram.link")}
+      </Button>
+      <TelegramBotDialog
+        open={botLinkOpen}
+        onOpenChange={setBotLinkOpen}
+        title={t("telegram.link")}
+        description={t("telegram.botLinkHint")}
+        start={() => security.telegramBotLinkStart()}
+        poll={async (cid) => {
+          const res = await security.telegramBotLinkPoll(cid);
+          if (res.status === "pending") return { done: false };
+          if (res.status === "expired") return { done: false, expired: true };
+          toast.success(t("telegram.linkedToast"));
+          void qc.invalidateQueries({ queryKey: meQueryKey });
+          return { done: true };
+        }}
+        onFallbackWidget={() => {
+          void openTelegramAuthPopup(botId)
+            .then((payload) => {
+              if (payload) link.mutate(payload);
+            })
+            .catch(() => toast.error(t("login.telegramPopupBlocked")));
+        }}
+      />
+    </>
   );
 }
 

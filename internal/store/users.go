@@ -56,14 +56,15 @@ type User struct {
 	IsService bool
 	// AccessWindows (service accounts only): connections need an open
 	// access window (docs/acl-policy.md#access-windows).
-	AccessWindows     bool
-	LDAPDN            string
-	TelegramID        string
-	TelegramUsername  string
-	PasswordChangedAt *time.Time
-	LastLoginAt       *time.Time
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
+	AccessWindows      bool
+	LDAPDN             string
+	TelegramID         string
+	TelegramUsername   string
+	TelegramMFAEnabled bool
+	PasswordChangedAt  *time.Time
+	LastLoginAt        *time.Time
+	CreatedAt          time.Time
+	UpdatedAt          time.Time
 }
 
 var usernameRe = regexp.MustCompile(`^[A-Za-z0-9._@-]{1,128}$`)
@@ -96,7 +97,7 @@ type Users struct {
 const userColumns = `id, username, email, display_name, avatar_url, note, password_hash, password_algo,
 	role, status, user_group_id, totp_required, password_changed_at, last_login_at, created_at, updated_at,
 	email_verified_at, email_2fa_enabled, locale, is_ldap, coalesce(ldap_dn, ''), is_service, access_windows,
-	coalesce(telegram_id, ''), coalesce(telegram_username, '')`
+	coalesce(telegram_id, ''), coalesce(telegram_username, ''), telegram_mfa_enabled`
 
 func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	var (
@@ -108,12 +109,13 @@ func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 		isService, accessWindows  int
 		ldapDN                    string
 		tgID, tgUsername          string
+		tgMFA                     int
 		createdAt, updatedAt      int64
 	)
 	err := row.Scan(&u.ID, &u.Username, &email, &u.DisplayName, &u.AvatarURL, &u.Note, &hash, &algo,
 		&u.Role, &u.Status, &groupID, &totp, &pwAt, &lastAt, &createdAt, &updatedAt,
 		&verifiedAt, &email2FA, &locale, &isLDAP, &ldapDN, &isService, &accessWindows,
-		&tgID, &tgUsername)
+		&tgID, &tgUsername, &tgMFA)
 	if err != nil {
 		return nil, mapErr(err)
 	}
@@ -125,6 +127,7 @@ func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	u.LDAPDN = ldapDN
 	u.TelegramID = tgID
 	u.TelegramUsername = tgUsername
+	u.TelegramMFAEnabled = tgMFA == 1
 	u.UserGroupID = ptrID(groupID)
 	u.TOTPRequired = totp == 1
 	u.PasswordChangedAt, u.LastLoginAt = ptrMs(pwAt), ptrMs(lastAt)
@@ -188,9 +191,24 @@ func (r *Users) GetByTelegramID(ctx context.Context, telegramID string) (*User, 
 }
 
 // SetTelegram sets or clears (when telegramID is "") the user's Telegram link.
+// Clearing the link also disables Telegram 2FA.
 func (r *Users) SetTelegram(ctx context.Context, userID int64, telegramID, telegramUsername string) error {
+	if telegramID == "" {
+		return expectOne(r.q.ExecContext(ctx, `UPDATE users SET telegram_id = NULL, telegram_username = NULL, telegram_mfa_enabled = 0, updated_at = ? WHERE id = ?`,
+			toMs(r.now()), userID))
+	}
 	return expectOne(r.q.ExecContext(ctx, `UPDATE users SET telegram_id = ?, telegram_username = ?, updated_at = ? WHERE id = ?`,
 		nullStr(telegramID), nullStr(telegramUsername), toMs(r.now()), userID))
+}
+
+// SetTelegramMFA enables or disables Telegram as a second factor for userID.
+func (r *Users) SetTelegramMFA(ctx context.Context, userID int64, enabled bool) error {
+	v := 0
+	if enabled {
+		v = 1
+	}
+	return expectOne(r.q.ExecContext(ctx, `UPDATE users SET telegram_mfa_enabled = ?, updated_at = ? WHERE id = ?`,
+		v, toMs(r.now()), userID))
 }
 
 // ListUsersParams filters and pages List.

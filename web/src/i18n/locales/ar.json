@@ -253,7 +253,14 @@
     "resetTokenInvalid": "رابط إعادة التعيين غير صالح أو منتهي الصلاحية. اطلب رابطًا جديدًا.",
     "resetUnavailable": "إعادة تعيين كلمة المرور عبر البريد الإلكتروني غير متاحة.",
     "continueWithTelegram": "المتابعة عبر Telegram",
-    "telegramPopupBlocked": "تم حظر النافذة المنبثقة. يرجى السماح بالنوافذ المنبثقة لهذا الموقع والمحاولة مرة أخرى."
+    "telegramPopupBlocked": "تم حظر النافذة المنبثقة. يرجى السماح بالنوافذ المنبثقة لهذا الموقع والمحاولة مرة أخرى.",
+    "telegramMfaDescription": "أدخل الرمز المكون من 6 أرقام المرسل إلى حساب Telegram الخاص بك.",
+    "telegramCode": "رمز Telegram",
+    "telegramCodeHint": "أدخل الرمز المكون من 6 أرقام المرسل من بوت اللوحة.",
+    "telegramCodeHintTo": "تم الإرسال إلى {{target}} عبر Telegram.",
+    "telegramResend": "إعادة إرسال رمز Telegram",
+    "telegramCodeSent": "تم إرسال رمز التحقق إلى Telegram.",
+    "useTelegramCode": "إرسال الرمز إلى Telegram"
   },
   "placeholder": {
     "notFound": "الصفحة غير موجودة",
@@ -2613,6 +2620,20 @@
     "unlinkUserDescription": "إلغاء ربط Telegram من {{name}}؟ لن يتمكن من تسجيل الدخول عبر Telegram بعد الآن.",
     "linkedToast": "تم ربط حساب Telegram",
     "unlinkedToast": "تم إلغاء ربط حساب Telegram",
-    "notConfigured": "تسجيل الدخول عبر Telegram غير مُعد على هذا الخادم."
+    "notConfigured": "تسجيل الدخول عبر Telegram غير مُعد على هذا الخادم.",
+    "botLoginHint": "افتح البوت في Telegram أو امسح رمز QR ثم اضغط Start لتسجيل الدخول.",
+    "botLinkHint": "افتح البوت في Telegram أو امسح رمز QR ثم اضغط Start لربط حسابك.",
+    "botQrLabel": "رمز QR لتسجيل الدخول عبر Telegram",
+    "openInApp": "فتح {{bot}} في Telegram",
+    "openInWeb": "فتح رابط t.me في المتصفح",
+    "waitingConfirm": "بانتظار التأكيد في Telegram…",
+    "botExpired": "انتهت صلاحية رابط التأكيد.",
+    "botRetry": "إنشاء رابط جديد",
+    "botStartError": "تعذر الاتصال بواجهة Telegram Bot API.",
+    "useBrowserWidget": "أو استخدم أداة تسجيل الدخول بالمتصفح",
+    "mfaToggle": "استخدام Telegram للتحقق بخطوتين",
+    "mfaToggleHint": "طلب رمز مكون من 6 أرقام يرسل إلى حساب Telegram هذا عند تسجيل الدخول.",
+    "mfaEnabledToast": "تم تفعيل التحقق بخطوتين عبر Telegram",
+    "mfaDisabledToast": "تم تعطيل التحقق بخطوتين عبر Telegram"
   }
 }

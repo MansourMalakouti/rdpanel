@@ -23,17 +23,30 @@ export type LoginRequest = Schemas["LoginRequest"];
 export type LoginResponse = Schemas["LoginResponse"];
 export type AuthProvider = Schemas["LoginProvider"];
 
-export type MfaMethod = NonNullable<LoginResponse["mfa_methods"]>[number];
-export type LoginResult = { kind: "ok"; me: Me } | { kind: "mfa"; methods?: MfaMethod[]; emailHint?: string };
+export type MfaMethod = NonNullable<LoginResponse["mfa_methods"]>[number] | "telegram";
+export type LoginResponseWithTelegram = LoginResponse & { telegram_hint?: string };
+export type LoginResult = { kind: "ok"; me: Me } | { kind: "mfa"; methods?: MfaMethod[]; emailHint?: string; telegramHint?: string };
 export type AuthOptions = Schemas["AuthOptions"];
 export type TelegramLoginOption = { enabled: boolean; bot_id: string };
 export type TelegramAuthInput = Schemas["TelegramAuthInput"];
+export type TelegramBotStart = {
+  challenge_id: string;
+  bot_username: string;
+  bot_url: string;
+  tg_url: string;
+  expires_in: number;
+};
+export type TelegramBotLoginPoll =
+  | { status: "pending" | "expired" }
+  | (LoginResponseWithTelegram & { status?: never });
 export type LoginOptions = { providers: AuthProvider[]; passkey: boolean; telegram?: TelegramLoginOption };
 export type PasskeyCeremony = Schemas["PasskeyCeremony"];
 
 /** Maps a login/MFA response to the next UI step. */
-export function loginResult(res: LoginResponse): LoginResult {
-  if (res.mfa_required || !res.me) return { kind: "mfa", methods: res.mfa_methods, emailHint: res.email_hint };
+export function loginResult(res: LoginResponseWithTelegram): LoginResult {
+  if (res.mfa_required || !res.me) {
+    return { kind: "mfa", methods: res.mfa_methods as MfaMethod[] | undefined, emailHint: res.email_hint, telegramHint: res.telegram_hint };
+  }
   return { kind: "ok", me: res.me };
 }
 
@@ -82,7 +95,14 @@ export function authApi(client: ApiClient = api) {
     },
     /** Sign in with a Telegram Login Widget payload. */
     telegramLogin: async (body: TelegramAuthInput): Promise<LoginResult> =>
-      loginResult(await client.request<LoginResponse>("/auth/telegram", { method: "POST", body })),
+      loginResult(await client.request<LoginResponseWithTelegram>("/auth/telegram", { method: "POST", body })),
+    /** Starts a Telegram bot deep-link sign-in challenge. */
+    telegramBotStart: () => client.request<TelegramBotStart>("/auth/telegram/bot/start", { method: "POST" }),
+    /** Polls a Telegram bot deep-link sign-in challenge. */
+    telegramBotPoll: (challenge_id: string) =>
+      client.request<TelegramBotLoginPoll>("/auth/telegram/bot/poll", { method: "POST", body: { challenge_id } }),
+    /** Sends or resends a 6-digit 2FA code to the linked Telegram account. */
+    mfaTelegramSend: () => client.request<{ telegram_hint: string }>("/auth/mfa/telegram/send", { method: "POST" }),
     /** Starts a panel OIDC login; resolves to the IdP URL to navigate to. */
     oidcStart: async (slug: string, next?: string): Promise<string> =>
       (

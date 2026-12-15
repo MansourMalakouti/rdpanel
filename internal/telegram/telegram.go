@@ -12,7 +12,9 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -41,7 +43,46 @@ type Config struct {
 
 // Service forwards events to Telegram.
 type Service struct {
-	cfg Config
+	cfg     Config
+	meMu    sync.Mutex
+	meToken string
+	meInfo  BotInfo
+	meUntil time.Time
+}
+
+// BotInfo describes the bot returned by Telegram's getMe endpoint.
+type BotInfo struct {
+	ID        int64  `json:"id"`
+	Username  string `json:"username"`
+	FirstName string `json:"first_name"`
+}
+
+// Update is a subset of Telegram's Update object used for /start bot login.
+type Update struct {
+	UpdateID int64    `json:"update_id"`
+	Message  *Message `json:"message,omitempty"`
+}
+
+// Message is a subset of Telegram's Message object.
+type Message struct {
+	MessageID int64   `json:"message_id"`
+	From      *TGUser `json:"from,omitempty"`
+	Chat      TGChat  `json:"chat"`
+	Text      string  `json:"text"`
+}
+
+// TGUser is a subset of Telegram's User object.
+type TGUser struct {
+	ID        int64  `json:"id"`
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
+	Username  string `json:"username"`
+}
+
+// TGChat is a subset of Telegram's Chat object.
+type TGChat struct {
+	ID   int64  `json:"id"`
+	Type string `json:"type"`
 }
 
 // New returns a Service.
@@ -218,6 +259,110 @@ func (s *Service) Send(ctx context.Context, token, chat, thread, text string) er
 	_ = json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&out)
 	desc := strings.ReplaceAll(out.Description, token, "<token>")
 	return fmt.Errorf("telegram: HTTP %d: %s", resp.StatusCode, desc)
+}
+
+// GetMe returns the bot's identity via /getMe, caching it for 5 minutes per token.
+func (s *Service) GetMe(ctx context.Context, token string) (BotInfo, error) {
+	if token == "" {
+		return BotInfo{}, errors.New("telegram: bot token not configured")
+	}
+	s.meMu.Lock()
+	if s.meToken == token && time.Now().Before(s.meUntil) && s.meInfo.Username != "" {
+		info := s.meInfo
+		s.meMu.Unlock()
+		return info, nil
+	}
+	s.meMu.Unlock()
+
+	endpoint := strings.TrimRight(s.cfg.APIBase, "/") + "/bot" + token + "/getMe"
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return BotInfo{}, errors.New("telegram: bad request")
+	}
+	client, err := s.httpClient(ctx)
+	if err != nil {
+		return BotInfo{}, err
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		var ue *url.Error
+		if errors.As(err, &ue) {
+			err = ue.Err
+		}
+		return BotInfo{}, fmt.Errorf("telegram: %s", strings.ReplaceAll(err.Error(), token, "<token>"))
+	}
+	defer resp.Body.Close()
+	var out struct {
+		OK          bool    `json:"ok"`
+		Result      BotInfo `json:"result"`
+		Description string  `json:"description"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&out); err != nil {
+		return BotInfo{}, fmt.Errorf("telegram: decode getMe: %w", err)
+	}
+	if resp.StatusCode != http.StatusOK || !out.OK {
+		desc := strings.ReplaceAll(out.Description, token, "<token>")
+		return BotInfo{}, fmt.Errorf("telegram: HTTP %d: %s", resp.StatusCode, desc)
+	}
+	s.meMu.Lock()
+	s.meToken = token
+	s.meInfo = out.Result
+	s.meUntil = time.Now().Add(5 * time.Minute)
+	s.meMu.Unlock()
+	return out.Result, nil
+}
+
+// GetUpdates fetches incoming message updates via long polling.
+func (s *Service) GetUpdates(ctx context.Context, token string, offset int64, timeoutSec int) ([]Update, error) {
+	if token == "" {
+		return nil, errors.New("telegram: bot token not configured")
+	}
+	if timeoutSec < 0 {
+		timeoutSec = 0
+	}
+	q := url.Values{
+		"timeout":         {strconv.Itoa(timeoutSec)},
+		"allowed_updates": {`["message"]`},
+	}
+	if offset > 0 {
+		q.Set("offset", strconv.FormatInt(offset, 10))
+	}
+	endpoint := strings.TrimRight(s.cfg.APIBase, "/") + "/bot" + token + "/getUpdates?" + q.Encode()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, errors.New("telegram: bad request")
+	}
+	client, err := s.httpClient(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if timeoutSec > 0 && client.Timeout > 0 && client.Timeout <= time.Duration(timeoutSec)*time.Second {
+		cCopy := *client
+		cCopy.Timeout = time.Duration(timeoutSec+10) * time.Second
+		client = &cCopy
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		var ue *url.Error
+		if errors.As(err, &ue) {
+			err = ue.Err
+		}
+		return nil, fmt.Errorf("telegram: %s", strings.ReplaceAll(err.Error(), token, "<token>"))
+	}
+	defer resp.Body.Close()
+	var out struct {
+		OK          bool     `json:"ok"`
+		Result      []Update `json:"result"`
+		Description string   `json:"description"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 512<<10)).Decode(&out); err != nil {
+		return nil, fmt.Errorf("telegram: decode getUpdates: %w", err)
+	}
+	if resp.StatusCode != http.StatusOK || !out.OK {
+		desc := strings.ReplaceAll(out.Description, token, "<token>")
+		return nil, fmt.Errorf("telegram: HTTP %d: %s", resp.StatusCode, desc)
+	}
+	return out.Result, nil
 }
 
 func (s *Service) httpClient(ctx context.Context) (*http.Client, error) {

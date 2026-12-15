@@ -248,7 +248,14 @@
     "resetTokenInvalid": "Ссылка для сброса недействительна или устарела. Запросите новую.",
     "resetUnavailable": "Сброс пароля по почте недоступен.",
     "continueWithTelegram": "Войти через Telegram",
-    "telegramPopupBlocked": "Всплывающее окно заблокировано. Разрешите всплывающие окна для этого сайта и повторите попытку."
+    "telegramPopupBlocked": "Всплывающее окно заблокировано. Разрешите всплывающие окна для этого сайта и повторите попытку.",
+    "telegramMfaDescription": "Введите 6-значный код, отправленный в ваш Telegram.",
+    "telegramCode": "Код из Telegram",
+    "telegramCodeHint": "Введите 6-значный код от бота панели.",
+    "telegramCodeHintTo": "Отправлен в {{target}} через Telegram.",
+    "telegramResend": "Отправить код ещё раз",
+    "telegramCodeSent": "Код подтверждения отправлен в Telegram.",
+    "useTelegramCode": "Отправить код в Telegram"
   },
   "placeholder": {
     "notFound": "Страница не найдена",
@@ -2532,6 +2539,20 @@
     "unlinkUserDescription": "Отвязать Telegram от {{name}}? Пользователь больше не сможет входить через Telegram.",
     "linkedToast": "Аккаунт Telegram привязан",
     "unlinkedToast": "Аккаунт Telegram отвязан",
-    "notConfigured": "Вход через Telegram не настроен на этом сервере."
+    "notConfigured": "Вход через Telegram не настроен на этом сервере.",
+    "botLoginHint": "Откройте бота в Telegram или отсканируйте QR-код и нажмите Start для входа.",
+    "botLinkHint": "Откройте бота в Telegram или отсканируйте QR-код и нажмите Start для привязки.",
+    "botQrLabel": "QR-код входа через Telegram",
+    "openInApp": "Открыть {{bot}} в Telegram",
+    "openInWeb": "Открыть ссылку t.me в браузере",
+    "waitingConfirm": "Ожидание подтверждения в Telegram…",
+    "botExpired": "Срок действия ссылки истёк.",
+    "botRetry": "Создать новую ссылку",
+    "botStartError": "Не удалось связаться с Telegram Bot API.",
+    "useBrowserWidget": "Или войти через виджет в браузере",
+    "mfaToggle": "Использовать Telegram для 2FA",
+    "mfaToggleHint": "Запрашивать 6-значный код в этот Telegram при входе в панель.",
+    "mfaEnabledToast": "Двухфакторка через Telegram включена",
+    "mfaDisabledToast": "Двухфакторка через Telegram отключена"
   }
 }

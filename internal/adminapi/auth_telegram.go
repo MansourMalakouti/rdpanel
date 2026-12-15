@@ -117,57 +117,7 @@ func (c *authCore) handleTelegramLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := c.d.Store.Users.GetByTelegramID(ctx, strconv.FormatInt(req.ID, 10))
-	if errors.Is(err, store.ErrNotFound) {
-		c.fail(ipKey)
-		c.record(ctx, r, loginlog.Event{Method: "telegram", UsernameAttempted: req.Username, FailureReason: "unknown_user"})
-		httpx.WriteError(w, http.StatusUnauthorized, "telegram_not_linked", "no user is linked to this Telegram account")
-		return
-	}
-	if err != nil {
-		internalError(w)
-		return
-	}
-	if !user.CanSignIn() {
-		c.fail(ipKey, userKey(user.Username))
-		c.record(ctx, r, loginlog.Event{UserID: &user.ID, Method: "telegram", UsernameAttempted: user.Username, FailureReason: "disabled"})
-		httpx.WriteError(w, http.StatusForbidden, "user_disabled", "account is disabled")
-		return
-	}
-
-	enrolled, err := c.totp.enrolled(ctx, user.ID)
-	if err != nil {
-		internalError(w)
-		return
-	}
-	if enrolled {
-		if _, _, err := c.sess.create(ctx, w, r, user, true); err != nil {
-			internalError(w)
-			return
-		}
-		httpx.WriteJSON(w, http.StatusOK, loginResponse{MFARequired: true, MFAMethods: c.mfaMethods(ctx, user.ID)})
-		return
-	}
-	need, err := c.emailFactorRequired(r, user)
-	if err != nil {
-		internalError(w)
-		return
-	}
-	if need {
-		if err := c.mail.SendLoginCode(ctx, user, httpx.ClientIPString(r)); err != nil {
-			c.writeMailError(w, r, err)
-			return
-		}
-		if _, _, err := c.sess.create(ctx, w, r, user, true); err != nil {
-			internalError(w)
-			return
-		}
-		httpx.WriteJSON(w, http.StatusOK, loginResponse{MFARequired: true, MFAMethods: []string{mfaMethodEmail},
-			EmailHint: loginEmailHint(user)})
-		return
-	}
-
-	c.completeLogin(w, r, user, "telegram", metrics.MethodOther, ipKey, userKey(user.Username))
+	c.finishTelegramLogin(w, r, strconv.FormatInt(req.ID, 10), req.Username, ipKey)
 }
 
 func (c *authCore) handleLinkMyTelegram(w http.ResponseWriter, r *http.Request) {

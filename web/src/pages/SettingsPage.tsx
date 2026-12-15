@@ -463,86 +463,90 @@ function TelegramFields({ form, settings }: { form: ReturnType<typeof useForm<Se
 
   return (
     <Section title={t("settings.rt.telegramSection")} description={t("settings.rt.telegramSectionHint")}>
-      <div className="space-y-4">
+      <div className="space-y-3">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("settings.rt.telegramBotGroup")}</p>
-        <Field label={t("settings.rt.telegramToken")} htmlFor="s-telegram_token" error={msg("telegram_token")} hint={t("settings.rt.telegramTokenHint")}>
-          <div className="flex flex-wrap items-center gap-2">
-            <Input
-              id="s-telegram_token"
-              type="password"
-              autoComplete="off"
-              className="max-w-72"
-              placeholder={saved.has_token && !form.watch("telegram_token_clear") ? t("settings.rt.webhookSecretSet") : "123456:ABC..."}
-              disabled={form.watch("telegram_token_clear")}
-              {...form.register("telegram_token")}
-            />
-            {saved.has_token && (
-              <Controller
-                control={form.control}
-                name="telegram_token_clear"
-                render={({ field }) => (
-                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
-                    {t("settings.rt.webhookSecretClear")}
-                  </label>
-                )}
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label={t("settings.rt.telegramToken")} htmlFor="s-telegram_token" error={msg("telegram_token")} hint={t("settings.rt.telegramTokenHint")}>
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                id="s-telegram_token"
+                type="password"
+                autoComplete="off"
+                className="max-w-72"
+                placeholder={saved.has_token && !form.watch("telegram_token_clear") ? t("settings.rt.webhookSecretSet") : "123456:ABC..."}
+                disabled={form.watch("telegram_token_clear")}
+                {...form.register("telegram_token")}
               />
-            )}
-          </div>
-        </Field>
-        <Field label={t("settings.rt.telegramProxy")} htmlFor="s-telegram_proxy_url" error={msg("telegram_proxy_url")} hint={t("settings.rt.telegramProxyHint")}>
-          <div className="flex flex-wrap items-center gap-2">
-            <Input
-              id="s-telegram_proxy_url"
-              autoComplete="off"
-              spellCheck={false}
-              className="max-w-80 font-mono text-xs"
-              placeholder={saved.proxy_url && !form.watch("telegram_proxy_url_clear") ? saved.proxy_url : "socks5://127.0.0.1:1080"}
-              disabled={form.watch("telegram_proxy_url_clear")}
-              {...form.register("telegram_proxy_url")}
-            />
-            {saved.proxy_url && (
-              <Controller
-                control={form.control}
-                name="telegram_proxy_url_clear"
-                render={({ field }) => (
-                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
-                    {t("settings.rt.webhookSecretClear")}
-                  </label>
-                )}
+              {saved.has_token && (
+                <Controller
+                  control={form.control}
+                  name="telegram_token_clear"
+                  render={({ field }) => (
+                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Switch checked={field.value} onCheckedChange={field.onChange} />
+                      {t("settings.rt.webhookSecretClear")}
+                    </label>
+                  )}
+                />
+              )}
+            </div>
+          </Field>
+          <Field label={t("settings.rt.telegramProxy")} htmlFor="s-telegram_proxy_url" error={msg("telegram_proxy_url")} hint={t("settings.rt.telegramProxyHint")}>
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                id="s-telegram_proxy_url"
+                autoComplete="off"
+                spellCheck={false}
+                className="max-w-80 font-mono text-xs"
+                placeholder={saved.proxy_url && !form.watch("telegram_proxy_url_clear") ? saved.proxy_url : "socks5://127.0.0.1:1080"}
+                disabled={form.watch("telegram_proxy_url_clear")}
+                {...form.register("telegram_proxy_url")}
               />
-            )}
-          </div>
-        </Field>
+              {saved.proxy_url && (
+                <Controller
+                  control={form.control}
+                  name="telegram_proxy_url_clear"
+                  render={({ field }) => (
+                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Switch checked={field.value} onCheckedChange={field.onChange} />
+                      {t("settings.rt.webhookSecretClear")}
+                    </label>
+                  )}
+                />
+              )}
+            </div>
+          </Field>
+        </div>
       </div>
 
-      <div className="space-y-4 border-t border-border/60 pt-4">
+      <div className="space-y-3 border-t border-border/60 pt-4">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("settings.rt.telegramAlertsGroup")}</p>
-        <Field label={t("settings.rt.telegramChat")} htmlFor="s-telegram_chat_id" error={msg("telegram_chat_id")} hint={t("settings.rt.telegramChatHint")}>
-          <div className="flex flex-wrap items-center gap-2">
-            <Input id="s-telegram_chat_id" className="max-w-72" placeholder="-1001234567890" {...form.register("telegram_chat_id")} />
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={!!testDisabledReason || test.isPending}
-              title={testDisabledReason}
-              onClick={() => test.mutate()}
-            >
-              {t("settings.rt.telegramTest")}
-            </Button>
-            {testDisabledReason && <span className="text-xs text-muted-foreground">{testDisabledReason}</span>}
-          </div>
-        </Field>
-        <Field
-          label={t("settings.rt.telegramThread")}
-          htmlFor="s-telegram_thread_id"
-          error={msg("telegram_thread_id")}
-          hint={t("settings.rt.telegramThreadHint")}
-        >
-          <Input id="s-telegram_thread_id" className="max-w-72" inputMode="numeric" placeholder="42" {...form.register("telegram_thread_id")} />
-        </Field>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label={t("settings.rt.telegramChat")} htmlFor="s-telegram_chat_id" error={msg("telegram_chat_id")} hint={t("settings.rt.telegramChatHint")}>
+            <div className="flex flex-wrap items-center gap-2">
+              <Input id="s-telegram_chat_id" className="max-w-72" placeholder="-1001234567890" {...form.register("telegram_chat_id")} />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={!!testDisabledReason || test.isPending}
+                title={testDisabledReason}
+                onClick={() => test.mutate()}
+              >
+                {t("settings.rt.telegramTest")}
+              </Button>
+              {testDisabledReason && <span className="text-xs text-muted-foreground">{testDisabledReason}</span>}
+            </div>
+          </Field>
+          <Field
+            label={t("settings.rt.telegramThread")}
+            htmlFor="s-telegram_thread_id"
+            error={msg("telegram_thread_id")}
+            hint={t("settings.rt.telegramThreadHint")}
+          >
+            <Input id="s-telegram_thread_id" className="max-w-72" inputMode="numeric" placeholder="42" {...form.register("telegram_thread_id")} />
+          </Field>
+        </div>
       </div>
 
       <div className="space-y-3 border-t border-border/60 pt-4">

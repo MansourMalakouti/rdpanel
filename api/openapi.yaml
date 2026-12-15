@@ -414,6 +414,42 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "409": { $ref: "#/components/responses/Conflict" }
         "429": { $ref: "#/components/responses/RateLimited" }
+  /auth/telegram/bot/start:
+    post:
+      tags: [auth]
+      operationId: startTelegramBotLogin
+      summary: Start a Telegram bot deep-link sign-in challenge.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      responses:
+        "200": { description: Challenge started. }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /auth/telegram/bot/poll:
+    post:
+      tags: [auth]
+      operationId: pollTelegramBotLogin
+      summary: Poll a Telegram bot deep-link sign-in challenge.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      responses:
+        "200": { description: Pending, expired, or signed in. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /auth/mfa/telegram/send:
+    post:
+      tags: [auth]
+      operationId: sendTelegramMFACode
+      summary: Send or resend a 6-digit verification code to the user's linked Telegram.
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      responses:
+        "200": { description: Code sent. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
   /auth/passkey/begin:
     post:
       tags: [auth]
@@ -939,6 +975,43 @@ paths:
       responses:
         "204": { description: Unlinked. }
         "401": { $ref: "#/components/responses/Unauthorized" }
+  /me/telegram/bot/start:
+    post:
+      tags: [security]
+      operationId: startTelegramBotLink
+      summary: Start a Telegram bot deep-link challenge to link the current user's account.
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      responses:
+        "200": { description: Challenge started. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /me/telegram/bot/poll:
+    post:
+      tags: [security]
+      operationId: pollTelegramBotLink
+      summary: Poll a Telegram bot deep-link linking challenge.
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      responses:
+        "200": { description: Pending, expired, or linked. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /me/telegram/mfa:
+    post:
+      tags: [security]
+      operationId: setMyTelegramMFA
+      summary: Enable or disable Telegram as a second factor for the current user.
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      responses:
+        "200":
+          description: Updated user.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { $ref: "#/components/responses/Conflict" }
   /me/security/passkeys:
     get:
       tags: [security]

@@ -244,7 +244,14 @@
     "resetTokenInvalid": "The reset link is invalid or has expired. Request a new one.",
     "resetUnavailable": "Password reset by e-mail is not available.",
     "continueWithTelegram": "Continue with Telegram",
-    "telegramPopupBlocked": "Popup was blocked. Please allow popups for this site and try again."
+    "telegramPopupBlocked": "Popup was blocked. Please allow popups for this site and try again.",
+    "telegramMfaDescription": "Enter the 6-digit code sent to your Telegram account.",
+    "telegramCode": "Telegram code",
+    "telegramCodeHint": "Enter the 6-digit code sent by the panel bot.",
+    "telegramCodeHintTo": "Sent to {{target}} via Telegram.",
+    "telegramResend": "Resend Telegram code",
+    "telegramCodeSent": "Verification code sent to your Telegram.",
+    "useTelegramCode": "Send code to Telegram"
   },
   "placeholder": {
     "notFound": "Page not found",
@@ -2452,6 +2459,20 @@
     "unlinkUserDescription": "Unlink Telegram from {{name}}? They will no longer be able to sign in with Telegram.",
     "linkedToast": "Telegram account linked",
     "unlinkedToast": "Telegram account unlinked",
-    "notConfigured": "Telegram login is not configured on this server."
+    "notConfigured": "Telegram login is not configured on this server.",
+    "botLoginHint": "Open the bot in Telegram or scan the QR code, then tap Start to sign in.",
+    "botLinkHint": "Open the bot in Telegram or scan the QR code, then tap Start to link your account.",
+    "botQrLabel": "Telegram login QR code",
+    "openInApp": "Open {{bot}} in Telegram",
+    "openInWeb": "Open t.me link in browser",
+    "waitingConfirm": "Waiting for confirmation in Telegram…",
+    "botExpired": "This confirmation link has expired.",
+    "botRetry": "Generate a new link",
+    "botStartError": "Could not reach Telegram Bot API.",
+    "useBrowserWidget": "Or use browser login widget",
+    "mfaToggle": "Use Telegram as 2FA",
+    "mfaToggleHint": "Require a 6-digit code sent to this Telegram account when signing in.",
+    "mfaEnabledToast": "Telegram 2FA enabled",
+    "mfaDisabledToast": "Telegram 2FA disabled"
   }
 }

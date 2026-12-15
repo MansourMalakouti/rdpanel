@@ -479,6 +479,13 @@ func (c *authCore) mfaMethods(ctx context.Context, userID int64) []string {
 			out = append(out, "passkey")
 		}
 	}
+	if c.d.Telegram != nil {
+		if u, err := c.d.Store.Users.GetByID(ctx, userID); err == nil && u.TelegramID != "" {
+			if token, _, _ := c.d.rt().Telegram(ctx); telegramBotID(token) != "" {
+				out = append(out, mfaMethodTelegram)
+			}
+		}
+	}
 	return out
 }
 

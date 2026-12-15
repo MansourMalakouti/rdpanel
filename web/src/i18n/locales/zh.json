@@ -242,7 +242,14 @@
     "resetTokenInvalid": "重置链接无效或已过期，请重新获取。",
     "resetUnavailable": "无法通过电子邮件重置密码。",
     "continueWithTelegram": "使用 Telegram 登录",
-    "telegramPopupBlocked": "弹窗被拦截，请允许此网站弹出窗口后重试。"
+    "telegramPopupBlocked": "弹窗被拦截，请允许此网站弹出窗口后重试。",
+    "telegramMfaDescription": "请输入发送到您 Telegram 账号的 6 位验证码。",
+    "telegramCode": "Telegram 验证码",
+    "telegramCodeHint": "请输入面板机器人发送的 6 位验证码。",
+    "telegramCodeHintTo": "已通过 Telegram 发送至 {{target}}。",
+    "telegramResend": "重新发送 Telegram 验证码",
+    "telegramCodeSent": "验证码已发送至您的 Telegram。",
+    "useTelegramCode": "发送验证码到 Telegram"
   },
   "placeholder": {
     "notFound": "找不到页面",
@@ -2412,6 +2419,20 @@
     "unlinkUserDescription": "确定解绑 {{name}} 的 Telegram 吗？解绑后将无法使用 Telegram 登录。",
     "linkedToast": "Telegram 账号已绑定",
     "unlinkedToast": "Telegram 账号已解绑",
-    "notConfigured": "此服务器尚未配置 Telegram 登录。"
+    "notConfigured": "此服务器尚未配置 Telegram 登录。",
+    "botLoginHint": "在 Telegram 中打开机器人或扫描二维码，然后点击 Start 登录。",
+    "botLinkHint": "在 Telegram 中打开机器人或扫描二维码，然后点击 Start 绑定账号。",
+    "botQrLabel": "Telegram 登录二维码",
+    "openInApp": "在 Telegram 中打开 {{bot}}",
+    "openInWeb": "在浏览器中打开 t.me 链接",
+    "waitingConfirm": "等待在 Telegram 中确认…",
+    "botExpired": "确认链接已过期。",
+    "botRetry": "重新生成链接",
+    "botStartError": "无法连接 Telegram Bot API。",
+    "useBrowserWidget": "或使用浏览器登录组件",
+    "mfaToggle": "使用 Telegram 作为两步验证",
+    "mfaToggleHint": "登录时需要输入发送到此 Telegram 账号的 6 位验证码。",
+    "mfaEnabledToast": "已启用 Telegram 两步验证",
+    "mfaDisabledToast": "已停用 Telegram 两步验证"
   }
 }

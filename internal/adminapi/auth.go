@@ -144,6 +144,9 @@ func (c *authCore) registerAuth(r chi.Router) {
 	r.With(requireSessionOrToken).Get("/auth/me", c.handleMe)
 	r.Get("/auth/providers", c.handleProviders)
 	r.Post("/auth/telegram", c.handleTelegramLogin)
+	r.Post("/auth/telegram/bot/start", c.handleTelegramBotLoginStart)
+	r.Post("/auth/telegram/bot/poll", c.handleTelegramBotLoginPoll)
+	r.Post("/auth/mfa/telegram/send", c.handleMFATelegramSend)
 	r.Post("/auth/oidc/{slug}/start", c.handleOIDCStart)
 	r.Get("/auth/oidc/complete", c.handleOIDCComplete)
 }
@@ -185,7 +188,9 @@ type loginResponse struct {
 	MFAMethods []string `json:"mfa_methods,omitempty"`
 	// EmailHint is the masked address the code was sent to ("email").
 	EmailHint string `json:"email_hint,omitempty"`
-	Me        *meDTO `json:"me,omitempty"`
+	// TelegramHint is the handle/label the code was sent to ("telegram").
+	TelegramHint string `json:"telegram_hint,omitempty"`
+	Me           *meDTO `json:"me,omitempty"`
 }
 
 func (c *authCore) handleLogin(w http.ResponseWriter, r *http.Request) {
@@ -321,6 +326,20 @@ func (c *authCore) handleLogin(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if !enrolled {
+		if c.telegramFactorRequired(ctx, user) {
+			token, _, _ := c.d.rt().Telegram(ctx)
+			if err := getTGRuntime(c.d).sendMFACode(ctx, token, user); err != nil && !errors.Is(err, errTGMFACooldown) {
+				httpx.WriteError(w, http.StatusBadGateway, "telegram_failed", err.Error())
+				return
+			}
+			if _, _, err := c.sess.create(ctx, w, r, user, true); err != nil {
+				internalError(w)
+				return
+			}
+			httpx.WriteJSON(w, http.StatusOK, loginResponse{MFARequired: true, MFAMethods: []string{mfaMethodTelegram},
+				TelegramHint: loginTelegramHint(user)})
+			return
+		}
 		need, err := c.emailFactorRequired(r, user)
 		if err != nil {
 			internalError(w)
@@ -410,6 +429,18 @@ func (c *authCore) handleMFA(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !enrolled {
+		if c.telegramFactorRequired(ctx, s.User) {
+			if !getTGRuntime(c.d).verifyMFACode(s.User.ID, req.Code) {
+				c.fail(ipKey, uKey)
+				c.record(ctx, r, loginlog.Event{UserID: &s.User.ID, Method: loginlog.MethodPassword,
+					UsernameAttempted: s.User.Username, FailureReason: "telegram_code_invalid"})
+				httpx.WriteError(w, http.StatusUnauthorized, "code_invalid", "invalid or expired code")
+				return
+			}
+			auth.ReleaseSecondFactor(c.limiter, s.User.ID)
+			c.completeLogin(w, r, s.User, loginlog.MethodPassword, metrics.MethodOther, ipKey, uKey)
+			return
+		}
 		valid, err := c.mail.VerifyLoginCode(ctx, s.User.ID, req.Code)
 		if err != nil {
 			internalError(w)
@@ -429,6 +460,9 @@ func (c *authCore) handleMFA(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		internalError(w)
 		return
+	}
+	if !valid && s.User.TelegramID != "" {
+		valid = getTGRuntime(c.d).verifyMFACode(s.User.ID, req.Code)
 	}
 	if !valid {
 		c.fail(ipKey, uKey)
@@ -577,26 +611,41 @@ func (c *authCore) webLogin(w http.ResponseWriter, r *http.Request, user *store.
 		internalError(w)
 		return
 	}
+	tgCode := false
 	emailCode := false
 	if !enrolled {
-		if emailCode, err = c.emailFactorRequired(r, user); err != nil {
-			internalError(w)
-			return
-		}
-		if emailCode {
-			if err := c.mail.SendLoginCode(ctx, user, httpx.ClientIPString(r)); err != nil {
-				c.d.Log.WarnContext(ctx, "oidc login: send e-mail code", slog.Any("err", err))
-				http.Redirect(w, r, MFAPath+"?error=email_failed", http.StatusFound)
+		if c.telegramFactorRequired(ctx, user) {
+			token, _, _ := c.d.rt().Telegram(ctx)
+			if err := getTGRuntime(c.d).sendMFACode(ctx, token, user); err != nil && !errors.Is(err, errTGMFACooldown) {
+				c.d.Log.WarnContext(ctx, "oidc login: send telegram code", slog.Any("err", err))
+				http.Redirect(w, r, MFAPath+"?error=telegram_failed", http.StatusFound)
 				return
+			}
+			tgCode = true
+		} else {
+			if emailCode, err = c.emailFactorRequired(r, user); err != nil {
+				internalError(w)
+				return
+			}
+			if emailCode {
+				if err := c.mail.SendLoginCode(ctx, user, httpx.ClientIPString(r)); err != nil {
+					c.d.Log.WarnContext(ctx, "oidc login: send e-mail code", slog.Any("err", err))
+					http.Redirect(w, r, MFAPath+"?error=email_failed", http.StatusFound)
+					return
+				}
 			}
 		}
 	}
-	if _, _, err := c.sess.create(ctx, w, r, user, enrolled || emailCode); err != nil {
+	if _, _, err := c.sess.create(ctx, w, r, user, enrolled || tgCode || emailCode); err != nil {
 		internalError(w)
 		return
 	}
 	if enrolled {
 		http.Redirect(w, r, MFAPath+"?mfa=1&next="+url.QueryEscape(next), http.StatusFound)
+		return
+	}
+	if tgCode {
+		http.Redirect(w, r, MFAPath+"?mfa=telegram&next="+url.QueryEscape(next), http.StatusFound)
 		return
 	}
 	if emailCode {

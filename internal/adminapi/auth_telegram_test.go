@@ -1,15 +1,24 @@
 package adminapi
 
 import (
+	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"net/http"
+	"net/http/httptest"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
+
+	"github.com/go-chi/chi/v5"
+
+	"github.com/bropines/rdpanel/internal/telegram"
 
 	"github.com/bropines/rdpanel/internal/store"
 )
@@ -183,4 +192,181 @@ func TestTelegramLoginAndLinkFlow(t *testing.T) {
 	if code != http.StatusNoContent {
 		t.Fatalf("admin unlink: %d", code)
 	}
+}
+
+func TestTelegramBotLoginLinkAnd2FA(t *testing.T) {
+	var (
+		mu       sync.Mutex
+		sentMsgs []string
+		updates  []telegram.Update
+	)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/getMe"):
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"ok":     true,
+				"result": telegram.BotInfo{ID: 900379005, Username: "rdpanel_test_bot", FirstName: "RD Panel"},
+			})
+		case strings.HasSuffix(r.URL.Path, "/getUpdates"):
+			mu.Lock()
+			out := updates
+			updates = nil
+			mu.Unlock()
+			_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "result": out})
+		case strings.HasSuffix(r.URL.Path, "/sendMessage"):
+			_ = r.ParseForm()
+			mu.Lock()
+			sentMsgs = append(sentMsgs, r.FormValue("text"))
+			mu.Unlock()
+			_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "result": map[string]any{}})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	e := newTEnv(t)
+	e.deps.Telegram = telegram.New(telegram.Config{
+		APIBase:      srv.URL,
+		Client:       srv.Client(),
+		ResolveProxy: func(context.Context) string { return "" },
+	})
+	r := chi.NewRouter()
+	r.Route("/api/v1/admin", func(r chi.Router) { Register(r, e.deps) })
+	e.srv.Close()
+	e.srv = httptest.NewServer(r)
+	t.Cleanup(e.srv.Close)
+	e.user("admin", "admin-pass-123", store.RoleAdmin)
+	alice := e.user("alice", "alice-pass-123", store.RoleUser)
+
+	admin := e.client()
+	if code, m, _ := admin.do(http.MethodPost, "/auth/login", map[string]any{
+		"username": "admin", "password": "admin-pass-123",
+	}); code != http.StatusOK {
+		t.Fatalf("admin login: %d %v", code, m)
+	}
+
+	botToken := "900379005:AAFakeBotTokenForUnitTestsOnly00001"
+	code, _, _ := admin.do(http.MethodPatch, "/settings", map[string]any{
+		"telegram": map[string]any{"bot_token": botToken, "login_enabled": true},
+	})
+	if code != http.StatusOK {
+		t.Fatalf("enable telegram: %d", code)
+	}
+
+	// 1. Link Alice via Bot deep-link.
+	aliceCl := e.client()
+	if code, m, _ := aliceCl.do(http.MethodPost, "/auth/login", map[string]any{
+		"username": "alice", "password": "alice-pass-123",
+	}); code != http.StatusOK {
+		t.Fatalf("alice login: %d %v", code, m)
+	}
+	code, startResp, _ := aliceCl.do(http.MethodPost, "/me/telegram/bot/start", nil)
+	if code != http.StatusOK {
+		t.Fatalf("bot link start: %d %v", code, startResp)
+	}
+	cid := startResp["challenge_id"].(string)
+	botURL := startResp["bot_url"].(string)
+	_, startTok, ok := strings.Cut(botURL, "?start=")
+	if !ok || startTok == "" {
+		t.Fatalf("unexpected bot_url: %q", botURL)
+	}
+
+	mu.Lock()
+	updates = append(updates, telegram.Update{
+		UpdateID: 1,
+		Message: &telegram.Message{
+			MessageID: 10,
+			From:      &telegram.TGUser{ID: 777001, Username: "alice_tg", FirstName: "Alice"},
+			Chat:      telegram.TGChat{ID: 777001, Type: "private"},
+			Text:      "/start " + startTok,
+		},
+	})
+	mu.Unlock()
+
+	var linked bool
+	for range 20 {
+		code, pollResp, _ := aliceCl.do(http.MethodPost, "/me/telegram/bot/poll", map[string]any{"challenge_id": cid})
+		if code != http.StatusOK {
+			t.Fatalf("bot link poll: %d %v", code, pollResp)
+		}
+		if pollResp["status"] == "linked" {
+			linked = true
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if !linked {
+		t.Fatal("timed out waiting for bot link confirmation")
+	}
+
+	// 2. Sign in via Bot deep-link as a fresh client.
+	tgCl := e.client()
+	code, startLogin, _ := tgCl.do(http.MethodPost, "/auth/telegram/bot/start", nil)
+	if code != http.StatusOK {
+		t.Fatalf("bot login start: %d %v", code, startLogin)
+	}
+	loginCID := startLogin["challenge_id"].(string)
+	_, loginTok, _ := strings.Cut(startLogin["bot_url"].(string), "?start=")
+
+	mu.Lock()
+	updates = append(updates, telegram.Update{
+		UpdateID: 2,
+		Message: &telegram.Message{
+			MessageID: 11,
+			From:      &telegram.TGUser{ID: 777001, Username: "alice_tg", FirstName: "Alice"},
+			Chat:      telegram.TGChat{ID: 777001, Type: "private"},
+			Text:      "/start " + loginTok,
+		},
+	})
+	mu.Unlock()
+
+	var authed bool
+	for range 20 {
+		code, pollResp, _ := tgCl.do(http.MethodPost, "/auth/telegram/bot/poll", map[string]any{"challenge_id": loginCID})
+		if code != http.StatusOK {
+			t.Fatalf("bot login poll: %d %v", code, pollResp)
+		}
+		if pollResp["me"] != nil {
+			authed = true
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if !authed {
+		t.Fatal("timed out waiting for bot login confirmation")
+	}
+
+	// 3. Enable Telegram 2FA and verify password login requires the 6-digit Telegram code.
+	code, mfaSetResp, _ := aliceCl.do(http.MethodPost, "/me/telegram/mfa", map[string]any{"enabled": true})
+	if code != http.StatusOK || mfaSetResp["telegram_mfa_enabled"] != true {
+		t.Fatalf("enable telegram 2fa: %d %v", code, mfaSetResp)
+	}
+
+	cl2 := e.client()
+	code, loginResp, _ := cl2.do(http.MethodPost, "/auth/login", map[string]any{
+		"username": alice.Username, "password": "alice-pass-123",
+	})
+	if code != http.StatusOK || loginResp["mfa_required"] != true {
+		t.Fatalf("expected mfa_required, got %d %v", code, loginResp)
+	}
+	methods, _ := loginResp["mfa_methods"].([]any)
+	if len(methods) == 0 || methods[0] != "telegram" {
+		t.Fatalf("expected telegram mfa_methods, got %v", loginResp["mfa_methods"])
+	}
+
+	mu.Lock()
+	lastMsg := sentMsgs[len(sentMsgs)-1]
+	mu.Unlock()
+	m := regexp.MustCompile(`\b(\d{6})\b`).FindStringSubmatch(lastMsg)
+	if len(m) < 2 {
+		t.Fatalf("no 6-digit code in %q", lastMsg)
+	}
+	code, mfaResp, _ := cl2.do(http.MethodPost, "/auth/mfa", map[string]any{"code": m[1]})
+	if code != http.StatusOK || mfaResp["me"] == nil {
+		t.Fatalf("complete telegram 2fa: %d %v", code, mfaResp)
+	}
+
+	// Ensure context import is referenced if needed.
+	_ = context.Background()
 }

@@ -83,6 +83,18 @@ export function securityApi(client: ApiClient = api) {
     revokeApiToken: (id: number) => client.request<void>(`/me/api-tokens/${id}`, { method: "DELETE" }),
     linkTelegram: (body: Schemas["TelegramAuthInput"]) => client.request<Schemas["User"]>("/me/telegram", { method: "POST", body }),
     unlinkTelegram: () => client.request<void>("/me/telegram", { method: "DELETE" }),
+    telegramBotLinkStart: () =>
+      client.request<{ challenge_id: string; bot_username: string; bot_url: string; tg_url: string; expires_in: number }>(
+        "/me/telegram/bot/start",
+        { method: "POST" },
+      ),
+    telegramBotLinkPoll: (challenge_id: string) =>
+      client.request<{ status: "pending" | "expired" | "linked"; user?: Schemas["User"] }>("/me/telegram/bot/poll", {
+        method: "POST",
+        body: { challenge_id },
+      }),
+    setTelegramMfa: (enabled: boolean) =>
+      client.request<Schemas["User"] & { telegram_mfa_enabled?: boolean }>("/me/telegram/mfa", { method: "POST", body: { enabled } }),
   };
 }
 

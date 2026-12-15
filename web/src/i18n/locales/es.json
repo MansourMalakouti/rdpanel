@@ -246,7 +246,14 @@
     "resetTokenInvalid": "El enlace para restablecer la contraseña no es válido o ha caducado. Solicite uno nuevo.",
     "resetUnavailable": "El restablecimiento de contraseña por correo no está disponible.",
     "continueWithTelegram": "Continuar con Telegram",
-    "telegramPopupBlocked": "La ventana emergente fue bloqueada. Permite las ventanas emergentes para este sitio e inténtalo de nuevo."
+    "telegramPopupBlocked": "La ventana emergente fue bloqueada. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.",
+    "telegramMfaDescription": "Introduce el código de 6 dígitos enviado a tu cuenta de Telegram.",
+    "telegramCode": "Código de Telegram",
+    "telegramCodeHint": "Introduce el código de 6 dígitos enviado por el bot del panel.",
+    "telegramCodeHintTo": "Enviado a {{target}} por Telegram.",
+    "telegramResend": "Reenviar código de Telegram",
+    "telegramCodeSent": "Código de verificación enviado a tu Telegram.",
+    "useTelegramCode": "Enviar código a Telegram"
   },
   "placeholder": {
     "notFound": "Página no encontrada",
@@ -2492,6 +2499,20 @@
     "unlinkUserDescription": "¿Desvincular Telegram de {{name}}? Ya no podrá iniciar sesión con Telegram.",
     "linkedToast": "Cuenta de Telegram vinculada",
     "unlinkedToast": "Cuenta de Telegram desvinculada",
-    "notConfigured": "El inicio de sesión con Telegram no está configurado en este servidor."
+    "notConfigured": "El inicio de sesión con Telegram no está configurado en este servidor.",
+    "botLoginHint": "Abre el bot en Telegram o escanea el código QR y pulsa Start para iniciar sesión.",
+    "botLinkHint": "Abre el bot en Telegram o escanea el código QR y pulsa Start para vincular tu cuenta.",
+    "botQrLabel": "Código QR de inicio con Telegram",
+    "openInApp": "Abrir {{bot}} en Telegram",
+    "openInWeb": "Abrir enlace t.me en el navegador",
+    "waitingConfirm": "Esperando confirmación en Telegram…",
+    "botExpired": "Este enlace de confirmación ha caducado.",
+    "botRetry": "Generar un nuevo enlace",
+    "botStartError": "No se pudo conectar con Telegram Bot API.",
+    "useBrowserWidget": "O usar el widget del navegador",
+    "mfaToggle": "Usar Telegram como 2FA",
+    "mfaToggleHint": "Requerir un código de 6 dígitos enviado a esta cuenta de Telegram al iniciar sesión.",
+    "mfaEnabledToast": "2FA por Telegram activado",
+    "mfaDisabledToast": "2FA por Telegram desactivado"
   }
 }

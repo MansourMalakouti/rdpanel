@@ -7,10 +7,11 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
-import { auth, meQueryKey, navigateExternal, type AuthProvider, type Me, type MfaMethod, type TelegramAuthInput } from "@/api/auth";
+import { auth, loginResult, meQueryKey, navigateExternal, type AuthProvider, type Me, type MfaMethod, type TelegramAuthInput } from "@/api/auth";
 import { dashboardApi } from "@/api/system";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { TelegramBotDialog } from "@/components/TelegramBotDialog";
 import { TelegramIcon } from "@/components/TelegramIcon";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,12 +64,19 @@ export function LoginPage() {
   const [step, setStep] = useState<"password" | "mfa" | "forgot">(search.mfa ? "mfa" : "password");
   const [error, setError] = useState<string | null>(search.error ? oidcErrorKey(search.error) : null);
   // Second factors offered by /auth/login; unknown after an OIDC redirect
-  // (except "?mfa=email": an e-mailed code is owed).
-  const [mfaMethods, setMfaMethods] = useState<MfaMethod[] | undefined>(search.mfa === "email" ? ["email"] : undefined);
+  // (except "?mfa=email" / "?mfa=telegram": a code was sent).
+  const mfaParam = search.mfa as string | boolean | undefined;
+  const [mfaMethods, setMfaMethods] = useState<MfaMethod[] | undefined>(
+    mfaParam === "email" ? ["email"] : mfaParam === "telegram" ? ["telegram"] : undefined,
+  );
   const [emailHint, setEmailHint] = useState<string | undefined>(undefined);
+  const [telegramHint, setTelegramHint] = useState<string | undefined>(undefined);
+  const [tgBotOpen, setTgBotOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [forgotLogin, setForgotLogin] = useState("");
   const isEmail = !!mfaMethods?.includes("email");
+  const isTelegramMfa = !!mfaMethods?.includes("telegram") && !mfaMethods?.includes("totp") && !isEmail;
+  const hasTelegramMfaOption = !!mfaMethods?.includes("telegram") && !isEmail;
   const authOptions = useQuery({ queryKey: ["auth", "options"], queryFn: () => auth.options(), staleTime: 300_000 });
 
   const branding = useQuery({ queryKey: ["branding"], queryFn: () => dashboardApi.branding(), staleTime: 300_000 });
@@ -95,6 +103,7 @@ export function LoginPage() {
       if (res.kind === "mfa") {
         setMfaMethods(res.methods);
         setEmailHint(res.emailHint);
+        setTelegramHint(res.telegramHint);
         setNotice(null);
         setStep("mfa");
         return;
@@ -128,6 +137,16 @@ export function LoginPage() {
     onError: (err) => setError(loginErrorKey(err)),
   });
 
+  const resendTelegram = useMutation({
+    mutationFn: () => auth.mfaTelegramSend(),
+    onSuccess: (res) => {
+      setError(null);
+      if (res.telegram_hint) setTelegramHint(res.telegram_hint);
+      setNotice("login.telegramCodeSent");
+    },
+    onError: (err) => setError(loginErrorKey(err)),
+  });
+
   const forgot = useMutation({
     mutationFn: (login: string) => auth.forgotPassword(login.trim()),
     onSuccess: () => {
@@ -146,6 +165,7 @@ export function LoginPage() {
       if (res.kind === "mfa") {
         setMfaMethods(res.methods);
         setEmailHint(res.emailHint);
+        setTelegramHint(res.telegramHint);
         setNotice(null);
         setStep("mfa");
         return;
@@ -172,7 +192,9 @@ export function LoginPage() {
     step === "mfa"
       ? isEmail
         ? t("login.emailMfaDescription")
-        : t("login.mfaDescription")
+        : isTelegramMfa
+          ? t("login.telegramMfaDescription")
+          : t("login.mfaDescription")
       : step === "forgot"
         ? t("login.forgotDescription")
         : t("login.description");
@@ -297,23 +319,51 @@ export function LoginPage() {
                       </Button>
                     )}
                     {telegramBotId && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="w-full border-[#2AABEE]/40 text-[#2AABEE] hover:bg-[#2AABEE]/10 hover:text-[#229ED9] dark:border-[#2AABEE]/50"
-                        disabled={telegramLogin.isPending}
-                        onClick={() => {
-                          setError(null);
-                          void openTelegramAuthPopup(telegramBotId)
-                            .then((payload) => {
-                              if (payload) telegramLogin.mutate(payload);
-                            })
-                            .catch(() => setError("login.telegramPopupBlocked"));
-                        }}
-                      >
-                        {telegramLogin.isPending ? <Loader2 className="animate-spin" /> : <TelegramIcon />}
-                        {t("login.continueWithTelegram")}
-                      </Button>
+                      <>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full border-[#2AABEE]/40 text-[#2AABEE] hover:bg-[#2AABEE]/10 hover:text-[#229ED9] dark:border-[#2AABEE]/50"
+                          disabled={telegramLogin.isPending}
+                          onClick={() => {
+                            setError(null);
+                            setTgBotOpen(true);
+                          }}
+                        >
+                          {telegramLogin.isPending ? <Loader2 className="animate-spin" /> : <TelegramIcon />}
+                          {t("login.continueWithTelegram")}
+                        </Button>
+                        <TelegramBotDialog
+                          open={tgBotOpen}
+                          onOpenChange={setTgBotOpen}
+                          title={t("login.continueWithTelegram")}
+                          description={t("telegram.botLoginHint")}
+                          start={() => auth.telegramBotStart()}
+                          poll={async (cid) => {
+                            const res = await auth.telegramBotPoll(cid);
+                            if (res.status === "pending") return { done: false };
+                            if (res.status === "expired") return { done: false, expired: true };
+                            const mapped = loginResult(res as Parameters<typeof loginResult>[0]);
+                            if (mapped.kind === "mfa") {
+                              setMfaMethods(mapped.methods);
+                              setEmailHint(mapped.emailHint);
+                              setTelegramHint(mapped.telegramHint);
+                              setNotice(null);
+                              setStep("mfa");
+                            } else {
+                              done(mapped.me);
+                            }
+                            return { done: true };
+                          }}
+                          onFallbackWidget={() => {
+                            void openTelegramAuthPopup(telegramBotId)
+                              .then((payload) => {
+                                if (payload) telegramLogin.mutate(payload);
+                              })
+                              .catch(() => setError("login.telegramPopupBlocked"));
+                          }}
+                        />
+                      </>
                     )}
                     {oidc.map((p) => (
                       <Button
@@ -338,7 +388,9 @@ export function LoginPage() {
           ) : (
             <form onSubmit={mfaForm.handleSubmit((v) => mfa.mutate(v.code))} noValidate>
               <CardContent className="space-y-2">
-                <Label htmlFor="code">{isEmail ? t("login.emailCode") : t("login.totp")}</Label>
+                <Label htmlFor="code">
+                  {isEmail ? t("login.emailCode") : isTelegramMfa ? t("login.telegramCode") : t("login.totp")}
+                </Label>
                 <Input
                   id="code"
                   autoComplete="one-time-code"
@@ -352,7 +404,15 @@ export function LoginPage() {
                   <p className="text-sm text-destructive">{t(mfaForm.formState.errors.code.message)}</p>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    {isEmail ? (emailHint ? t("login.emailCodeHintTo", { email: emailHint }) : t("login.emailCodeHint")) : t("login.totpHint")}
+                    {isEmail
+                      ? emailHint
+                        ? t("login.emailCodeHintTo", { email: emailHint })
+                        : t("login.emailCodeHint")
+                      : isTelegramMfa
+                        ? telegramHint
+                          ? t("login.telegramCodeHintTo", { target: telegramHint })
+                          : t("login.telegramCodeHint")
+                        : t("login.totpHint")}
                   </p>
                 )}
               </CardContent>
@@ -365,6 +425,18 @@ export function LoginPage() {
                   <Button type="button" variant="outline" className="w-full" disabled={resend.isPending} onClick={() => resend.mutate()}>
                     {resend.isPending ? <Loader2 className="animate-spin" /> : <Mail />}
                     {t("login.emailResend")}
+                  </Button>
+                )}
+                {hasTelegramMfaOption && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    disabled={resendTelegram.isPending}
+                    onClick={() => resendTelegram.mutate()}
+                  >
+                    {resendTelegram.isPending ? <Loader2 className="animate-spin" /> : <TelegramIcon />}
+                    {isTelegramMfa ? t("login.telegramResend") : t("login.useTelegramCode")}
                   </Button>
                 )}
                 {mfaPasskey && (
