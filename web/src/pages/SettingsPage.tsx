@@ -1013,9 +1013,9 @@ export function SettingsPage() {
                 )}
               />
             </Field>
-            <div className="space-y-2 rounded-lg bg-muted/35 p-3">
+            <div className="space-y-3 rounded-lg bg-muted/35 p-3">
               <p className="text-xs font-medium text-muted-foreground">{t("appearance.paletteLabel")}</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6">
                 {KIT_PALETTES.map((p) => (
                   <button
                     key={p.id}
@@ -1024,18 +1024,19 @@ export function SettingsPage() {
                       form.setValue("theme_accent", p.accent, { shouldDirty: true });
                       form.setValue(p.dark ? "theme_background_dark" : "theme_background_light", p.bg, { shouldDirty: true });
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+                    className="flex flex-col items-start gap-1.5 rounded-lg border border-border/60 bg-background/50 p-2 text-left text-muted-foreground transition-all hover:border-primary hover:text-foreground"
                   >
-                    <span className="inline-flex h-3 w-3 shrink-0 overflow-hidden rounded-full border border-white/20">
-                      <span className="h-full w-1/2" style={{ backgroundColor: p.bg }} />
-                      <span className="h-full w-1/2" style={{ backgroundColor: p.accent }} />
+                    <span className="flex h-7 w-full overflow-hidden rounded border border-white/15">
+                      <span className="h-full w-2/5" style={{ backgroundColor: p.bg }} />
+                      <span className="h-full w-2/5" style={{ backgroundColor: p.surface }} />
+                      <span className="h-full w-1/5" style={{ backgroundColor: p.accent }} />
                     </span>
-                    {p.label}
+                    <span className="w-full truncate text-xs font-medium">{p.label}</span>
                   </button>
                 ))}
               </div>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-xs text-muted-foreground">{t("appearance.accentLabel")}:</span>
+              <p className="pt-1 text-xs font-medium text-muted-foreground">{t("appearance.accentLabel")}</p>
+              <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
                 {KIT_ACCENTS.map((a) => (
                   <button
                     key={a.id}
@@ -1043,9 +1044,11 @@ export function SettingsPage() {
                     aria-label={a.id}
                     title={a.id}
                     onClick={() => form.setValue("theme_accent", a.hex, { shouldDirty: true })}
-                    className="inline-flex h-5 w-5 rounded-full border border-white/20 transition-transform hover:scale-110"
-                    style={{ backgroundColor: a.hex }}
-                  />
+                    className="flex flex-col items-center gap-1 rounded-lg border border-border/60 bg-background/50 p-2 text-muted-foreground transition-all hover:border-primary hover:text-foreground"
+                  >
+                    <span className="h-5 w-5 rounded-full border border-white/20" style={{ backgroundColor: a.hex }} />
+                    <span className="w-full truncate text-center text-[11px]">{t(`appearance.accents.${a.id}`)}</span>
+                  </button>
                 ))}
               </div>
             </div>
@@ -1166,9 +1169,9 @@ export function SettingsPage() {
               hint={t("settings.requireEmail2faHint")}
               control={<Controller control={form.control} name="require_email_2fa" render={({ field }) => <Switch id="s-require_email_2fa" checked={field.value} onCheckedChange={field.onChange} />} />}
             />
-            <div className="space-y-2 rounded-lg bg-muted/35 p-3">
+            <div className="space-y-3 rounded-lg bg-muted/35 p-3">
               <p className="text-xs font-medium text-muted-foreground">{t("appearance.paletteLabel")}</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6">
                 {KIT_PALETTES.map((p) => (
                   <button
                     key={p.id}
@@ -1177,18 +1180,19 @@ export function SettingsPage() {
                       form.setValue("theme_accent", p.accent, { shouldDirty: true });
                       form.setValue(p.dark ? "theme_background_dark" : "theme_background_light", p.bg, { shouldDirty: true });
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+                    className="flex flex-col items-start gap-1.5 rounded-lg border border-border/60 bg-background/50 p-2 text-left text-muted-foreground transition-all hover:border-primary hover:text-foreground"
                   >
-                    <span className="inline-flex h-3 w-3 shrink-0 overflow-hidden rounded-full border border-white/20">
-                      <span className="h-full w-1/2" style={{ backgroundColor: p.bg }} />
-                      <span className="h-full w-1/2" style={{ backgroundColor: p.accent }} />
+                    <span className="flex h-7 w-full overflow-hidden rounded border border-white/15">
+                      <span className="h-full w-2/5" style={{ backgroundColor: p.bg }} />
+                      <span className="h-full w-2/5" style={{ backgroundColor: p.surface }} />
+                      <span className="h-full w-1/5" style={{ backgroundColor: p.accent }} />
                     </span>
-                    {p.label}
+                    <span className="w-full truncate text-xs font-medium">{p.label}</span>
                   </button>
                 ))}
               </div>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-xs text-muted-foreground">{t("appearance.accentLabel")}:</span>
+              <p className="pt-1 text-xs font-medium text-muted-foreground">{t("appearance.accentLabel")}</p>
+              <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
                 {KIT_ACCENTS.map((a) => (
                   <button
                     key={a.id}
@@ -1196,9 +1200,11 @@ export function SettingsPage() {
                     aria-label={a.id}
                     title={a.id}
                     onClick={() => form.setValue("theme_accent", a.hex, { shouldDirty: true })}
-                    className="inline-flex h-5 w-5 rounded-full border border-white/20 transition-transform hover:scale-110"
-                    style={{ backgroundColor: a.hex }}
-                  />
+                    className="flex flex-col items-center gap-1 rounded-lg border border-border/60 bg-background/50 p-2 text-muted-foreground transition-all hover:border-primary hover:text-foreground"
+                  >
+                    <span className="h-5 w-5 rounded-full border border-white/20" style={{ backgroundColor: a.hex }} />
+                    <span className="w-full truncate text-center text-[11px]">{t(`appearance.accents.${a.id}`)}</span>
+                  </button>
                 ))}
               </div>
             </div>
