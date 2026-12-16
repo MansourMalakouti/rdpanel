@@ -22,7 +22,7 @@ import { applyMotion, applySkin, readStoredMotion, readStoredSkin, type MotionLe
 import { useTheme } from "@/lib/theme-provider";
 import { cn } from "@/lib/utils";
 
-const BACKDROP_PREVIEWS: Record<BackdropKind, string> = {
+const BACKDROP_PREVIEWS_DARK: Record<BackdropKind, string> = {
   none: "#0b0b0e",
   aurora:
     "radial-gradient(65% 60% at 15% 15%, rgba(59,130,246,0.45), transparent 70%), radial-gradient(50% 50% at 85% 25%, rgba(168,85,247,0.4), transparent 70%), radial-gradient(60% 55% at 50% 100%, rgba(20,184,166,0.35), transparent 70%), #0e1017",
@@ -32,6 +32,18 @@ const BACKDROP_PREVIEWS: Record<BackdropKind, string> = {
     "radial-gradient(45% 45% at 75% 25%, rgba(236,72,153,0.45), transparent 70%), radial-gradient(50% 45% at 20% 75%, rgba(99,102,241,0.45), transparent 70%), #100e1a",
   dots: "radial-gradient(rgba(255,255,255,0.28) 1px, transparent 1.4px) 0 0 / 8px 8px, #111216",
   grid: "linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px) 0 0 / 10px 10px, #111216",
+};
+
+const BACKDROP_PREVIEWS_LIGHT: Record<BackdropKind, string> = {
+  none: "#f8fafc",
+  aurora:
+    "radial-gradient(65% 60% at 15% 15%, rgba(59,130,246,0.26), transparent 70%), radial-gradient(50% 50% at 85% 25%, rgba(168,85,247,0.22), transparent 70%), radial-gradient(60% 55% at 50% 100%, rgba(20,184,166,0.22), transparent 70%), #f8fafc",
+  sunset: "linear-gradient(165deg, rgba(249,115,22,0.25), rgba(219,39,119,0.18) 50%, rgba(124,58,237,0.2)), #fdf8f6",
+  ocean: "linear-gradient(180deg, rgba(14,165,233,0.24), rgba(30,58,138,0.2)), #f0f7ff",
+  nebula:
+    "radial-gradient(45% 45% at 75% 25%, rgba(236,72,153,0.24), transparent 70%), radial-gradient(50% 45% at 20% 75%, rgba(99,102,241,0.24), transparent 70%), #f8f7fc",
+  dots: "radial-gradient(rgba(24,24,27,0.24) 1px, transparent 1.4px) 0 0 / 8px 8px, #f8fafc",
+  grid: "linear-gradient(rgba(24,24,27,0.12) 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(90deg, rgba(24,24,27,0.12) 1px, transparent 1px) 0 0 / 10px 10px, #f8fafc",
 };
 
 const tileCls = (active: boolean) =>
@@ -108,6 +120,11 @@ export function AppearanceSection() {
     });
   };
 
+  const isDark =
+    theme === "dark" ||
+    (theme === "system" && typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const palettesForMode = KIT_PALETTES.filter((p) => p.dark === isDark);
+  const backdropPreviews = isDark ? BACKDROP_PREVIEWS_DARK : BACKDROP_PREVIEWS_LIGHT;
   const isCustomAccent = !!userTheme.accent && userTheme.accent !== "mono" && !KIT_ACCENTS.some((a) => a.hex === userTheme.accent);
 
   return (
@@ -183,7 +200,7 @@ export function AppearanceSection() {
             </span>
             <span className="w-full truncate text-xs font-medium">{t("appearance.panelDefault")}</span>
           </button>
-          {KIT_PALETTES.map((p) => (
+          {palettesForMode.map((p) => (
             <button
               key={p.id}
               type="button"
@@ -296,7 +313,7 @@ export function AppearanceSection() {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {(["none", "aurora", "sunset", "ocean", "nebula", "dots", "grid"] as BackdropKind[]).map((b) => (
             <button key={b} type="button" onClick={() => updateUserTheme({ backdrop: b })} className={tileCls(userTheme.backdrop === b)}>
-              <span className="h-7 w-full rounded border border-border/70" style={{ background: BACKDROP_PREVIEWS[b] }} />
+              <span className="h-7 w-full rounded border border-border/70" style={{ background: backdropPreviews[b] }} />
               <span className="w-full truncate text-xs font-medium">{t(`appearance.backdrops.${b}`)}</span>
             </button>
           ))}

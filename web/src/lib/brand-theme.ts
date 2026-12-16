@@ -24,7 +24,7 @@ export interface KitPalette {
   mono?: boolean;
 }
 
-/** 31 ready-made themes ported from kemono-download-button & pinus-ui-kit. */
+/** Ready-made dark & light themes ported from kemono-download-button & pinus-ui-kit. */
 export const KIT_PALETTES: readonly KitPalette[] = [
   { id: "zinc", label: "Zinc (shadcn)", bg: "#09090b", surface: "#18181b", text: "#fafafa", accent: "#fafafa", dark: true, mono: true },
   { id: "black", label: "Black (OLED)", bg: "#000000", surface: "#0c0c0d", text: "#fafafa", accent: "#fafafa", dark: true, mono: true },
@@ -40,8 +40,6 @@ export const KIT_PALETTES: readonly KitPalette[] = [
   { id: "forest", label: "Forest", bg: "#0f1712", surface: "#17221b", text: "#e3efe6", accent: "#4ade80", dark: true },
   { id: "rose", label: "Rose", bg: "#1a1215", surface: "#251a1e", text: "#f3e6ea", accent: "#fb7185", dark: true },
   { id: "coffee", label: "Coffee", bg: "#1c1714", surface: "#27201b", text: "#efe5da", accent: "#f0a35e", dark: true },
-  { id: "sepia", label: "Sepia (light)", bg: "#efe6d6", surface: "#faf5eb", text: "#3d3326", accent: "#b5651d", dark: false },
-  { id: "paper", label: "Soft light", bg: "#e9ecf0", surface: "#f6f7f9", text: "#1f2328", accent: "#0a7fd0", dark: false },
   { id: "dracula", label: "Dracula", bg: "#282a36", surface: "#343746", text: "#f8f8f2", accent: "#bd93f9", dark: true },
   { id: "onedark", label: "One Dark", bg: "#282c34", surface: "#31363f", text: "#abb2bf", accent: "#61afef", dark: true },
   { id: "tokyostorm", label: "Tokyo Night Storm", bg: "#24283b", surface: "#2f344d", text: "#c0caf5", accent: "#7aa2f7", dark: true },
@@ -57,6 +55,23 @@ export const KIT_PALETTES: readonly KitPalette[] = [
   { id: "githubdimmed", label: "GitHub Dimmed", bg: "#22272e", surface: "#2d333b", text: "#adbac7", accent: "#539bf5", dark: true },
   { id: "palenight", label: "Palenight", bg: "#292d3e", surface: "#32364a", text: "#a6accd", accent: "#82aaff", dark: true },
   { id: "monokai", label: "Monokai Pro", bg: "#2d2a2e", surface: "#363337", text: "#fcfcfa", accent: "#ffd866", dark: true },
+  // Light palettes
+  { id: "zinc-light", label: "Zinc (light)", bg: "#f4f4f5", surface: "#ffffff", text: "#18181b", accent: "#18181b", dark: false, mono: true },
+  { id: "slate-light", label: "Slate (light)", bg: "#f1f5f9", surface: "#ffffff", text: "#0f172a", accent: "#0f172a", dark: false, mono: true },
+  { id: "stone-light", label: "Stone (light)", bg: "#f5f5f4", surface: "#fafaf9", text: "#1c1917", accent: "#1c1917", dark: false, mono: true },
+  { id: "paper", label: "Soft light", bg: "#e9ecf0", surface: "#f6f7f9", text: "#1f2328", accent: "#0a7fd0", dark: false },
+  { id: "sepia", label: "Sepia (light)", bg: "#efe6d6", surface: "#faf5eb", text: "#3d3326", accent: "#b5651d", dark: false },
+  { id: "github-light", label: "GitHub Light", bg: "#f6f8fa", surface: "#ffffff", text: "#1f2328", accent: "#0969da", dark: false },
+  { id: "onelight", label: "One Light", bg: "#fafafa", surface: "#ffffff", text: "#383a42", accent: "#4078f2", dark: false },
+  { id: "nord-light", label: "Nord Light", bg: "#eceff4", surface: "#f8fafc", text: "#2e3440", accent: "#5e81ac", dark: false },
+  { id: "latte", label: "Catppuccin Latte", bg: "#eff1f5", surface: "#fafbfd", text: "#4c4f69", accent: "#8839ef", dark: false },
+  { id: "tokyoday", label: "Tokyo Night Day", bg: "#e1e2e7", surface: "#f2f3f6", text: "#3760bf", accent: "#2e7de9", dark: false },
+  { id: "gruvbox-light", label: "Gruvbox Light", bg: "#fbf1c7", surface: "#f9f5d7", text: "#3c3836", accent: "#d65d0e", dark: false },
+  { id: "solarized-light", label: "Solarized Light", bg: "#fdf6e3", surface: "#eee8d5", text: "#586e75", accent: "#268bd2", dark: false },
+  { id: "everforest-light", label: "Everforest Light", bg: "#fdf6e3", surface: "#f4f0d9", text: "#5c6a72", accent: "#8da101", dark: false },
+  { id: "rosepine-dawn", label: "Rosé Pine Dawn", bg: "#faf4ed", surface: "#fffaf3", text: "#575279", accent: "#907aa9", dark: false },
+  { id: "forest-light", label: "Forest (light)", bg: "#edf5ef", surface: "#f7fbf8", text: "#1b3322", accent: "#16a34a", dark: false },
+  { id: "rose-light", label: "Rose (light)", bg: "#fdf2f4", surface: "#fff8f9", text: "#4c1d2b", accent: "#e11d48", dark: false },
 ];
 
 /** 10 named accent swatches from kemono-download-button. */
