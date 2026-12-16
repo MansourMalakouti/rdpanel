@@ -13,8 +13,7 @@ import { UserGroupPicker } from "@/components/pickers";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Switch, Textarea } from "@/components/ui/misc";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Segmented, Switch, Textarea } from "@/components/ui/misc";
 
 export const USERNAME_RE = /^[A-Za-z0-9._@-]+$/;
 
@@ -116,32 +115,34 @@ export function UserFields({
           control={form.control}
           name="role"
           render={({ field }) => (
-            <Select value={field.value} onValueChange={field.onChange} disabled={lastAdmin || isService}>
-              <SelectTrigger id="u-role">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="user">{t("roles.user")}</SelectItem>
-                <SelectItem value="admin">{t("roles.admin")}</SelectItem>
-              </SelectContent>
-            </Select>
+            <Segmented
+              aria-label={t("users.role")}
+              disabled={lastAdmin || isService}
+              value={field.value}
+              onChange={field.onChange}
+              options={[
+                { value: "user", label: t("roles.user") },
+                { value: "admin", label: t("roles.admin") },
+              ]}
+            />
           )}
         />
       </Field>
-      <Field label={t("users.status")} htmlFor="u-status">
+      <Field label={t("users.status")}>
         <Controller
           control={form.control}
           name="status"
           render={({ field }) => (
-            <Select value={field.value} onValueChange={field.onChange} disabled={lastAdmin}>
-              <SelectTrigger id="u-status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="active">{t("users.active")}</SelectItem>
-                <SelectItem value="disabled">{t("users.disabled")}</SelectItem>
-              </SelectContent>
-            </Select>
+            <Segmented
+              aria-label={t("users.status")}
+              disabled={lastAdmin}
+              value={field.value}
+              onChange={field.onChange}
+              options={[
+                { value: "active", label: t("users.active") },
+                { value: "disabled", label: t("users.disabled") },
+              ]}
+            />
           )}
         />
       </Field>

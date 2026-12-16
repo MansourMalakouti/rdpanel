@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Skeleton, Switch } from "@/components/ui/misc";
+import { Segmented, Skeleton, Switch } from "@/components/ui/misc";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EMAIL_LANGUAGES, type EmailLanguage, languageName } from "@/i18n/languages";
 import { useMe } from "@/lib/session";
@@ -121,16 +121,17 @@ export function EmailSettingsCard() {
             <Input id="smtp-host" value={d.host} disabled={fromConfig} placeholder="smtp.example.com" onChange={(e) => set({ host: e.target.value })} />
           </Field>
           <Field label={t("emailSettings.encryption")}>
-            <Select value={d.encryption} disabled={fromConfig} onValueChange={(v) => set({ encryption: v as Encryption })}>
-              <SelectTrigger aria-label={t("emailSettings.encryption")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="starttls">STARTTLS</SelectItem>
-                <SelectItem value="tls">TLS (SMTPS)</SelectItem>
-                <SelectItem value="none">{t("emailSettings.noEncryption")}</SelectItem>
-              </SelectContent>
-            </Select>
+            <Segmented
+              aria-label={t("emailSettings.encryption")}
+              disabled={fromConfig}
+              value={d.encryption}
+              onChange={(v) => set({ encryption: v as Encryption })}
+              options={[
+                { value: "starttls", label: "STARTTLS" },
+                { value: "tls", label: "TLS (SMTPS)" },
+                { value: "none", label: t("emailSettings.noEncryption") },
+              ]}
+            />
           </Field>
           <Field label={t("emailSettings.port")} htmlFor="smtp-port" error={errors.port} hint={t("emailSettings.portHint")}>
             <Input id="smtp-port" inputMode="numeric" value={d.port} disabled={fromConfig} onChange={(e) => set({ port: e.target.value.replace(/\D/g, "") })} />

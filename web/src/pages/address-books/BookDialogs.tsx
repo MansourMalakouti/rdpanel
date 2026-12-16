@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Checkbox, Skeleton, Textarea } from "@/components/ui/misc";
+import { Checkbox, Segmented, Skeleton, Textarea } from "@/components/ui/misc";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { argbToHex, DEFAULT_TAG_COLOR, hexToArgb, TAG_PALETTE } from "@/lib/argb";
 import { useDebounced } from "@/lib/hooks";
@@ -168,21 +168,19 @@ export function BookDialog({
 
 const PERMISSIONS: Permission[] = ["read", "read_write", "full"];
 
-function PermissionSelect({ value, onChange, id }: { value: Permission; onChange: (p: Permission) => void; id?: string }) {
+function PermissionSelect({ value, onChange }: { value: Permission; onChange: (p: Permission) => void; id?: string }) {
   const { t } = useTranslation();
   return (
-    <Select value={value} onValueChange={(v) => onChange(v as Permission)}>
-      <SelectTrigger id={id} className="h-8 w-36">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {PERMISSIONS.map((p) => (
-          <SelectItem key={p} value={p}>
-            {t(`books.permission.${p}`)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <Segmented
+      aria-label={t("books.share")}
+      size="sm"
+      value={value}
+      onChange={onChange}
+      options={PERMISSIONS.map((p) => ({
+        value: p,
+        label: t(`books.permission.${p}`),
+      }))}
+    />
   );
 }
 

@@ -11,7 +11,7 @@ import { expiryDays, TokenExpiry, type ExpiryState } from "@/components/TokenExp
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Segmented } from "@/components/ui/misc";
 import { useMe } from "@/lib/session";
 
 export const apiTokenKeys = { mine: ["me", "api-tokens"] as const };
@@ -98,17 +98,16 @@ export function ApiTokenCreateDialog({
               <Input id="at-name" maxLength={64} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
             </Field>
             <div className="grid gap-3">
-              <Field label={t("apiTokens.scope")} htmlFor="at-scope">
-                <Select value={scope} onValueChange={(v) => setScope(v as "read" | "write" | "connect")}>
-                  <SelectTrigger id="at-scope">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="read">{t("apiTokens.scope_read")}</SelectItem>
-                    <SelectItem value="write">{t("apiTokens.scope_write")}</SelectItem>
-                    <SelectItem value="connect">{t("apiTokens.scope_connect")}</SelectItem>
-                  </SelectContent>
-                </Select>
+              <Field label={t("apiTokens.scope")}>
+                <Segmented
+                  aria-label={t("apiTokens.scope")}
+                  value={scope}
+                  onChange={(v) => setScope(v)}
+                  options={(["read", "write", "connect"] as const).map((s) => ({
+                    value: s,
+                    label: t(`apiTokens.scope_${s}`),
+                  }))}
+                />
               </Field>
               <Field label={t("apiTokens.expiry")} htmlFor="at-expiry">
                 <TokenExpiry id="at-expiry" value={expiry} onChange={setExpiry} />

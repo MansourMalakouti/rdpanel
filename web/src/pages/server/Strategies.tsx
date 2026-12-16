@@ -25,8 +25,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Skeleton, Switch, Textarea } from "@/components/ui/misc";
+import { Segmented, Skeleton, Switch, Textarea } from "@/components/ui/misc";
 import { ignoredStrategyKeys } from "@/lib/strategyOptions";
 
 /** Preset option sets; their names and notes are strategies.templates.<key> and strategies.templateNotes.<key>. */
@@ -247,31 +246,33 @@ function StrategyDialog({
               {t("strategies.sections.auth")}
             </h4>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               <Field label={t("strategies.approveMode.label")}>
-                <Select value={approveMode} onValueChange={setApproveMode}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="both">{t("strategies.approveMode.both")}</SelectItem>
-                    <SelectItem value="password">{t("strategies.approveMode.password")}</SelectItem>
-                    <SelectItem value="click">{t("strategies.approveMode.click")}</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Segmented
+                  aria-label={t("strategies.approveMode.label")}
+                  size="sm"
+                  value={approveMode}
+                  onChange={setApproveMode}
+                  options={[
+                    { value: "both", label: t("strategies.approveMode.both") },
+                    { value: "password", label: t("strategies.approveMode.password") },
+                    { value: "click", label: t("strategies.approveMode.click") },
+                  ]}
+                />
               </Field>
 
               <Field label={t("strategies.verificationMethod.label")}>
-                <Select value={verifyMethod} onValueChange={setVerifyMethod}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="both">{t("strategies.verificationMethod.both")}</SelectItem>
-                    <SelectItem value="use-temporary-password">{t("strategies.verificationMethod.temporary")}</SelectItem>
-                    <SelectItem value="use-permanent-password">{t("strategies.verificationMethod.permanent")}</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Segmented
+                  aria-label={t("strategies.verificationMethod.label")}
+                  size="sm"
+                  value={verifyMethod}
+                  onChange={setVerifyMethod}
+                  options={[
+                    { value: "both", label: t("strategies.verificationMethod.both") },
+                    { value: "use-temporary-password", label: t("strategies.verificationMethod.temporary") },
+                    { value: "use-permanent-password", label: t("strategies.verificationMethod.permanent") },
+                  ]}
+                />
               </Field>
             </div>
 

@@ -102,6 +102,7 @@ export function Segmented<T extends string>({
   onChange,
   options,
   size = "default",
+  disabled = false,
   className,
   "aria-label": ariaLabel,
 }: {
@@ -109,6 +110,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
   options: readonly SegmentedOption<T>[];
   size?: "default" | "sm";
+  disabled?: boolean;
   className?: string;
   "aria-label"?: string;
 }) {
@@ -116,7 +118,12 @@ export function Segmented<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={cn("inline-flex max-w-full flex-wrap items-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground", className)}
+      aria-disabled={disabled || undefined}
+      className={cn(
+        "inline-flex max-w-full flex-wrap items-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground",
+        disabled && "pointer-events-none opacity-50",
+        className,
+      )}
     >
       {options.map((o) => {
         const on = o.value === value;
@@ -125,6 +132,7 @@ export function Segmented<T extends string>({
             key={o.value}
             type="button"
             role="tab"
+            disabled={disabled}
             aria-selected={on}
             data-state={on ? "active" : "inactive"}
             onClick={() => onChange(o.value)}

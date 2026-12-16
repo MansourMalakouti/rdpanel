@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Skeleton, Switch } from "@/components/ui/misc";
+import { Segmented, Skeleton, Switch } from "@/components/ui/misc";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const DEFAULT_SCOPES: Record<IdpKind, string> = {
@@ -152,32 +152,26 @@ function ProviderDialog({ provider, open, onOpenChange }: { provider: IdentityPr
             <DialogDescription>{t("idp.dialogHint")}</DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label={t("idp.kind")} htmlFor="idp-kind">
+            <Field label={t("idp.kind")}>
               <Controller
                 control={form.control}
                 name="kind"
                 render={({ field }) => (
-                  <Select
-                    value={field.value}
+                  <Segmented
+                    aria-label={t("idp.kind")}
                     disabled={editing}
-                    onValueChange={(v) => {
+                    value={field.value}
+                    onChange={(v) => {
                       field.onChange(v);
                       form.setValue("scopes", DEFAULT_SCOPES[v as IdpKind]);
                       if (!form.getValues("display_name")) form.setValue("display_name", t(`idp.kinds.${v}`));
                       if (!form.getValues("slug")) form.setValue("slug", v);
                     }}
-                  >
-                    <SelectTrigger id="idp-kind">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(["github", "google", "oidc"] as const).map((k) => (
-                        <SelectItem key={k} value={k}>
-                          {t(`idp.kinds.${k}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    options={(["github", "google", "oidc"] as const).map((k) => ({
+                      value: k,
+                      label: t(`idp.kinds.${k}`),
+                    }))}
+                  />
                 )}
               />
             </Field>
