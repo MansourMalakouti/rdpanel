@@ -86,9 +86,9 @@ export default defineConfig(({ mode }) => {
           // Stable vendor chunks: better long-term caching of /assets/*.
           manualChunks(id) {
             if (!id.includes("node_modules")) return undefined;
-            // Swagger UI: only the api-docs entry imports it; let Rollup keep it there
-            // (a manual chunk would also capture shared CJS helpers the SPA imports).
-            if (id.includes("swagger-ui-dist")) return undefined;
+            // Scalar API Reference: only the api-docs entry imports it; let Rollup keep it there
+            // (a manual chunk would also capture shared helpers or bloat the SPA vendor chunk).
+            if (/[\\/]node_modules[\\/](@scalar|vue|@vue)[\\/]/.test(id)) return undefined;
             // xterm.js and its icon font (web client terminal) and the Opus fallback decoder load on demand.
             if (/[\\/]node_modules[\\/](@xterm|opus-decoder|@wasm-audio-decoders)[\\/]/.test(id)) return undefined;
             if (/[\\/]node_modules[\\/]rdweb[\\/]dist[\\/]react[\\/]fonts[\\/]/.test(id)) return undefined;

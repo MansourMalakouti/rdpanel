@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SUPPORTED_LANGUAGES } from "@/i18n/languages";
 
-import { csrfInterceptor, docsLanguage, docsStrings, mountApiDocs, readCookie, relaxCsrfParam } from "./page";
+import { csrfBeforeRequest, docsLanguage, docsStrings, mountApiDocs, readCookie, relaxCsrfParam } from "./page";
 
 const sources = import.meta.glob<string>(["/src/**/*.{ts,tsx}", "!/src/apidocs/**"], {
   query: "?raw",
@@ -17,43 +17,44 @@ afterEach(() => {
 });
 
 describe("api docs page", () => {
-  it("keeps Swagger UI out of the SPA bundle (only the api-docs entry imports it)", () => {
+  it("keeps Scalar out of the SPA bundle (only the api-docs entry imports it)", () => {
     expect(Object.keys(sources).length).toBeGreaterThan(20);
     const offenders = Object.entries(sources)
-      .filter(([, src]) => src.includes("swagger-ui"))
+      .filter(([, src]) => src.includes("@scalar/api-reference") || src.includes("swagger-ui"))
       .map(([p]) => p);
     expect(offenders).toEqual([]);
   });
 
-  it("mounts Swagger UI with the fetched spec and the panel chrome", async () => {
+  it("mounts Scalar with the fetched spec and the panel chrome", async () => {
     document.body.innerHTML = `<a id="apidocs-back" href="/"></a><strong id="apidocs-title"></strong><span id="apidocs-hint"></span><main id="apidocs-root"></main>`;
     localStorage.setItem("rdpanel-lang", "ru");
     localStorage.setItem("rdpanel-theme", "dark");
     const spec = { openapi: "3.1.0", components: { parameters: { CsrfHeader: { name: "X-CSRF-Token", in: "header", required: true } } } };
     const fetchMock = vi.fn((url: string) => Promise.resolve(new Response(url === "openapi.json" ? JSON.stringify(spec) : "{}")));
     vi.stubGlobal("fetch", fetchMock);
-    const ui = vi.fn(() => ({}));
+    const createRef = vi.fn(() => ({}));
 
-    await mountApiDocs(ui);
+    await mountApiDocs(createRef);
 
-    expect(ui).toHaveBeenCalledTimes(1);
-    const opts = (ui.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
-    expect(opts.spec).toMatchObject({ components: { parameters: { CsrfHeader: { required: false } } } });
-    expect(opts.validatorUrl).toBeNull();
-    expect(opts.domNode).toBe(document.getElementById("apidocs-root"));
-    expect(typeof opts.requestInterceptor).toBe("function");
+    expect(createRef).toHaveBeenCalledTimes(1);
+    const [el, opts] = createRef.mock.calls[0] as unknown as [HTMLElement, Record<string, unknown>];
+    expect(el).toBe(document.getElementById("apidocs-root"));
+    expect(opts.content).toMatchObject({ components: { parameters: { CsrfHeader: { required: false } } } });
+    expect(opts.darkMode).toBe(true);
+    expect(opts.withDefaultFonts).toBe(false);
+    expect(typeof opts.onBeforeRequest).toBe("function");
     expect(document.getElementById("apidocs-title")?.textContent).toBe("Документация API");
     expect(document.documentElement.lang).toBe("ru");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(fetchMock).toHaveBeenCalledWith("admin/auth/csrf", { credentials: "same-origin" });
   });
 
-  it("shows an error instead of Swagger UI when the spec cannot be loaded", async () => {
+  it("shows an error instead of Scalar when the spec cannot be loaded", async () => {
     document.body.innerHTML = `<main id="apidocs-root"></main>`;
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response("", { status: 401 }))));
-    const ui = vi.fn();
-    await mountApiDocs(ui);
-    expect(ui).not.toHaveBeenCalled();
+    const createRef = vi.fn();
+    await mountApiDocs(createRef);
+    expect(createRef).not.toHaveBeenCalled();
     expect(document.getElementById("apidocs-root")?.textContent).toContain("/api/v1/openapi.json");
   });
 
@@ -69,12 +70,15 @@ describe("api docs page", () => {
   it("adds X-CSRF-Token from the rdpanel_csrf cookie to non-GET requests only", () => {
     const cookie = "a=1; rdpanel_csrf=tok%3D1; b=2";
     expect(readCookie("rdpanel_csrf", cookie)).toBe("tok=1");
-    expect(csrfInterceptor({ method: "POST", headers: { Accept: "*/*" } }, cookie).headers).toEqual({
-      Accept: "*/*",
-      "X-CSRF-Token": "tok=1",
-    });
-    expect(csrfInterceptor({ method: "get", headers: {} }, cookie).headers).toEqual({});
-    expect(csrfInterceptor({ method: "DELETE", headers: {} }, "x=1").headers).toEqual({});
+    const postHeaders = new Headers();
+    csrfBeforeRequest({ requestBuilder: { method: "POST", headers: postHeaders } }, cookie);
+    expect(postHeaders.get("X-CSRF-Token")).toBe("tok=1");
+    const getHeaders = new Headers();
+    csrfBeforeRequest({ requestBuilder: { method: "get", headers: getHeaders } }, cookie);
+    expect(getHeaders.get("X-CSRF-Token")).toBeNull();
+    const delHeaders: Record<string, string> = {};
+    csrfBeforeRequest({ request: { method: "DELETE", headers: delHeaders } }, "x=1");
+    expect(delHeaders).toEqual({});
   });
 
   it("picks the panel language", () => {

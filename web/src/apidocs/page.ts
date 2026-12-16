@@ -1,11 +1,10 @@
 /**
- * Standalone Swagger UI page served by the backend at /api/v1/docs
+ * Standalone Scalar API Reference page served by the backend at /api/v1/docs
  * (web/api-docs.html, a separate Vite entry: nothing here lands in the SPA bundle).
  */
 import { DEFAULT_LANGUAGE, htmlDir, htmlLang, type Language, matchLanguage } from "@/i18n/languages";
 import { apiDocs as enStrings } from "@/i18n/locales/en.json";
 import { applyTheme, readStoredTheme } from "@/lib/theme";
-import { collapsibleInfoGuide, translateSwaggerControls } from "./controls";
 
 export type DocsStrings = typeof enStrings;
 
@@ -29,26 +28,32 @@ export function readCookie(name: string, cookie: string = document.cookie): stri
   return null;
 }
 
-interface SwaggerRequest {
-  method?: string;
-  headers: Record<string, string>;
-  [k: string]: unknown;
+interface ScalarBeforeRequestInput {
+  request?: { method?: string; headers?: Headers | Record<string, string> };
+  requestBuilder?: { method?: string; headers?: Headers | Record<string, string> };
+}
+
+function setHeader(headers: Headers | Record<string, string> | undefined, name: string, value: string) {
+  if (!headers) return;
+  if (typeof (headers as Headers).set === "function") (headers as Headers).set(name, value);
+  else (headers as Record<string, string>)[name] = value;
 }
 
 /** Adds the double-submit CSRF header (rdpanel_csrf cookie) to non-GET "Try it out" calls. */
-export function csrfInterceptor(req: SwaggerRequest, cookie?: string): SwaggerRequest {
-  const method = (req.method ?? "GET").toUpperCase();
-  if (method === "GET" || method === "HEAD" || method === "OPTIONS") return req;
+export function csrfBeforeRequest({ request, requestBuilder }: ScalarBeforeRequestInput, cookie?: string) {
+  const target = requestBuilder ?? request;
+  if (!target) return;
+  const method = (target.method ?? request?.method ?? "GET").toUpperCase();
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") return;
   const token = readCookie("rdpanel_csrf", cookie);
-  if (token) req.headers = { ...req.headers, "X-CSRF-Token": token };
-  return req;
+  if (token) setHeader(target.headers, "X-CSRF-Token", token);
 }
 
 type Spec = { components?: { parameters?: Record<string, { in?: string; name?: string; required?: boolean; description?: string }> } };
 
 /**
  * The contract marks X-CSRF-Token as a required header; the interceptor fills it, so
- * make it optional here or Swagger UI refuses to execute until it is typed in.
+ * make it optional here or the client refuses to execute until it is typed in.
  */
 export function relaxCsrfParam(spec: Spec, note: string): Spec {
   for (const p of Object.values(spec.components?.parameters ?? {})) {
@@ -60,7 +65,7 @@ export function relaxCsrfParam(spec: Spec, note: string): Spec {
   return spec;
 }
 
-export type SwaggerUIFactory = (opts: Record<string, unknown>) => unknown;
+export type ApiReferenceFactory = (element: HTMLElement, configuration: Record<string, unknown>) => unknown;
 
 function safeGet(key: string): string | null {
   try {
@@ -70,8 +75,8 @@ function safeGet(key: string): string | null {
   }
 }
 
-/** Fills the page chrome, applies the panel theme and mounts Swagger UI. */
-export async function mountApiDocs(SwaggerUI: SwaggerUIFactory, doc: Document = document) {
+/** Fills the page chrome, applies the panel theme and mounts Scalar API Reference. */
+export async function mountApiDocs(createRef: ApiReferenceFactory, doc: Document = document) {
   applyTheme(readStoredTheme({ getItem: safeGet }));
   const lang = docsLanguage(safeGet("rdpanel-lang"), navigator.language);
   const s = docsStrings(lang);
@@ -99,18 +104,14 @@ export async function mountApiDocs(SwaggerUI: SwaggerUIFactory, doc: Document = 
     if (root) root.textContent = s.loadFailed;
     return undefined;
   }
-  return SwaggerUI({
-    domNode: root,
-    spec: relaxCsrfParam(spec, s.csrfAuto),
-    deepLinking: true,
-    // Never call the public validator (offline, strict CSP).
-    validatorUrl: null,
-    withCredentials: true,
-    persistAuthorization: false,
-    displayRequestDuration: true,
-    tryItOutEnabled: false,
-    filter: true,
-    plugins: [collapsibleInfoGuide(s.overviewToggle), ...(lang === "en" ? [] : [translateSwaggerControls(s.controls)])],
-    requestInterceptor: (req: SwaggerRequest) => csrfInterceptor(req),
+  if (!root) return undefined;
+  const isDark = doc.documentElement.classList.contains("dark");
+  return createRef(root, {
+    content: relaxCsrfParam(spec, s.csrfAuto),
+    theme: "default",
+    darkMode: isDark,
+    withDefaultFonts: false,
+    hideClientButton: true,
+    onBeforeRequest: (input: ScalarBeforeRequestInput) => csrfBeforeRequest(input),
   });
 }

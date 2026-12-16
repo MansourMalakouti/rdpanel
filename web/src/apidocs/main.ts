@@ -1,8 +1,8 @@
-import "swagger-ui-dist/swagger-ui.css";
+import "@scalar/api-reference/style.css";
 import "./apidocs.css";
 
-import SwaggerUI from "swagger-ui-dist/swagger-ui-es-bundle.js";
+import { createApiReference } from "@scalar/api-reference";
 
 import { mountApiDocs } from "./page";
 
-void mountApiDocs(SwaggerUI);
+void mountApiDocs(createApiReference);
