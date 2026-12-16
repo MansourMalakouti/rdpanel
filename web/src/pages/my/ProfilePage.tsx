@@ -363,7 +363,7 @@ export function ProfilePage() {
   return (
     <div className="space-y-4">
       <PageHeader title={t("nav.myProfile")} description={t("security.description")} />
-      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="flex-wrap">
           <TabsTrigger value="profile">{t("profileTabs.profile")}</TabsTrigger>
           <TabsTrigger value="security">{t("profileTabs.security")}</TabsTrigger>
@@ -371,25 +371,29 @@ export function ProfilePage() {
           <TabsTrigger value="tokens">{t("profileTabs.tokens")}</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="profile" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+        <TabsContent value="profile" className="space-y-4">
           <Section title={t("security.profile")}>
             <ProfileForm />
           </Section>
         </TabsContent>
 
         <TabsContent value="security" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
-          <Section title={t("security.twoFactor")} description={t("security.twoFactorHint")}>
-            <TotpSection autoEnroll={autoEnroll} />
-          </Section>
-          <Section title={t("email.title")} description={t("email.description")}>
-            <EmailSection />
-          </Section>
-          <Section title={t("passkeys.title")} description={t("passkeys.hint")}>
-            <PasskeysSection />
-          </Section>
-          <Section title={t("security.password")}>
-            <PasswordForm />
-          </Section>
+          <div className="space-y-4">
+            <Section title={t("security.twoFactor")} description={t("security.twoFactorHint")}>
+              <TotpSection autoEnroll={autoEnroll} />
+            </Section>
+            <Section title={t("passkeys.title")} description={t("passkeys.hint")}>
+              <PasskeysSection />
+            </Section>
+          </div>
+          <div className="space-y-4">
+            <Section title={t("email.title")} description={t("email.description")}>
+              <EmailSection />
+            </Section>
+            <Section title={t("security.password")}>
+              <PasswordForm />
+            </Section>
+          </div>
         </TabsContent>
 
         <TabsContent value="connections" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">

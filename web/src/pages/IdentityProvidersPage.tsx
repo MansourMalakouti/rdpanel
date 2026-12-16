@@ -376,7 +376,7 @@ export function IdentityProvidersPage() {
       {q.isError ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : q.isLoading ? (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
           <Skeleton className="h-40" />
           <Skeleton className="h-40" />
         </div>
@@ -385,7 +385,7 @@ export function IdentityProvidersPage() {
           <EmptyState icon={KeyRound} title={t("idp.empty")} description={t("idp.emptyHint")} />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
           {items.map((p) => (
             <ProviderCard
               key={p.id}

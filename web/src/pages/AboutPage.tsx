@@ -136,13 +136,13 @@ export function AboutPage() {
     <div>
       <PageHeader title={t("about.title")} description={t("about.subtitle")} />
       {!d ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-44" />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           <Card>
             <CardIconTitle icon={Info}>{d.name}</CardIconTitle>
             <CardContent className="space-y-4">

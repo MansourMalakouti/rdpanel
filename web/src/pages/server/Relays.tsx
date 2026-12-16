@@ -118,7 +118,7 @@ function RotationBar({ data }: { data: RelayList }) {
   const observed = rot.observed ?? [];
   const mismatch = rot.observed != null && rot.servers.length > 0 && observed.some((o) => !rot.servers.includes(o));
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-card px-4 py-3 text-sm">
+    <div className="ui-card flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-card px-4 py-3 text-sm">
       <span className="font-medium">{t("relays.rotation")}:</span>
       {rot.members.length ? <span className="break-all">{members}</span> : <span className="text-muted-foreground">{t("relays.rotationUnmanaged")}</span>}
       {rot.fallback && (
@@ -972,7 +972,7 @@ function UsageSection({ r }: { r: Relay }) {
       ) : q.data.items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("relays.drawer.noSessions")}</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-x-auto rounded-md border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -1352,7 +1352,7 @@ export function RelaysTab() {
       {data.items.length === 0 ? (
         <EmptyState icon={Radar} title={t("relays.empty")} description={t("relays.emptyHint")} />
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="ui-card overflow-x-auto rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

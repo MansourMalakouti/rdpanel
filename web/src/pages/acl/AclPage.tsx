@@ -112,7 +112,7 @@ export function AclPage() {
       />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "rules" | "roles" | "policy")}>
-        <TabsList className="grid w-full max-w-lg grid-cols-3">
+        <TabsList className="flex-wrap">
           <TabsTrigger value="rules" className="flex items-center gap-2">
             <Shield className="h-4 w-4" />
             {t("acl.rulesTab")}
@@ -127,7 +127,7 @@ export function AclPage() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="rules" className="mt-6">
+        <TabsContent value="rules">
           <RulesTab
             onEdit={(rule) => {
               setEditingRule(rule);
@@ -140,7 +140,7 @@ export function AclPage() {
           />
         </TabsContent>
 
-        <TabsContent value="roles" className="mt-6">
+        <TabsContent value="roles">
           <RolesTab
             onEdit={(role) => {
               setEditingRole(role);
@@ -149,7 +149,7 @@ export function AclPage() {
           />
         </TabsContent>
 
-        <TabsContent value="policy" className="mt-6">
+        <TabsContent value="policy">
           <PolicyTab />
         </TabsContent>
       </Tabs>

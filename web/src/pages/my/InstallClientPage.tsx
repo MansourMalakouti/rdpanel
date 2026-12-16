@@ -60,16 +60,18 @@ export function InstallClientPage() {
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
-        <OneCommandCard d={d} platform={platform} />
+        <div className="space-y-4">
+          <OneCommandCard d={d} platform={platform} />
+          <ManualCard d={d} />
+        </div>
 
-        {platform === "windows" && <WindowsCard d={d} />}
-        {platform === "macos" && <MacCard d={d} />}
-        {platform === "linux" && <LinuxCard d={d} />}
-        {(platform === "android" || platform === "ios") && <MobileCard d={d} platform={platform} />}
-
-        <ManualCard d={d} />
-
-        <ShareLinksCard host={d.id_server} />
+        <div className="space-y-4">
+          {platform === "windows" && <WindowsCard d={d} />}
+          {platform === "macos" && <MacCard d={d} />}
+          {platform === "linux" && <LinuxCard d={d} />}
+          {(platform === "android" || platform === "ios") && <MobileCard d={d} platform={platform} />}
+          <ShareLinksCard host={d.id_server} />
+        </div>
       </div>
 
       {d.version && (

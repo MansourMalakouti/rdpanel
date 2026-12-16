@@ -725,180 +725,184 @@ export function SettingsPage() {
         </TabsList>
 
         <TabsContent value="general" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
-          <Section title={t("settings.addresses")} description={t("settings.addressesHint")}>
-            <ConfigValue label={t("settings.publicUrl")} env="RDPANEL_PUBLIC_URL">
-              {q.data.public_url || <span className="text-muted-foreground">{t("settings.notSet")}</span>}
-            </ConfigValue>
-            <ConfigValue label={t("settings.adminUrl")} env="RDPANEL_ADMIN_URL">
-              {q.data.admin_url || <span className="text-muted-foreground">{t("settings.notSet")}</span>}
-            </ConfigValue>
-            <ConfigValue label={t("settings.trustedProxies")} env="RDPANEL_TRUSTED_PROXIES">
-              {q.data.trusted_proxies.length ? q.data.trusted_proxies.join(", ") : <span className="text-muted-foreground">{t("settings.notSet")}</span>}
-            </ConfigValue>
-            <Field label={t("settings.mcp")} hint={t("settings.mcpHint")}>
-              <Controller
-                control={form.control}
-                name="mcp_mode"
-                render={({ field }) => (
-                  <Segmented
-                    aria-label={t("settings.mcp")}
-                    size="sm"
-                    className="flex-wrap"
-                    value={field.value}
-                    onChange={field.onChange}
-                    options={(["off", "read", "write", "dangerous"] as const).map((m) => ({ value: m, label: t(`mcpConnect.modes.${m}`) }))}
-                  />
-                )}
-              />
-              {about.data?.mcp.url && <p className="break-all text-xs text-muted-foreground">{about.data.mcp.url}</p>}
-            </Field>
-            <Field label={t("settings.webClientUrl")} htmlFor="s-web_client_url" error={err("web_client_url")} hint={t("settings.webClientUrlHint")}>
-              <Input id="s-web_client_url" placeholder="https://web.example.com" {...form.register("web_client_url")} />
-            </Field>
-          </Section>
-          <Section title={t("settings.clientServers.title")} description={t("settings.clientServers.hint")}>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field
-                label={t("settings.clientServers.idServer")}
-                htmlFor="s-client_id_server"
-                error={err("client_id_server")}
-                hint={t("settings.clientServers.auto", { value: q.data.client_servers.auto_id_server })}
-              >
-                <Input
-                  id="s-client_id_server"
-                  placeholder={q.data.client_servers.auto_id_server}
-                  spellCheck={false}
-                  autoCapitalize="off"
-                  {...form.register("client_id_server")}
-                />
-              </Field>
-              <Field
-                label={t("settings.clientServers.relayServer")}
-                htmlFor="s-client_relay_server"
-                error={err("client_relay_server")}
-                hint={t("settings.clientServers.auto", { value: q.data.client_servers.auto_relay_server })}
-              >
-                <Input
-                  id="s-client_relay_server"
-                  placeholder={q.data.client_servers.auto_relay_server}
-                  spellCheck={false}
-                  autoCapitalize="off"
-                  {...form.register("client_relay_server")}
-                />
-              </Field>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {t("settings.clientServers.env")} <span className="font-mono">RDPANEL_CLIENT_ID_SERVER</span>, <span className="font-mono">RDPANEL_CLIENT_RELAY_SERVER</span>
-            </p>
-          </Section>
-          <Section title={t("settings.rt.apiTitle")} description={t("settings.rt.note")}>
-            <Field label={t("settings.rt.apiDocs")}>
-              <Controller
-                control={form.control}
-                name="api_docs_mode"
-                render={({ field }) => (
-                  <Segmented
-                    aria-label={t("settings.rt.apiDocs")}
-                    size="sm"
-                    className="flex-wrap"
-                    value={field.value}
-                    onChange={field.onChange}
-                    options={(["auth", "public", "off"] as const).map((m) => ({ value: m, label: t(`settings.rt.apiDocsModes.${m}`) }))}
-                  />
-                )}
-              />
-            </Field>
-          </Section>
-          <Section title={t("settings.rt.clientsTitle")} description={t("settings.rt.note")}>
-            <SwitchRow
-              id="s-web_client_enabled"
-              label={t("settings.rt.webClient")}
-              hint={t("settings.rt.webClientHint")}
-              control={
+          <div className="space-y-4">
+            <Section title={t("settings.addresses")} description={t("settings.addressesHint")}>
+              <ConfigValue label={t("settings.publicUrl")} env="RDPANEL_PUBLIC_URL">
+                {q.data.public_url || <span className="text-muted-foreground">{t("settings.notSet")}</span>}
+              </ConfigValue>
+              <ConfigValue label={t("settings.adminUrl")} env="RDPANEL_ADMIN_URL">
+                {q.data.admin_url || <span className="text-muted-foreground">{t("settings.notSet")}</span>}
+              </ConfigValue>
+              <ConfigValue label={t("settings.trustedProxies")} env="RDPANEL_TRUSTED_PROXIES">
+                {q.data.trusted_proxies.length ? q.data.trusted_proxies.join(", ") : <span className="text-muted-foreground">{t("settings.notSet")}</span>}
+              </ConfigValue>
+              <Field label={t("settings.mcp")} hint={t("settings.mcpHint")}>
                 <Controller
                   control={form.control}
-                  name="web_client_enabled"
-                  render={({ field }) => <Switch id="s-web_client_enabled" checked={field.value} onCheckedChange={field.onChange} />}
+                  name="mcp_mode"
+                  render={({ field }) => (
+                    <Segmented
+                      aria-label={t("settings.mcp")}
+                      size="sm"
+                      className="flex-wrap"
+                      value={field.value}
+                      onChange={field.onChange}
+                      options={(["off", "read", "write", "dangerous"] as const).map((m) => ({ value: m, label: t(`mcpConnect.modes.${m}`) }))}
+                    />
+                  )}
                 />
-              }
-            />
-            {form.watch("web_client_enabled") && (
+                {about.data?.mcp.url && <p className="break-all text-xs text-muted-foreground">{about.data.mcp.url}</p>}
+              </Field>
+              <Field label={t("settings.webClientUrl")} htmlFor="s-web_client_url" error={err("web_client_url")} hint={t("settings.webClientUrlHint")}>
+                <Input id="s-web_client_url" placeholder="https://web.example.com" {...form.register("web_client_url")} />
+              </Field>
+            </Section>
+            <Section title={t("settings.rt.apiTitle")} description={t("settings.rt.note")}>
+              <Field label={t("settings.rt.apiDocs")}>
+                <Controller
+                  control={form.control}
+                  name="api_docs_mode"
+                  render={({ field }) => (
+                    <Segmented
+                      aria-label={t("settings.rt.apiDocs")}
+                      size="sm"
+                      className="flex-wrap"
+                      value={field.value}
+                      onChange={field.onChange}
+                      options={(["auth", "public", "off"] as const).map((m) => ({ value: m, label: t(`settings.rt.apiDocsModes.${m}`) }))}
+                    />
+                  )}
+                />
+              </Field>
+            </Section>
+          </div>
+          <div className="space-y-4">
+            <Section title={t("settings.clientServers.title")} description={t("settings.clientServers.hint")}>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field
+                  label={t("settings.clientServers.idServer")}
+                  htmlFor="s-client_id_server"
+                  error={err("client_id_server")}
+                  hint={t("settings.clientServers.auto", { value: q.data.client_servers.auto_id_server })}
+                >
+                  <Input
+                    id="s-client_id_server"
+                    placeholder={q.data.client_servers.auto_id_server}
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    {...form.register("client_id_server")}
+                  />
+                </Field>
+                <Field
+                  label={t("settings.clientServers.relayServer")}
+                  htmlFor="s-client_relay_server"
+                  error={err("client_relay_server")}
+                  hint={t("settings.clientServers.auto", { value: q.data.client_servers.auto_relay_server })}
+                >
+                  <Input
+                    id="s-client_relay_server"
+                    placeholder={q.data.client_servers.auto_relay_server}
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    {...form.register("client_relay_server")}
+                  />
+                </Field>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {t("settings.clientServers.env")} <span className="font-mono">RDPANEL_CLIENT_ID_SERVER</span>, <span className="font-mono">RDPANEL_CLIENT_RELAY_SERVER</span>
+              </p>
+            </Section>
+            <Section title={t("settings.rt.clientsTitle")} description={t("settings.rt.note")}>
               <SwitchRow
-                id="s-web_client_admin_only"
-                label={t("settings.rt.webClientAdminOnly")}
-                hint={t("settings.rt.webClientAdminOnlyHint")}
+                id="s-web_client_enabled"
+                label={t("settings.rt.webClient")}
+                hint={t("settings.rt.webClientHint")}
                 control={
                   <Controller
                     control={form.control}
-                    name="web_client_admin_only"
-                    render={({ field }) => <Switch id="s-web_client_admin_only" checked={field.value} onCheckedChange={field.onChange} />}
+                    name="web_client_enabled"
+                    render={({ field }) => <Switch id="s-web_client_enabled" checked={field.value} onCheckedChange={field.onChange} />}
                   />
                 }
               />
-            )}
-            <SwitchRow
-              id="s-client_downloads_enabled"
-              label={t("settings.rt.downloads")}
-              hint={t("settings.rt.downloadsHint")}
-              control={
-                <Controller
-                  control={form.control}
-                  name="client_downloads_enabled"
-                  render={({ field }) => <Switch id="s-client_downloads_enabled" checked={field.value} onCheckedChange={field.onChange} />}
+              {form.watch("web_client_enabled") && (
+                <SwitchRow
+                  id="s-web_client_admin_only"
+                  label={t("settings.rt.webClientAdminOnly")}
+                  hint={t("settings.rt.webClientAdminOnlyHint")}
+                  control={
+                    <Controller
+                      control={form.control}
+                      name="web_client_admin_only"
+                      render={({ field }) => <Switch id="s-web_client_admin_only" checked={field.value} onCheckedChange={field.onChange} />}
+                    />
+                  }
                 />
-              }
-            />
-            {form.watch("client_downloads_enabled") && (
-              <Field
-                label={t("settings.rt.downloadsVersion")}
-                htmlFor="s-client_downloads_version"
-                error={err("client_downloads_version")}
-                hint={t("settings.rt.downloadsVersionHint")}
-              >
-                <Input id="s-client_downloads_version" className="max-w-40" placeholder="1.4.6" {...form.register("client_downloads_version")} />
-              </Field>
-            )}
-            <SwitchRow
-              id="s-sysinfo_presets"
-              label={t("settings.rt.sysinfoPresets")}
-              hint={t("settings.rt.sysinfoPresetsHint")}
-              control={
-                <Controller
-                  control={form.control}
-                  name="sysinfo_presets"
-                  render={({ field }) => <Switch id="s-sysinfo_presets" checked={field.value} onCheckedChange={field.onChange} />}
-                />
-              }
-            />
-            <SwitchRow
-              id="s-access_windows_enforce"
-              label={t("settings.rt.accessWindows")}
-              hint={t("settings.rt.accessWindowsHint")}
-              control={
-                <Controller
-                  control={form.control}
-                  name="access_windows_enforce"
-                  render={({ field }) => <Switch id="s-access_windows_enforce" checked={field.value} onCheckedChange={field.onChange} />}
-                />
-              }
-            />
-            <div className="grid gap-4 sm:grid-cols-2">
-              {num("access_window_default_minutes", t("settings.rt.windowDefault"), t("settings.rt.windowDefaultHint"))}
-              {num("access_window_max_minutes", t("settings.rt.windowMax"), t("settings.rt.windowMaxHint"))}
-            </div>
-            <SwitchRow
-              id="s-personal_share_api_tokens"
-              label={t("settings.rt.personalShareTokens")}
-              hint={t("settings.rt.personalShareTokensHint")}
-              control={
-                <Controller
-                  control={form.control}
-                  name="personal_share_api_tokens"
-                  render={({ field }) => <Switch id="s-personal_share_api_tokens" checked={field.value} onCheckedChange={field.onChange} />}
-                />
-              }
-            />
-          </Section>
+              )}
+              <SwitchRow
+                id="s-client_downloads_enabled"
+                label={t("settings.rt.downloads")}
+                hint={t("settings.rt.downloadsHint")}
+                control={
+                  <Controller
+                    control={form.control}
+                    name="client_downloads_enabled"
+                    render={({ field }) => <Switch id="s-client_downloads_enabled" checked={field.value} onCheckedChange={field.onChange} />}
+                  />
+                }
+              />
+              {form.watch("client_downloads_enabled") && (
+                <Field
+                  label={t("settings.rt.downloadsVersion")}
+                  htmlFor="s-client_downloads_version"
+                  error={err("client_downloads_version")}
+                  hint={t("settings.rt.downloadsVersionHint")}
+                >
+                  <Input id="s-client_downloads_version" className="max-w-40" placeholder="1.4.6" {...form.register("client_downloads_version")} />
+                </Field>
+              )}
+              <SwitchRow
+                id="s-sysinfo_presets"
+                label={t("settings.rt.sysinfoPresets")}
+                hint={t("settings.rt.sysinfoPresetsHint")}
+                control={
+                  <Controller
+                    control={form.control}
+                    name="sysinfo_presets"
+                    render={({ field }) => <Switch id="s-sysinfo_presets" checked={field.value} onCheckedChange={field.onChange} />}
+                  />
+                }
+              />
+              <SwitchRow
+                id="s-access_windows_enforce"
+                label={t("settings.rt.accessWindows")}
+                hint={t("settings.rt.accessWindowsHint")}
+                control={
+                  <Controller
+                    control={form.control}
+                    name="access_windows_enforce"
+                    render={({ field }) => <Switch id="s-access_windows_enforce" checked={field.value} onCheckedChange={field.onChange} />}
+                  />
+                }
+              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                {num("access_window_default_minutes", t("settings.rt.windowDefault"), t("settings.rt.windowDefaultHint"))}
+                {num("access_window_max_minutes", t("settings.rt.windowMax"), t("settings.rt.windowMaxHint"))}
+              </div>
+              <SwitchRow
+                id="s-personal_share_api_tokens"
+                label={t("settings.rt.personalShareTokens")}
+                hint={t("settings.rt.personalShareTokensHint")}
+                control={
+                  <Controller
+                    control={form.control}
+                    name="personal_share_api_tokens"
+                    render={({ field }) => <Switch id="s-personal_share_api_tokens" checked={field.value} onCheckedChange={field.onChange} />}
+                  />
+                }
+              />
+            </Section>
+          </div>
         </TabsContent>
 
         <TabsContent value="alerts" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
@@ -977,20 +981,35 @@ export function SettingsPage() {
           <TelegramFields form={form} settings={q.data} />
         </TabsContent>
 
-        <TabsContent value="backup" className="space-y-4">
-          <BackupRestoreSection />
-        </TabsContent>
-
-        <TabsContent value="branding" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
-          <Section title={t("settings.branding")}>
-            <Field label={t("settings.title")} htmlFor="s-title" error={err("title")}>
-              <Input id="s-title" maxLength={64} {...form.register("title")} />
-            </Field>
-            <Field label={t("settings.logo")}>
-              <LogoUploader hasLogo={q.data.branding.has_logo} />
-            </Field>
-          </Section>
-          <div className="lg:col-span-2">
+        <TabsContent value="branding" className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+            <Section title={t("settings.branding")}>
+              <Field label={t("settings.title")} htmlFor="s-title" error={err("title")}>
+                <Input id="s-title" maxLength={64} {...form.register("title")} />
+              </Field>
+              <Field label={t("settings.logo")}>
+                <LogoUploader hasLogo={q.data.branding.has_logo} />
+              </Field>
+            </Section>
+            <Section title={t("settings.onboarding.title")} description={t("settings.onboarding.hint")}>
+              <SwitchRow
+                id="s-onboarding_enabled"
+                label={t("settings.onboarding.enabled")}
+                hint={t("settings.onboarding.enabledHint")}
+                control={
+                  <Controller
+                    control={form.control}
+                    name="onboarding_enabled"
+                    render={({ field }) => <Switch id="s-onboarding_enabled" checked={field.value} onCheckedChange={field.onChange} />}
+                  />
+                }
+              />
+              <Button type="button" variant="outline" size="sm" onClick={() => startOnboarding()}>
+                <GraduationCap />
+                {t("settings.onboarding.showNow")}
+              </Button>
+            </Section>
+          </div>
           <Section title={t("settings.theme.title")} description={t("settings.theme.hint")}>
             <Field label={t("settings.theme.preset")} className="flex flex-col items-start">
               <Controller
@@ -1073,26 +1092,6 @@ export function SettingsPage() {
             </div>
             <p className="text-xs text-muted-foreground">{t("settings.theme.previewNote")}</p>
           </Section>
-          </div>
-          <Section title={t("settings.onboarding.title")} description={t("settings.onboarding.hint")}>
-            <SwitchRow
-              id="s-onboarding_enabled"
-              label={t("settings.onboarding.enabled")}
-              hint={t("settings.onboarding.enabledHint")}
-              control={
-                <Controller
-                  control={form.control}
-                  name="onboarding_enabled"
-                  render={({ field }) => <Switch id="s-onboarding_enabled" checked={field.value} onCheckedChange={field.onChange} />}
-                />
-              }
-            />
-            <Button type="button" variant="outline" size="sm" onClick={() => startOnboarding()}>
-              <GraduationCap />
-              {t("settings.onboarding.showNow")}
-            </Button>
-          </Section>
-          <div className="lg:col-span-2">
           <Section title={t("settings.welcome")} description={t("settings.welcomeHint", { username: "{{username}}" })}>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Field label={t("settings.markdown")} htmlFor="s-welcome" error={err("welcome_markdown")}>
@@ -1106,51 +1105,52 @@ export function SettingsPage() {
               </div>
             </div>
           </Section>
-          </div>
-          <Section title={t("install.oneLine.settingsTitle")} description={t("install.oneLine.settingsHint", { host: q.data.public_url || "https://desk.example.com" })}>
-            <SwitchRow
-              id="s-install_public_script"
-              label={t("install.oneLine.settingsSwitch")}
-              hint={t("install.oneLine.settingsSwitchHint")}
-              control={
-                <Controller
-                  control={form.control}
-                  name="install_public_script"
-                  render={({ field }) => <Switch id="s-install_public_script" checked={field.value} onCheckedChange={field.onChange} />}
-                />
-              }
-            />
-          </Section>
-          <Section title={t("share.settings.title")} description={t("share.settings.hint")}>
-            <SwitchRow
-              id="s-share_links_enabled"
-              label={t("share.settings.enabled")}
-              hint={t("share.settings.enabledHint")}
-              control={
-                <Controller
-                  control={form.control}
-                  name="share_links_enabled"
-                  render={({ field }) => <Switch id="s-share_links_enabled" checked={field.value} onCheckedChange={field.onChange} />}
-                />
-              }
-            />
-            {/* the page texts are only worth filling in once the pages exist */}
-            {form.watch("share_links_enabled") && (
-              <>
-                <Field label={t("share.settings.pageTitle")} htmlFor="s-share_page_title" error={err("share_page_title")}>
-                  <Input
-                    id="s-share_page_title"
-                    maxLength={80}
-                    placeholder={t("share.public.defaultTitle", { host: hostOf(q.data.public_url) })}
-                    {...form.register("share_page_title")}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+            <Section title={t("install.oneLine.settingsTitle")} description={t("install.oneLine.settingsHint", { host: q.data.public_url || "https://desk.example.com" })}>
+              <SwitchRow
+                id="s-install_public_script"
+                label={t("install.oneLine.settingsSwitch")}
+                hint={t("install.oneLine.settingsSwitchHint")}
+                control={
+                  <Controller
+                    control={form.control}
+                    name="install_public_script"
+                    render={({ field }) => <Switch id="s-install_public_script" checked={field.value} onCheckedChange={field.onChange} />}
                   />
-                </Field>
-                <Field label={t("share.settings.description")} htmlFor="s-share_description" error={err("share_description")} hint={t("share.settings.descriptionHint")}>
-                  <Textarea id="s-share_description" rows={3} maxLength={500} {...form.register("share_description")} />
-                </Field>
-              </>
-            )}
-          </Section>
+                }
+              />
+            </Section>
+            <Section title={t("share.settings.title")} description={t("share.settings.hint")}>
+              <SwitchRow
+                id="s-share_links_enabled"
+                label={t("share.settings.enabled")}
+                hint={t("share.settings.enabledHint")}
+                control={
+                  <Controller
+                    control={form.control}
+                    name="share_links_enabled"
+                    render={({ field }) => <Switch id="s-share_links_enabled" checked={field.value} onCheckedChange={field.onChange} />}
+                  />
+                }
+              />
+              {/* the page texts are only worth filling in once the pages exist */}
+              {form.watch("share_links_enabled") && (
+                <>
+                  <Field label={t("share.settings.pageTitle")} htmlFor="s-share_page_title" error={err("share_page_title")}>
+                    <Input
+                      id="s-share_page_title"
+                      maxLength={80}
+                      placeholder={t("share.public.defaultTitle", { host: hostOf(q.data.public_url) })}
+                      {...form.register("share_page_title")}
+                    />
+                  </Field>
+                  <Field label={t("share.settings.description")} htmlFor="s-share_description" error={err("share_description")} hint={t("share.settings.descriptionHint")}>
+                    <Textarea id="s-share_description" rows={3} maxLength={500} {...form.register("share_description")} />
+                  </Field>
+                </>
+              )}
+            </Section>
+          </div>
         </TabsContent>
 
         <TabsContent value="security" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
@@ -1209,6 +1209,10 @@ export function SettingsPage() {
               {RETENTION.map((k) => num(k, t(`settings.retentionKeys.${k}`), t("settings.daysZeroForever")))}
             </div>
           </Section>
+        </TabsContent>
+
+        <TabsContent value="backup" className="space-y-4">
+          <BackupRestoreSection />
         </TabsContent>
       </Tabs>
 
