@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 export function NotFoundPage() {
   const { t } = useTranslation();
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 p-4 text-center md:p-6">
       <p className="text-5xl font-bold text-muted-foreground">404</p>
       <h1 className="text-xl font-semibold">{t("placeholder.notFound")}</h1>
       <Button asChild variant="outline">

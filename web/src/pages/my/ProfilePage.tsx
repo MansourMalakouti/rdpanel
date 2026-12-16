@@ -11,7 +11,6 @@ import { auth, meQueryKey, navigateExternal, type TelegramAuthInput } from "@/ap
 import { ApiError } from "@/api/client";
 import { security } from "@/api/security";
 import { ConfirmDialog, Field, Mono, PageHeader, RelativeTime, useToastError } from "@/components";
-import { AppearanceSection } from "@/components/AppearanceSection";
 import { TelegramBotDialog } from "@/components/TelegramBotDialog";
 import { TelegramIcon } from "@/components/TelegramIcon";
 import { Badge } from "@/components/ui/badge";
@@ -362,30 +361,23 @@ export function ProfilePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [linked, linkError]);
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="space-y-4">
       <PageHeader title={t("nav.myProfile")} description={t("security.description")} />
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <TabsList className="flex-wrap">
           <TabsTrigger value="profile">{t("profileTabs.profile")}</TabsTrigger>
-          <TabsTrigger value="appearance">{t("profileTabs.appearance")}</TabsTrigger>
           <TabsTrigger value="security">{t("profileTabs.security")}</TabsTrigger>
           <TabsTrigger value="connections">{t("profileTabs.connections")}</TabsTrigger>
           <TabsTrigger value="tokens">{t("profileTabs.tokens")}</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="profile" className="space-y-4">
+        <TabsContent value="profile" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           <Section title={t("security.profile")}>
             <ProfileForm />
           </Section>
         </TabsContent>
 
-        <TabsContent value="appearance" className="space-y-4">
-          <Section title={t("appearance.title")} description={t("appearance.hint")}>
-            <AppearanceSection />
-          </Section>
-        </TabsContent>
-
-        <TabsContent value="security" className="space-y-4">
+        <TabsContent value="security" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           <Section title={t("security.twoFactor")} description={t("security.twoFactorHint")}>
             <TotpSection autoEnroll={autoEnroll} />
           </Section>
@@ -400,7 +392,7 @@ export function ProfilePage() {
           </Section>
         </TabsContent>
 
-        <TabsContent value="connections" className="space-y-4">
+        <TabsContent value="connections" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           <Section title={t("identities.title")} description={t("identities.hint")}>
             <Identities />
           </Section>
@@ -409,7 +401,7 @@ export function ProfilePage() {
           </Section>
         </TabsContent>
 
-        <TabsContent value="tokens" className="space-y-4">
+        <TabsContent value="tokens" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           <Section title={t("apiTokens.title")} description={t("apiTokens.hint")}>
             <p className="mb-3 text-sm">
               <a href={API_DOCS_URL} className="text-primary hover:underline">

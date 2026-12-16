@@ -304,10 +304,11 @@ export function applyBrandTheme(
       /* storage off: colours still apply for this page */
     }
   }
-  const user = !ignoreUserOverride && typeof localStorage !== "undefined" ? readStoredUserTheme() : DEFAULT_USER_THEME;
-  const pal = user.palette ? KIT_PALETTES.find((p) => p.id === user.palette) : undefined;
+  const user = typeof localStorage !== "undefined" ? readStoredUserTheme() : DEFAULT_USER_THEME;
+  const pal = !ignoreUserOverride && user.palette ? KIT_PALETTES.find((p) => p.id === user.palette) : undefined;
+  const userAccent = ignoreUserOverride ? null : user.accent;
   const effectiveAccent =
-    user.accent === "mono" ? (pal?.text ?? "#fafafa") : (user.accent ?? pal?.accent ?? base.accent);
+    userAccent === "mono" ? (pal?.text ?? "#fafafa") : (userAccent ?? pal?.accent ?? base.accent);
   const t: BrandTheme = {
     preset: base.preset,
     background_light: pal && !pal.dark ? pal.bg : base.background_light,

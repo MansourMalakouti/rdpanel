@@ -35,7 +35,7 @@ export function ResetPasswordPage() {
   const errors = form.formState.errors;
 
   return (
-    <div className="flex min-h-screen flex-col bg-muted/40">
+    <div className="ui-shell flex min-h-screen flex-col bg-background">
       <div className="flex justify-end gap-1 p-4">
         <LanguageSwitcher />
         <ThemeToggle />

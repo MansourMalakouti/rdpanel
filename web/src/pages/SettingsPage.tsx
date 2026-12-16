@@ -724,7 +724,7 @@ export function SettingsPage() {
           <TabsTrigger value="backup">{t("settings.tabs.backup")}</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="general" className="space-y-4">
+        <TabsContent value="general" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           <Section title={t("settings.addresses")} description={t("settings.addressesHint")}>
             <ConfigValue label={t("settings.publicUrl")} env="RDPANEL_PUBLIC_URL">
               {q.data.public_url || <span className="text-muted-foreground">{t("settings.notSet")}</span>}
@@ -901,7 +901,7 @@ export function SettingsPage() {
           </Section>
         </TabsContent>
 
-        <TabsContent value="alerts" className="space-y-4">
+        <TabsContent value="alerts" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           <Section title={t("settings.rt.monitoringTitle")} description={t("settings.rt.note")}>
             <SwitchRow
               id="s-update_check"
@@ -981,7 +981,7 @@ export function SettingsPage() {
           <BackupRestoreSection />
         </TabsContent>
 
-        <TabsContent value="branding" className="space-y-4">
+        <TabsContent value="branding" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           <Section title={t("settings.branding")}>
             <Field label={t("settings.title")} htmlFor="s-title" error={err("title")}>
               <Input id="s-title" maxLength={64} {...form.register("title")} />
@@ -990,6 +990,7 @@ export function SettingsPage() {
               <LogoUploader hasLogo={q.data.branding.has_logo} />
             </Field>
           </Section>
+          <div className="lg:col-span-2">
           <Section title={t("settings.theme.title")} description={t("settings.theme.hint")}>
             <Field label={t("settings.theme.preset")} className="flex flex-col items-start">
               <Controller
@@ -1036,7 +1037,7 @@ export function SettingsPage() {
                 ))}
               </div>
               <p className="pt-1 text-xs font-medium text-muted-foreground">{t("appearance.accentLabel")}</p>
-              <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-10">
                 {KIT_ACCENTS.map((a) => (
                   <button
                     key={a.id}
@@ -1072,6 +1073,7 @@ export function SettingsPage() {
             </div>
             <p className="text-xs text-muted-foreground">{t("settings.theme.previewNote")}</p>
           </Section>
+          </div>
           <Section title={t("settings.onboarding.title")} description={t("settings.onboarding.hint")}>
             <SwitchRow
               id="s-onboarding_enabled"
@@ -1090,6 +1092,7 @@ export function SettingsPage() {
               {t("settings.onboarding.showNow")}
             </Button>
           </Section>
+          <div className="lg:col-span-2">
           <Section title={t("settings.welcome")} description={t("settings.welcomeHint", { username: "{{username}}" })}>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Field label={t("settings.markdown")} htmlFor="s-welcome" error={err("welcome_markdown")}>
@@ -1103,6 +1106,7 @@ export function SettingsPage() {
               </div>
             </div>
           </Section>
+          </div>
           <Section title={t("install.oneLine.settingsTitle")} description={t("install.oneLine.settingsHint", { host: q.data.public_url || "https://desk.example.com" })}>
             <SwitchRow
               id="s-install_public_script"
@@ -1149,7 +1153,7 @@ export function SettingsPage() {
           </Section>
         </TabsContent>
 
-        <TabsContent value="security" className="space-y-4">
+        <TabsContent value="security" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           <Section title={t("settings.authentication")}>
             <SwitchRow
               id="s-password_login_enabled"
@@ -1169,45 +1173,6 @@ export function SettingsPage() {
               hint={t("settings.requireEmail2faHint")}
               control={<Controller control={form.control} name="require_email_2fa" render={({ field }) => <Switch id="s-require_email_2fa" checked={field.value} onCheckedChange={field.onChange} />} />}
             />
-            <div className="space-y-3 rounded-lg bg-muted/35 p-3">
-              <p className="text-xs font-medium text-muted-foreground">{t("appearance.paletteLabel")}</p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6">
-                {KIT_PALETTES.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      form.setValue("theme_accent", p.accent, { shouldDirty: true });
-                      form.setValue(p.dark ? "theme_background_dark" : "theme_background_light", p.bg, { shouldDirty: true });
-                    }}
-                    className="flex flex-col items-start gap-1.5 rounded-lg border border-border/60 bg-background/50 p-2 text-left text-muted-foreground transition-all hover:border-primary hover:text-foreground"
-                  >
-                    <span className="flex h-7 w-full overflow-hidden rounded border border-white/15">
-                      <span className="h-full w-2/5" style={{ backgroundColor: p.bg }} />
-                      <span className="h-full w-2/5" style={{ backgroundColor: p.surface }} />
-                      <span className="h-full w-1/5" style={{ backgroundColor: p.accent }} />
-                    </span>
-                    <span className="w-full truncate text-xs font-medium">{p.label}</span>
-                  </button>
-                ))}
-              </div>
-              <p className="pt-1 text-xs font-medium text-muted-foreground">{t("appearance.accentLabel")}</p>
-              <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
-                {KIT_ACCENTS.map((a) => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    aria-label={a.id}
-                    title={a.id}
-                    onClick={() => form.setValue("theme_accent", a.hex, { shouldDirty: true })}
-                    className="flex flex-col items-center gap-1 rounded-lg border border-border/60 bg-background/50 p-2 text-muted-foreground transition-all hover:border-primary hover:text-foreground"
-                  >
-                    <span className="h-5 w-5 rounded-full border border-white/20" style={{ backgroundColor: a.hex }} />
-                    <span className="w-full truncate text-center text-[11px]">{t(`appearance.accents.${a.id}`)}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {num("session_idle_hours", t("settings.sessionIdle"), t("settings.hours"))}
               {num("session_absolute_days", t("settings.sessionAbsolute"), t("settings.days"))}

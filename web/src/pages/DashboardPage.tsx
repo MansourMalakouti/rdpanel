@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Schemas } from "@/api/client";
 import { auditApi, dashboardApi } from "@/api/system";
-import { ErrorState, Markdown, RefreshControl, RelativeTime, Sparkline, useAutoRefresh } from "@/components";
+import { ErrorState, Markdown, PageHeader, RefreshControl, RelativeTime, Sparkline, useAutoRefresh } from "@/components";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/misc";
@@ -93,20 +93,18 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
-            {t("dashboard.greeting", { name: displayName(me) })}
-          </h1>
-          <p className="text-sm text-muted-foreground">{t("dashboard.subtitle")}</p>
-        </div>
-        <RefreshControl
-          onRefresh={() => void q.refetch()}
-          isFetching={q.isFetching}
-          interval={refreshInterval}
-          onIntervalChange={setRefreshInterval}
-        />
-      </div>
+      <PageHeader
+        title={t("dashboard.greeting", { name: displayName(me) })}
+        description={t("dashboard.subtitle")}
+        actions={
+          <RefreshControl
+            onRefresh={() => void q.refetch()}
+            isFetching={q.isFetching}
+            interval={refreshInterval}
+            onIntervalChange={setRefreshInterval}
+          />
+        }
+      />
 
       {q.isError ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />

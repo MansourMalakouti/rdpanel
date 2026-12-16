@@ -37,7 +37,7 @@ export function MySessionsPage() {
   const others = (sessions.data?.items ?? []).filter((s) => !s.current).length;
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="space-y-5">
       <PageHeader
         title={t("nav.mySessions")}
         description={t("sessions.description")}
@@ -57,6 +57,7 @@ export function MySessionsPage() {
           </>
         }
       />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">{t("sessions.active")}</CardTitle>
@@ -102,6 +103,7 @@ export function MySessionsPage() {
           )}
         </CardContent>
       </Card>
+      </div>
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}

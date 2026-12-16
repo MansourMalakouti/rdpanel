@@ -36,7 +36,7 @@ const BACKDROP_PREVIEWS: Record<BackdropKind, string> = {
 
 const tileCls = (active: boolean) =>
   cn(
-    "flex flex-col items-start gap-1.5 rounded-lg border p-2 text-left transition-all",
+    "flex min-h-[44px] flex-col items-start gap-1.5 rounded-lg border p-2.5 text-left transition-all",
     active
       ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary"
       : "border-border/60 bg-background/50 text-muted-foreground hover:border-border hover:text-foreground",
@@ -112,7 +112,7 @@ export function AppearanceSection() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <div className="space-y-2 rounded-lg bg-muted/35 p-3">
           <p className="text-sm font-medium">{t("appearance.themeLabel")}</p>
           <p className="text-xs text-muted-foreground">{t("appearance.themeHint")}</p>
@@ -168,7 +168,7 @@ export function AppearanceSection() {
           <p className="text-sm font-medium">{t("appearance.paletteLabel")}</p>
           <p className="text-xs text-muted-foreground">{t("appearance.paletteHint")}</p>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <button type="button" onClick={() => updateUserTheme({ palette: null })} className={tileCls(!userTheme.palette)}>
             <span className="flex h-7 w-full overflow-hidden rounded border border-border/60">
               <span className="h-full w-1/3 bg-background" />
@@ -201,7 +201,7 @@ export function AppearanceSection() {
       {/* Accent colour tiles */}
       <div className="space-y-2.5 rounded-lg bg-muted/35 p-3">
         <p className="text-sm font-medium">{t("appearance.accentLabel")}</p>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 md:grid-cols-7">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           <button type="button" onClick={() => updateUserTheme({ accent: null })} className={tileCls(!userTheme.accent)}>
             <span className="mx-auto flex h-5 w-5 items-center justify-center rounded-full border border-border bg-gradient-to-tr from-background to-foreground" />
             <span className="w-full truncate text-center text-xs">{t("appearance.fromTheme")}</span>
@@ -267,7 +267,7 @@ export function AppearanceSection() {
 
         <div className="space-y-2.5 rounded-lg bg-muted/35 p-3">
           <p className="text-sm font-medium">{t("appearance.radiusLabel")}</p>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {(["sharp", "small", "default", "rounded", "softer"] as RadiusPreset[]).map((r) => (
               <button key={r} type="button" onClick={() => updateUserTheme({ radius: r })} className={tileCls(userTheme.radius === r)}>
                 <span
@@ -287,7 +287,7 @@ export function AppearanceSection() {
           <p className="text-sm font-medium">{t("appearance.backdropLabel")}</p>
           <p className="text-xs text-muted-foreground">{t("appearance.backdropHint")}</p>
         </div>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-7">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {(["none", "aurora", "sunset", "ocean", "nebula", "dots", "grid"] as BackdropKind[]).map((b) => (
             <button key={b} type="button" onClick={() => updateUserTheme({ backdrop: b })} className={tileCls(userTheme.backdrop === b)}>
               <span className="h-7 w-full rounded border border-white/15" style={{ background: BACKDROP_PREVIEWS[b] }} />
@@ -308,7 +308,7 @@ export function AppearanceSection() {
               step={5}
               value={userTheme.glass}
               onChange={(e) => updateUserTheme({ glass: Number(e.target.value) })}
-              className="h-2 flex-1 accent-primary"
+              className="h-6 flex-1 cursor-pointer accent-primary"
             />
             <span className="w-10 text-right font-mono text-xs">{userTheme.glass}%</span>
           </div>

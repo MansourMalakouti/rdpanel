@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { BookOpen, GraduationCap, Info, LogOut, Menu, ShieldCheck, X } from "lucide-react";
+import { BookOpen, GraduationCap, Info, LogOut, Menu, Palette, ShieldCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { agentsApi, approvalKeys } from "@/api/agents";
 import { auth } from "@/api/auth";
 import { aboutQuery, dashboardApi } from "@/api/system";
+import { AppearanceDrawer } from "@/components/layout/AppearanceDrawer";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { Onboarding } from "@/components/layout/Onboarding";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
@@ -141,7 +142,7 @@ function LiveIndicator() {
   );
 }
 
-function UserMenu() {
+function UserMenu({ onOpenAppearance }: { onOpenAppearance: () => void }) {
   const { t } = useTranslation();
   const me = useMe();
   const qc = useQueryClient();
@@ -178,6 +179,10 @@ function UserMenu() {
             {t("nav.myProfile")}
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuItem onSelect={onOpenAppearance}>
+          <Palette />
+          {t("profileTabs.appearance")}
+        </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link to="/about">
             <Info />
@@ -207,6 +212,7 @@ function UserMenu() {
 export function AppShell() {
   const { t } = useTranslation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: branding } = useBranding();
 
@@ -263,17 +269,28 @@ export function AppShell() {
             <div className="min-w-0 md:hidden">
               <Brand />
             </div>
-            <div className="ml-auto flex items-center gap-1">
+            <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
               <LiveIndicator />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9"
+                onClick={() => setAppearanceOpen(true)}
+                aria-label={t("profileTabs.appearance")}
+                title={t("profileTabs.appearance")}
+              >
+                <Palette className="h-4 w-4" />
+              </Button>
               <LanguageSwitcher />
               <ThemeToggle />
-              <UserMenu />
+              <UserMenu onOpenAppearance={() => setAppearanceOpen(true)} />
             </div>
           </header>
           <main id="main" className="mx-auto w-full max-w-[1600px] flex-1 p-3 md:p-6">
             <Outlet />
           </main>
           <Onboarding />
+          <AppearanceDrawer open={appearanceOpen} onOpenChange={setAppearanceOpen} />
         </div>
       </div>
     </LiveProvider>

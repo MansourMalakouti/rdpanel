@@ -76,40 +76,40 @@ export function AclPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <PageHeader
-          title={t("acl.title")}
-          description={t("acl.description")}
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" onClick={() => setTestOpen(true)}>
-            <FlaskConical className="mr-2 h-4 w-4 text-primary" />
-            {t("acl.testAccess")}
-          </Button>
-          {activeTab === "rules" && (
-            <Button
-              onClick={() => {
-                setEditingRule(null);
-                setRuleModalOpen(true);
-              }}
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              {t("acl.addRule")}
+      <PageHeader
+        title={t("acl.title")}
+        description={t("acl.description")}
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setTestOpen(true)}>
+              <FlaskConical className="mr-2 h-4 w-4 text-primary" />
+              {t("acl.testAccess")}
             </Button>
-          )}
-          {activeTab === "roles" && (
-            <Button
-              onClick={() => {
-                setEditingRole(null);
-                setRoleModalOpen(true);
-              }}
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              {t("acl.addRole")}
-            </Button>
-          )}
-        </div>
-      </div>
+            {activeTab === "rules" && (
+              <Button
+                onClick={() => {
+                  setEditingRule(null);
+                  setRuleModalOpen(true);
+                }}
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                {t("acl.addRule")}
+              </Button>
+            )}
+            {activeTab === "roles" && (
+              <Button
+                onClick={() => {
+                  setEditingRole(null);
+                  setRoleModalOpen(true);
+                }}
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                {t("acl.addRole")}
+              </Button>
+            )}
+          </>
+        }
+      />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "rules" | "roles" | "policy")}>
         <TabsList className="grid w-full max-w-lg grid-cols-3">
@@ -253,7 +253,7 @@ function RulesTab({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border bg-card">
+      <div className="ui-card rounded-md border bg-card">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b bg-muted/50 text-xs font-medium uppercase text-muted-foreground">

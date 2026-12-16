@@ -44,8 +44,8 @@ export function SharePage({ token }: { token: string | null }) {
   }, [title]);
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      <header className="border-b bg-background/95">
+    <div className="ui-shell min-h-screen bg-background">
+      <header className="ui-header border-b bg-background/95">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-2 px-4">
           <div className="flex min-w-0 items-center gap-2 text-sm font-semibold">
             <Monitor className="h-4 w-4 shrink-0 text-primary" />

@@ -9,6 +9,7 @@ import { ConnectionSettingsDialog, RemoteDesktop, RDPANEL_STORAGE_KEY, loadRecen
 import { webClientApi, type WebClientConfig, type WebClientCredentials } from "@/api/system";
 import { QuickSwitch, useQuickSettings } from "@/components/QuickSetting";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { takeConnectIntent } from "./connectIntent";
@@ -297,8 +298,8 @@ function SavedCredentials({
 
 function CenterCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background p-4">
-      <div className="w-full max-w-sm space-y-4 rounded-lg border bg-card p-6 text-center shadow-sm">{children}</div>
+    <div className="ui-shell flex min-h-dvh items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-sm space-y-4 p-6 text-center shadow-sm">{children}</Card>
     </div>
   );
 }
@@ -331,8 +332,9 @@ function ConnectForm({
     if (id) onConnect(id, server);
   };
   return (
-    <div className="flex min-h-dvh items-start justify-center bg-background p-4 sm:items-center">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-lg border bg-card p-5 shadow-sm">
+    <div className="ui-shell flex min-h-dvh items-start justify-center bg-background p-4 sm:items-center">
+      <Card className="w-full max-w-sm p-5 shadow-sm">
+        <form onSubmit={submit} className="space-y-4">
         <div className="flex items-center gap-2">
           <Button type="button" variant="ghost" size="icon" aria-label={t("common.back")} onClick={() => void navigate({ to: "/" })}>
             <ArrowLeft className="h-4 w-4" />
@@ -415,7 +417,8 @@ function ConnectForm({
         )}
         <p className="text-xs text-muted-foreground">{t("webclient.formHint")}</p>
         <p className="text-right font-mono text-[11px] text-muted-foreground/70">rdweb {RDWEB_VERSION}</p>
-      </form>
+        </form>
+      </Card>
     </div>
   );
 }

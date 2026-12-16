@@ -38,11 +38,11 @@ export function InstallClientPage() {
   const [platform, setPlatform] = useState<PlatformId>(detected);
 
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
-  if (!q.data) return <Skeleton className="h-96 max-w-4xl" />;
+  if (!q.data) return <Skeleton className="h-96 w-full" />;
   const d = q.data;
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="space-y-5">
       <PageHeader title={t("install.title")} description={t("install.description", { host: d.id_server })} />
 
       <DownloadsAdmin />
@@ -59,16 +59,18 @@ export function InstallClientPage() {
         options={PLATFORMS.map((p) => ({ value: p, label: t(`install.platforms.${p}`), hint: p === detected ? t("install.thisDevice") : undefined }))}
       />
 
-      <OneCommandCard d={d} platform={platform} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+        <OneCommandCard d={d} platform={platform} />
 
-      {platform === "windows" && <WindowsCard d={d} />}
-      {platform === "macos" && <MacCard d={d} />}
-      {platform === "linux" && <LinuxCard d={d} />}
-      {(platform === "android" || platform === "ios") && <MobileCard d={d} platform={platform} />}
+        {platform === "windows" && <WindowsCard d={d} />}
+        {platform === "macos" && <MacCard d={d} />}
+        {platform === "linux" && <LinuxCard d={d} />}
+        {(platform === "android" || platform === "ios") && <MobileCard d={d} platform={platform} />}
 
-      <ManualCard d={d} />
+        <ManualCard d={d} />
 
-      <ShareLinksCard host={d.id_server} />
+        <ShareLinksCard host={d.id_server} />
+      </div>
 
       {d.version && (
         <p className="text-xs text-muted-foreground">
