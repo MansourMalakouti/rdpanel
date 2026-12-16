@@ -39,3 +39,15 @@ body {
   color: var(--scalar-color-1, var(--docs-fg));
   background: var(--scalar-background-2, rgba(128, 128, 128, 0.12));
 }
+[data-addressbar-part="url"] {
+  align-items: center;
+}
+[data-addressbar-part="url"] [data-code-input-part="readonly"] {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  line-height: 1;
+}
+[data-addressbar-part="url"] [data-code-input-part="readonly-value"] {
+  line-height: 1.4;
+}
