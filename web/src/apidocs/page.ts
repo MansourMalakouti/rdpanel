@@ -75,6 +75,20 @@ function safeGet(key: string): string | null {
   }
 }
 
+function injectSidebarBackLink(root: HTMLElement, backLabel: string, hint: string): boolean {
+  if (root.querySelector(".apidocs-back-link")) return true;
+  const sidebar = root.querySelector("aside, .sidebar");
+  if (!sidebar) return false;
+  const link = root.ownerDocument.createElement("a");
+  link.id = "apidocs-back";
+  link.href = "/";
+  link.className = "apidocs-back-link";
+  link.title = hint;
+  link.textContent = `← ${backLabel}`;
+  sidebar.prepend(link);
+  return true;
+}
+
 /** Fills the page chrome, applies the panel theme and mounts Scalar API Reference. */
 export async function mountApiDocs(createRef: ApiReferenceFactory, doc: Document = document) {
   applyTheme(readStoredTheme({ getItem: safeGet }));
@@ -83,12 +97,6 @@ export async function mountApiDocs(createRef: ApiReferenceFactory, doc: Document
   doc.documentElement.lang = htmlLang(lang);
   doc.documentElement.dir = htmlDir(lang);
   doc.title = `${s.title} · RD Panel`;
-  const back = doc.getElementById("apidocs-back");
-  if (back) back.textContent = `← ${s.back}`;
-  const title = doc.getElementById("apidocs-title");
-  if (title) title.textContent = s.title;
-  const hint = doc.getElementById("apidocs-hint");
-  if (hint) hint.textContent = s.pageHint;
 
   // Make sure the CSRF cookie exists before the first "Try it out" (signed-in users).
   if (!readCookie("rdpanel_csrf")) void fetch("admin/auth/csrf", { credentials: "same-origin" }).catch(() => undefined);
@@ -105,6 +113,12 @@ export async function mountApiDocs(createRef: ApiReferenceFactory, doc: Document
     return undefined;
   }
   if (!root) return undefined;
+  if (typeof MutationObserver !== "undefined") {
+    const obs = new MutationObserver(() => {
+      if (injectSidebarBackLink(root, s.back, s.pageHint)) obs.disconnect();
+    });
+    obs.observe(root, { childList: true, subtree: true });
+  }
   const isDark = doc.documentElement.classList.contains("dark");
   return createRef(root, {
     content: relaxCsrfParam(spec, s.csrfAuto),

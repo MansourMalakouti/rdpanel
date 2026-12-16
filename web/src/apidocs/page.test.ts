@@ -26,7 +26,7 @@ describe("api docs page", () => {
   });
 
   it("mounts Scalar with the fetched spec and the panel chrome", async () => {
-    document.body.innerHTML = `<a id="apidocs-back" href="/"></a><strong id="apidocs-title"></strong><span id="apidocs-hint"></span><main id="apidocs-root"></main>`;
+    document.body.innerHTML = `<main id="apidocs-root"></main>`;
     localStorage.setItem("rdpanel-lang", "ru");
     localStorage.setItem("rdpanel-theme", "dark");
     const spec = { openapi: "3.1.0", components: { parameters: { CsrfHeader: { name: "X-CSRF-Token", in: "header", required: true } } } };
@@ -43,7 +43,7 @@ describe("api docs page", () => {
     expect(opts.darkMode).toBe(true);
     expect(opts.withDefaultFonts).toBe(false);
     expect(typeof opts.onBeforeRequest).toBe("function");
-    expect(document.getElementById("apidocs-title")?.textContent).toBe("Документация API");
+    expect(document.title).toBe("Документация API · RD Panel");
     expect(document.documentElement.lang).toBe("ru");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(fetchMock).toHaveBeenCalledWith("admin/auth/csrf", { credentials: "same-origin" });
