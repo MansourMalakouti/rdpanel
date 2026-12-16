@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { applyBrandTheme, readStoredBrandTheme } from "@/lib/brand-theme";
 import { applyTheme, readStoredTheme, THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
 
 interface ThemeContextValue {
@@ -13,10 +14,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => readStoredTheme());
 
   useEffect(() => {
-    applyTheme(theme);
+    const sync = (nextTheme: Theme) => {
+      applyTheme(nextTheme);
+      applyBrandTheme(readStoredBrandTheme(), false);
+    };
+    sync(theme);
     if (theme !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => applyTheme("system");
+    const onChange = () => sync("system");
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, [theme]);

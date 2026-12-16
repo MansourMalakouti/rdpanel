@@ -253,8 +253,8 @@ export function backgroundVars(hex: string, dark: boolean): Record<string, strin
   const step = (d: number) => hsl(c, sign * d, 30);
   const v: Record<string, string> = {
     "--background": hsl(c),
-    "--card": dark ? step(4.5) : hsl(c),
-    "--popover": dark ? step(4.5) : hsl(c),
+    "--card": dark ? step(4.5) : hsl(c, 6, 30),
+    "--popover": dark ? step(4.5) : hsl(c, 6, 30),
     "--secondary": step(dark ? 8 : 5),
     "--muted": step(dark ? 8 : 5),
     "--accent": step(dark ? 12 : 9),
@@ -280,7 +280,8 @@ export function backgroundVars(hex: string, dark: boolean): Record<string, strin
 export function brandThemeCss(t: BrandTheme): string {
   const block = (sel: string, vars: Record<string, string>) =>
     Object.keys(vars).length ? `${sel}{${Object.entries(vars).map(([k, v]) => `${k}:${v};`).join("")}}` : "";
-  const light = { ...(t.background_light ? backgroundVars(t.background_light, false) : {}), ...(t.accent ? accentVars(t.accent) : {}) };
+  const lightAccent = t.accent && luminance(t.accent) > 0.72 ? "#18181b" : t.accent;
+  const light = { ...(t.background_light ? backgroundVars(t.background_light, false) : {}), ...(lightAccent ? accentVars(lightAccent) : {}) };
   const dark = { ...(t.background_dark ? backgroundVars(t.background_dark, true) : {}), ...(t.accent ? accentVars(t.accent) : {}) };
   // The extra [data-brand] beats the preset selectors (:root[data-theme], .dark[data-theme]).
   return block(":root[data-brand]", light) + block(":root.dark[data-brand]", dark);
@@ -305,10 +306,12 @@ export function applyBrandTheme(
     }
   }
   const user = typeof localStorage !== "undefined" ? readStoredUserTheme() : DEFAULT_USER_THEME;
+  const isDark = root.classList.contains("dark");
   const pal = !ignoreUserOverride && user.palette ? KIT_PALETTES.find((p) => p.id === user.palette) : undefined;
   const userAccent = ignoreUserOverride ? null : user.accent;
+  const monoHex = isDark ? (pal?.dark ? pal.text : "#fafafa") : (pal && !pal.dark ? pal.text : "#18181b");
   const effectiveAccent =
-    userAccent === "mono" ? (pal?.text ?? "#fafafa") : (userAccent ?? pal?.accent ?? base.accent);
+    userAccent === "mono" ? monoHex : (userAccent ?? pal?.accent ?? base.accent);
   const t: BrandTheme = {
     preset: base.preset,
     background_light: pal && !pal.dark ? pal.bg : base.background_light,
@@ -323,9 +326,12 @@ export function applyBrandTheme(
   const extraVars: string[] = [];
   if (user.radius !== "default") extraVars.push(`--radius:${RADII_VALUES[user.radius]};`);
   if (user.backdrop !== "none") {
-    const bgHex = pal?.bg ?? (root.classList.contains("dark") ? base.background_dark ?? "#18191e" : base.background_light ?? "#ffffff");
-    const txtHex = pal?.text ?? (root.classList.contains("dark") ? "#fafafa" : "#18181b");
-    const accHex = effectiveAccent ?? "#3b82f6";
+    const isDark = root.classList.contains("dark");
+    const matchingPal = pal && pal.dark === isDark ? pal : undefined;
+    const bgHex = matchingPal?.bg ?? (isDark ? base.background_dark ?? "#18191e" : base.background_light ?? "#ffffff");
+    const txtHex = matchingPal?.text ?? (isDark ? "#fafafa" : "#18181b");
+    const rawAcc = effectiveAccent ?? "#3b82f6";
+    const accHex = !isDark && luminance(rawAcc) > 0.72 ? "#3b82f6" : rawAcc;
     const layers = backdropCssLayers(user.backdrop, bgHex, txtHex, accHex);
     if (layers) {
       extraVars.push(`--rdp-backdrop-bg:${layers};`);

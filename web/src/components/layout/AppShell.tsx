@@ -41,7 +41,7 @@ function PendingApprovalsBadge() {
   });
   if (!data?.total) return null;
   return (
-    <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-[11px] font-semibold leading-5 text-white" aria-label={t("approvals.pendingCount", { count: data.total })}>
+    <span className="ml-auto rounded-full bg-amber-600 px-1.5 text-[11px] font-semibold leading-5 text-white" aria-label={t("approvals.pendingCount", { count: data.total })}>
       {data.total}
     </span>
   );

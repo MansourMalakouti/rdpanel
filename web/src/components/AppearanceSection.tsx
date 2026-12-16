@@ -112,10 +112,12 @@ export function AppearanceSection() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div className="space-y-2 rounded-lg bg-muted/35 p-3">
-          <p className="text-sm font-medium">{t("appearance.themeLabel")}</p>
-          <p className="text-xs text-muted-foreground">{t("appearance.themeHint")}</p>
+      <div className="grid grid-cols-1 gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/35 p-3">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{t("appearance.themeLabel")}</p>
+            <p className="text-xs text-muted-foreground">{t("appearance.themeHint")}</p>
+          </div>
           <Segmented
             aria-label={t("appearance.themeLabel")}
             value={theme}
@@ -126,9 +128,11 @@ export function AppearanceSection() {
             }))}
           />
         </div>
-        <div className="space-y-2 rounded-lg bg-muted/35 p-3">
-          <p className="text-sm font-medium">{t("appearance.skinLabel")}</p>
-          <p className="text-xs text-muted-foreground">{t("appearance.skinHint")}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/35 p-3">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{t("appearance.skinLabel")}</p>
+            <p className="text-xs text-muted-foreground">{t("appearance.skinHint")}</p>
+          </div>
           <Segmented
             aria-label={t("appearance.skinLabel")}
             value={skin}
@@ -143,9 +147,11 @@ export function AppearanceSection() {
             }))}
           />
         </div>
-        <div className="space-y-2 rounded-lg bg-muted/35 p-3">
-          <p className="text-sm font-medium">{t("appearance.motionLabel")}</p>
-          <p className="text-xs text-muted-foreground">{t("appearance.motionHint")}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/35 p-3">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{t("appearance.motionLabel")}</p>
+            <p className="text-xs text-muted-foreground">{t("appearance.motionHint")}</p>
+          </div>
           <Segmented
             aria-label={t("appearance.motionLabel")}
             value={motion}
@@ -187,7 +193,7 @@ export function AppearanceSection() {
               }}
               className={tileCls(userTheme.palette === p.id)}
             >
-              <span className="flex h-7 w-full overflow-hidden rounded border border-white/15">
+              <span className="flex h-7 w-full overflow-hidden rounded border border-border/70">
                 <span className="h-full w-2/5" style={{ backgroundColor: p.bg }} />
                 <span className="h-full w-2/5" style={{ backgroundColor: p.surface }} />
                 <span className="h-full w-1/5" style={{ backgroundColor: p.accent }} />
@@ -217,7 +223,7 @@ export function AppearanceSection() {
               onClick={() => updateUserTheme({ accent: a.hex })}
               className={tileCls(userTheme.accent === a.hex)}
             >
-              <span className="mx-auto h-5 w-5 rounded-full border border-white/20" style={{ backgroundColor: a.hex }} />
+              <span className="mx-auto h-5 w-5 rounded-full border border-foreground/15" style={{ backgroundColor: a.hex }} />
               <span className="w-full truncate text-center text-xs">{t(`appearance.accents.${a.id}`)}</span>
             </button>
           ))}
@@ -230,7 +236,7 @@ export function AppearanceSection() {
               onChange={(e) => updateUserTheme({ accent: e.target.value.toLowerCase() })}
             />
             <span
-              className="mx-auto h-5 w-5 rounded-full border border-white/20"
+              className="mx-auto h-5 w-5 rounded-full border border-foreground/15"
               style={{ backgroundColor: isHexColor(userTheme.accent) ? userTheme.accent : "#6366f1" }}
             />
             <span className="w-full truncate text-center text-xs">{t("appearance.customAccent")}</span>
@@ -239,7 +245,7 @@ export function AppearanceSection() {
       </div>
 
       {/* Surfaces & Corners */}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3">
         <div className="space-y-2.5 rounded-lg bg-muted/35 p-3">
           <p className="text-sm font-medium">{t("appearance.surfaceLabel")}</p>
           <div className="grid grid-cols-3 gap-2">
@@ -290,7 +296,7 @@ export function AppearanceSection() {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {(["none", "aurora", "sunset", "ocean", "nebula", "dots", "grid"] as BackdropKind[]).map((b) => (
             <button key={b} type="button" onClick={() => updateUserTheme({ backdrop: b })} className={tileCls(userTheme.backdrop === b)}>
-              <span className="h-7 w-full rounded border border-white/15" style={{ background: BACKDROP_PREVIEWS[b] }} />
+              <span className="h-7 w-full rounded border border-border/70" style={{ background: BACKDROP_PREVIEWS[b] }} />
               <span className="w-full truncate text-xs font-medium">{t(`appearance.backdrops.${b}`)}</span>
             </button>
           ))}

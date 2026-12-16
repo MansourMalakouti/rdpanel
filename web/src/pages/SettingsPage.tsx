@@ -1046,7 +1046,7 @@ export function SettingsPage() {
                     }}
                     className="flex flex-col items-start gap-1.5 rounded-lg border border-border/60 bg-background/50 p-2 text-left text-muted-foreground transition-all hover:border-primary hover:text-foreground"
                   >
-                    <span className="flex h-7 w-full overflow-hidden rounded border border-white/15">
+                    <span className="flex h-7 w-full overflow-hidden rounded border border-border/70">
                       <span className="h-full w-2/5" style={{ backgroundColor: p.bg }} />
                       <span className="h-full w-2/5" style={{ backgroundColor: p.surface }} />
                       <span className="h-full w-1/5" style={{ backgroundColor: p.accent }} />
@@ -1066,7 +1066,7 @@ export function SettingsPage() {
                     onClick={() => form.setValue("theme_accent", a.hex, { shouldDirty: true })}
                     className="flex flex-col items-center gap-1 rounded-lg border border-border/60 bg-background/50 p-2 text-muted-foreground transition-all hover:border-primary hover:text-foreground"
                   >
-                    <span className="h-5 w-5 rounded-full border border-white/20" style={{ backgroundColor: a.hex }} />
+                    <span className="h-5 w-5 rounded-full border border-foreground/15" style={{ backgroundColor: a.hex }} />
                     <span className="w-full truncate text-center text-[11px]">{t(`appearance.accents.${a.id}`)}</span>
                   </button>
                 ))}
