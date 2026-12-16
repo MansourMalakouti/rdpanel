@@ -368,8 +368,8 @@ func TestMigrationsPG(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 31 {
-		t.Fatalf("expected 31 migrations in migrations_pg, got %d", len(entries))
+	if len(entries) != 32 {
+		t.Fatalf("expected 32 migrations in migrations_pg, got %d", len(entries))
 	}
 
 	sqliteEntries, err := fs.ReadDir(Migrations(), ".")

@@ -131,7 +131,7 @@ export function AppearanceSection() {
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/35 p-3">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">{t("appearance.themeLabel")}</p>
             <p className="text-xs text-muted-foreground">{t("appearance.themeHint")}</p>
           </div>
@@ -146,7 +146,7 @@ export function AppearanceSection() {
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/35 p-3">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">{t("appearance.skinLabel")}</p>
             <p className="text-xs text-muted-foreground">{t("appearance.skinHint")}</p>
           </div>
@@ -165,7 +165,7 @@ export function AppearanceSection() {
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/35 p-3">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">{t("appearance.motionLabel")}</p>
             <p className="text-xs text-muted-foreground">{t("appearance.motionHint")}</p>
           </div>

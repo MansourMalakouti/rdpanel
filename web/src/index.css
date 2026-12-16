@@ -141,7 +141,10 @@
 
   :root[data-motion="subtle"] {
     --ease-spring: var(--ease-out);
-    --motion: 0.4;
+    --dur-fast: 110ms;
+    --dur: 160ms;
+    --dur-slow: 220ms;
+    --motion: 0.45;
   }
 
   :root[data-motion="off"] {
@@ -149,6 +152,13 @@
     --dur: 0s;
     --dur-slow: 0s;
     --motion: 0;
+  }
+
+  :root[data-motion="off"] *,
+  :root[data-motion="off"] *::before,
+  :root[data-motion="off"] *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -175,12 +185,12 @@
 
   @media (hover: hover) {
     .ui-btn:not(:disabled):not([aria-disabled="true"]):hover {
-      transform: translateY(calc(-1px * var(--motion)));
+      transform: translateY(calc(-2px * var(--motion)));
     }
   }
 
   .ui-btn:not(:disabled):not([aria-disabled="true"]):active {
-    transform: scale(calc(1 - 0.03 * var(--motion)));
+    transform: scale(calc(1 - 0.04 * var(--motion)));
     transition-duration: 0.15s, 0.15s, 0.15s, 0.15s, var(--dur-fast), 60ms;
   }
 
@@ -208,27 +218,42 @@
   }
 
   /* ── Surface Skins (layered / classic / glass) ─────────────────────────── */
+  :root[data-skin="classic"] .ui-card {
+    box-shadow: none;
+  }
+
   :root[data-skin="layered"] .ui-card {
-    border-color: hsl(var(--border) / 0.9);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.04);
+    border-color: hsl(var(--border) / 0.95);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.7),
+      0 2px 6px rgba(0, 0, 0, 0.06),
+      0 12px 28px rgba(0, 0, 0, 0.07);
   }
 
   .dark[data-skin="layered"] .ui-card {
-    border-color: hsl(var(--border) / 0.65);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 8px 24px rgba(0, 0, 0, 0.16);
+    border-color: hsl(var(--border) / 0.85);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.06),
+      0 2px 8px rgba(0, 0, 0, 0.35),
+      0 14px 32px rgba(0, 0, 0, 0.28);
   }
 
   :root[data-skin="glass"] .ui-card {
-    background-color: hsl(var(--card) / 0.78);
-    backdrop-filter: blur(12px) saturate(1.15);
-    border-color: hsl(var(--border) / 0.85);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    background-color: hsl(var(--card) / 0.58);
+    backdrop-filter: blur(18px) saturate(1.4);
+    border-color: hsl(0 0% 100% / 0.55);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.6),
+      0 8px 30px rgba(0, 0, 0, 0.08);
   }
 
   .dark[data-skin="glass"] .ui-card {
-    background-color: hsl(var(--card) / 0.72);
-    border-color: hsl(var(--foreground) / 0.08);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    background-color: hsl(var(--card) / 0.52);
+    backdrop-filter: blur(18px) saturate(1.4);
+    border-color: hsl(var(--foreground) / 0.14);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.08),
+      0 10px 32px rgba(0, 0, 0, 0.35);
   }
 
   /* ── Surface contrast (flat / subtle / strong) ─────────────────────────── */
@@ -285,6 +310,16 @@
   :root[data-backdrop]:not([data-backdrop="none"]) .ui-card {
     background-color: color-mix(in srgb, hsl(var(--card)) var(--rdp-card-alpha, 85%), transparent);
     backdrop-filter: blur(10px);
+  }
+
+  :root[data-backdrop]:not([data-backdrop="none"])[data-skin="classic"] .ui-card {
+    background-color: hsl(var(--card) / 0.96);
+    backdrop-filter: none;
+  }
+
+  :root[data-backdrop]:not([data-backdrop="none"])[data-skin="glass"] .ui-card {
+    background-color: color-mix(in srgb, hsl(var(--card)) calc(var(--rdp-card-alpha, 85%) * 0.68), transparent);
+    backdrop-filter: blur(20px) saturate(1.45);
   }
 
   :root:not(.dark)[data-backdrop]:not([data-backdrop="none"]) .ui-card {
