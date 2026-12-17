@@ -644,6 +644,11 @@ func TestEntriesFilterBulkAndFromDevices(t *testing.T) {
 	if b2bNum(m["entry_count"]) != 4 {
 		t.Fatalf("entry_count: %v", m)
 	}
+	code, m, _ = c.do(http.MethodGet, base+"/entries?sort=-online", nil)
+	want(t, "sort -online", code, 200, m)
+	if l := b2bItems(m); len(l) < 1 || l[0]["rustdesk_id"] != "444444" {
+		t.Fatalf("sort -online first entry: %v", l)
+	}
 }
 
 // TestSharePersonalBookAPIToken: the owner's write API token shares the

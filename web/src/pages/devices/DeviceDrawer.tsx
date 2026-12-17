@@ -173,27 +173,69 @@ function EditForm({ device, isAdmin }: { device: DeviceDetail; isAdmin: boolean 
   );
 }
 
-function DeviceBookTagsSection({ deviceId, isAdmin }: { deviceId: number; isAdmin: boolean }) {
+function DeviceBookTagsSection({
+  deviceId,
+  rustdeskId,
+  addressBooks,
+  isAdmin,
+}: {
+  deviceId: number;
+  rustdeskId: string;
+  addressBooks: { id: number; name: string }[];
+  isAdmin: boolean;
+}) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const toastError = useToastError();
-  const [bookId, setBookId] = useState<number | null>(null);
-  const [bookLabel, setBookLabel] = useState<string>();
+  const [bookId, setBookId] = useState<number | null>(() => addressBooks[0]?.id ?? null);
+  const [bookLabel, setBookLabel] = useState<string | undefined>(() => addressBooks[0]?.name);
   const [tags, setTags] = useState<string[]>([]);
 
   useEffect(() => {
+    const first = addressBooks[0];
+    setBookId(first?.id ?? null);
+    setBookLabel(first?.name);
     setTags([]);
-  }, [deviceId]);
+  }, [deviceId, addressBooks]);
+
+  const entryQuery = useQuery({
+    queryKey: ["ab-device-entry", bookId, rustdeskId],
+    queryFn: async () => {
+      const res = await addressBooksApi.entries(bookId!, { q: rustdeskId, page_size: 50 });
+      return res.items.find((e) => e.rustdesk_id === rustdeskId) ?? null;
+    },
+    enabled: bookId != null,
+  });
+
+  useEffect(() => {
+    if (bookId == null) {
+      setTags([]);
+      return;
+    }
+    if (entryQuery.isSuccess) {
+      setTags(entryQuery.data?.tags ?? []);
+    }
+  }, [bookId, entryQuery.isSuccess, entryQuery.data]);
 
   const apply = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       if (bookId == null) throw new Error("no book");
-      return addressBooksApi.addFromDevices(bookId, { device_ids: [deviceId], tags });
+      if (entryQuery.data) {
+        await addressBooksApi.updateEntry(bookId, entryQuery.data.id, { tags });
+        return { updated: true as const };
+      }
+      const res = await addressBooksApi.addFromDevices(bookId, { device_ids: [deviceId], tags });
+      return { updated: false as const, res };
     },
-    onSuccess: (res) => {
-      toast.success(t("devices.addedToBook", { count: res.affected, skipped: res.skipped ?? 0 }));
+    onSuccess: (out) => {
+      if (out.updated) {
+        toast.success(t("common.saved"));
+      } else {
+        toast.success(t("devices.addedToBook", { count: out.res.affected, skipped: out.res.skipped ?? 0 }));
+      }
       void qc.invalidateQueries({ queryKey: bookKeys.all });
-      setTags([]);
+      void qc.invalidateQueries({ queryKey: deviceKeys.detail(deviceId) });
+      void qc.invalidateQueries({ queryKey: ["ab-device-entry", bookId, rustdeskId] });
     },
     onError: toastError,
   });
@@ -392,7 +434,12 @@ export function DeviceDrawer({
               </section>
               <section>
                 <SectionTitle>{t("books.tags")}</SectionTitle>
-                <DeviceBookTagsSection deviceId={d.id} isAdmin={isAdmin} />
+                <DeviceBookTagsSection
+                  deviceId={d.id}
+                  rustdeskId={d.rustdesk_id}
+                  addressBooks={d.address_books}
+                  isAdmin={isAdmin}
+                />
               </section>
               <section>
                 <SectionTitle>{t("devices.sysinfo")}</SectionTitle>

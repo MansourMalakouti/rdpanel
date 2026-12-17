@@ -2804,7 +2804,7 @@ paths:
           explode: true
         - name: sort
           in: query
-          schema: { type: string, default: alias, enum: [alias, -alias, rustdesk_id, -rustdesk_id, hostname, -hostname, updated_at, -updated_at] }
+          schema: { type: string, default: alias, enum: [alias, -alias, rustdesk_id, -rustdesk_id, hostname, -hostname, updated_at, -updated_at, online, -online] }
       responses:
         "200":
           description: Page of entries. `online` is joined from live presence.

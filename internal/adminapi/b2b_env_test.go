@@ -43,6 +43,18 @@ func (p *b2bFakePresence) IsOnline(id string) bool {
 	return p.online[id]
 }
 
+func (p *b2bFakePresence) OnlineIDs() []string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	out := make([]string, 0, len(p.online))
+	for id, on := range p.online {
+		if on {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
 func (p *b2bFakePresence) Health() presence.Health {
 	p.mu.Lock()
 	defer p.mu.Unlock()

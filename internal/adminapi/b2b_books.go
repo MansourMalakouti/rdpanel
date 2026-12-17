@@ -633,9 +633,16 @@ func (c *b2bCore) handleListEntries(w http.ResponseWriter, r *http.Request) {
 	q := newListQuery(r)
 	p := q.b2bPaging()
 	f := store.EntryListFilter{Q: q.search(), Tags: q.v["tag"],
-		Sort: q.sort("alias", "alias", "rustdesk_id", "hostname", "updated_at"), Limit: p.Size, Offset: p.offset()}
+		Sort: q.sort("alias", "alias", "rustdesk_id", "hostname", "updated_at", "online"), Limit: p.Size, Offset: p.offset()}
 	if !q.ok(w) {
 		return
+	}
+	if strings.TrimPrefix(f.Sort, "-") == "online" {
+		if c.d.Presence != nil {
+			f.OnlineIDs = c.d.Presence.OnlineIDs()
+		} else if p, ok := c.d.PresenceSrc.(interface{ OnlineIDs() []string }); ok {
+			f.OnlineIDs = p.OnlineIDs()
+		}
 	}
 	scope, ok := c.scope(w, r, a)
 	if !ok {

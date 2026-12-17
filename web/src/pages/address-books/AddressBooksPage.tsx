@@ -197,6 +197,25 @@ function BookView({ book, onBack, onDeleted, isAdmin }: { book: AddressBook; onB
         ),
       },
       {
+        id: "online",
+        header: t("devices.status"),
+        meta: { label: t("devices.status"), className: "hidden sm:table-cell" } satisfies ColumnMeta,
+        cell: ({ row: { original: e } }) =>
+          e.online === null || e.online === undefined ? (
+            <span className="text-muted-foreground">—</span>
+          ) : e.online ? (
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-emerald-600 dark:text-emerald-400">
+              <OnlineDot online />
+              {t("devices.online")}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
+              <OnlineDot online={false} />
+              {t("devices.offline")}
+            </span>
+          ),
+      },
+      {
         id: "rustdesk_id",
         header: t("devices.rustdeskId"),
         meta: { label: t("devices.rustdeskId") } satisfies ColumnMeta,

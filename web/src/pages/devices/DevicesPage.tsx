@@ -125,6 +125,28 @@ function DevicesView({ my }: { my: boolean }) {
         ),
       },
       {
+        id: "online",
+        header: t("devices.status"),
+        meta: { label: t("devices.status"), className: "hidden sm:table-cell" } satisfies ColumnMeta,
+        cell: ({ row: { original: d } }) =>
+          d.online ? (
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-emerald-600 dark:text-emerald-400">
+              <OnlineDot online />
+              {t("devices.online")}
+            </span>
+          ) : d.not_registered ? (
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-amber-600 dark:text-amber-400" title={t("devices.notRegisteredHint")}>
+              <OnlineDot online={false} notRegistered />
+              {t("devices.notRegistered")}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
+              <OnlineDot online={false} />
+              {t("devices.offline")}
+            </span>
+          ),
+      },
+      {
         id: "rustdesk_id",
         header: t("devices.rustdeskId"),
         meta: { label: t("devices.rustdeskId") } satisfies ColumnMeta,

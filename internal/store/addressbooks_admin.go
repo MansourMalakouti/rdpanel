@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"strconv"
 	"strings"
@@ -307,10 +308,11 @@ type EntryListFilter struct {
 	Q string
 	// Tags: only entries having every tag.
 	Tags []string
-	// Sort: alias, rustdesk_id, hostname or updated_at ("-" = descending).
-	Sort   string
-	Limit  int
-	Offset int
+	// Sort: alias, rustdesk_id, hostname, updated_at or online ("-" = descending).
+	Sort      string
+	OnlineIDs []string
+	Limit     int
+	Offset    int
 	// Scope limits the entries a reader sees (nil: every entry); the entries
 	// keep only the tag names inside it.
 	Scope *EntryScope
@@ -343,13 +345,31 @@ func (r *AddressBooks) ListEntriesFiltered(ctx context.Context, bookID int64, f 
 	if err := r.q.QueryRowContext(ctx, `SELECT count(*) FROM address_book_entries e`+cond, args...).Scan(&total); err != nil {
 		return nil, 0, mapErr(err)
 	}
-	col, desc := sortSpec(f.Sort, entrySorts, "alias")
-	order := col
-	if desc {
-		order += " DESC"
+	var (
+		order     string
+		orderArgs []any
+	)
+	if strings.TrimPrefix(f.Sort, "-") == "online" {
+		ids := f.OnlineIDs
+		if ids == nil {
+			ids = []string{}
+		}
+		raw, _ := json.Marshal(ids)
+		order = "(CASE WHEN d.id IS NULL THEN 0 WHEN " + r.d.Dialect().InJSONArray("e.rustdesk_id", "") + " THEN 2 ELSE 1 END)"
+		orderArgs = append(orderArgs, string(raw))
+		if strings.HasPrefix(f.Sort, "-") {
+			order += " DESC"
+		}
+	} else {
+		col, desc := sortSpec(f.Sort, entrySorts, "alias")
+		order = col
+		if desc {
+			order += " DESC"
+		}
 	}
+	queryArgs := append(append(args, orderArgs...), clampLimit(f.Limit, 50, 1000), max(f.Offset, 0))
 	rows, err := r.q.QueryContext(ctx, `SELECT `+entryColumns+entryFrom+cond+` ORDER BY `+order+`, e.id LIMIT ? OFFSET ?`,
-		append(args, clampLimit(f.Limit, 50, 1000), max(f.Offset, 0))...)
+		queryArgs...)
 	if err != nil {
 		return nil, 0, mapErr(err)
 	}
