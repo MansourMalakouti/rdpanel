@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -7,14 +7,13 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { addressBooksApi, bookKeys, type AddressBook, type Entry } from "@/api/addressBooks";
+import { addressBooksApi, type AddressBook, type Entry } from "@/api/addressBooks";
 import { ApiError } from "@/api/client";
-import { Field, TagChip, useToastError } from "@/components";
+import { BookTagInput, Field, useToastError } from "@/components";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Checkbox, Switch, Textarea } from "@/components/ui/misc";
-import { DEFAULT_TAG_COLOR } from "@/lib/argb";
 import { cn } from "@/lib/utils";
 
 export const RUSTDESK_ID_RE = /^[A-Za-z0-9_-]{1,100}$/;
@@ -73,7 +72,6 @@ export function EntryDialog({
   const qc = useQueryClient();
   const toastError = useToastError();
   const [advanced, setAdvanced] = useState(false);
-  const tags = useQuery({ queryKey: bookKeys.tags(book.id), queryFn: () => addressBooksApi.tags(book.id), enabled: open });
   const form = useForm<EntryValues>({ resolver: zodResolver(entrySchema), defaultValues: toValues(entry) });
   useEffect(() => {
     if (open) {
@@ -109,7 +107,6 @@ export function EntryDialog({
     const m = form.formState.errors[k]?.message;
     return m ? t(m) : undefined;
   };
-  const tagColor = (name: string) => tags.data?.items.find((x) => x.name === name)?.color_argb ?? DEFAULT_TAG_COLOR;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -160,42 +157,7 @@ export function EntryDialog({
               <Controller
                 control={form.control}
                 name="tags"
-                render={({ field }) => (
-                  <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border px-2 py-1.5">
-                    {(tags.data?.items ?? []).map((tag) => {
-                      const on = field.value.includes(tag.name);
-                      return (
-                        <button
-                          key={tag.id}
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => field.onChange(on ? field.value.filter((x) => x !== tag.name) : [...field.value, tag.name])}
-                          className={cn("rounded-full", !on && "opacity-40 grayscale hover:opacity-80")}
-                        >
-                          <TagChip name={tag.name} color={tag.color_argb} />
-                        </button>
-                      );
-                    })}
-                    {field.value
-                      .filter((n) => !tags.data?.items.some((x) => x.name === n))
-                      .map((n) => (
-                        <TagChip key={n} name={n} color={tagColor(n)} onRemove={() => field.onChange(field.value.filter((x) => x !== n))} />
-                      ))}
-                    <input
-                      id="e-tags"
-                      className="min-w-[6rem] flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                      placeholder={t("books.addTag")}
-                      onKeyDown={(e) => {
-                        const v = e.currentTarget.value.trim();
-                        if ((e.key === "Enter" || e.key === ",") && v) {
-                          e.preventDefault();
-                          if (!field.value.includes(v)) field.onChange([...field.value, v]);
-                          e.currentTarget.value = "";
-                        }
-                      }}
-                    />
-                  </div>
-                )}
+                render={({ field }) => <BookTagInput id="e-tags" bookId={book.id} value={field.value} onChange={field.onChange} disabled={readOnly} />}
               />
             </Field>
             <Field label={t("devices.note")} htmlFor="e-note" className="sm:col-span-2" error={err("note")}>

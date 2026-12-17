@@ -10,7 +10,7 @@ import { z } from "zod";
 import { addressBooksApi, bookKeys, passkeyStepUp, type AddressBook, type Permission, type Tag } from "@/api/addressBooks";
 import { ApiError } from "@/api/client";
 import { devicesApi } from "@/api/devices";
-import { EmptyState, Field, Mono, OnlineDot, TagChip, useToastError } from "@/components";
+import { BookTagInput, EmptyState, Field, Mono, OnlineDot, TagChip, useToastError } from "@/components";
 import { SearchInput } from "@/components/data-table";
 import { UserGroupPicker, UserPicker } from "@/components/pickers";
 import { Badge } from "@/components/ui/badge";
@@ -603,12 +603,12 @@ export function AddFromDevicesDialog({
   const [q, setQ] = useState("");
   const dq = useDebounced(q, 250);
   const [picked, setPicked] = useState<Set<number>>(new Set());
-  const [tags, setTags] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   useEffect(() => {
     if (!open) {
       setPicked(new Set());
       setQ("");
-      setTags("");
+      setTags([]);
     }
   }, [open]);
   const devices = useQuery({
@@ -621,7 +621,7 @@ export function AddFromDevicesDialog({
     mutationFn: () =>
       addressBooksApi.addFromDevices(book.id, {
         device_ids: [...picked],
-        tags: tags.split(",").map((s) => s.trim()).filter(Boolean),
+        tags,
       }),
     onSuccess: (r) => {
       toast.success(t("devices.addedToBook", { count: r.affected, skipped: r.skipped ?? 0 }));
@@ -667,8 +667,8 @@ export function AddFromDevicesDialog({
             </ul>
           )}
         </div>
-        <Field label={t("books.tags")} htmlFor="afd-tags" hint={t("books.tagsHint")}>
-          <Input id="afd-tags" value={tags} onChange={(e) => setTags(e.target.value)} />
+        <Field label={t("books.tags")} htmlFor="afd-tags">
+          <BookTagInput id="afd-tags" bookId={book.id} value={tags} onChange={setTags} />
         </Field>
         <DialogFooter className="items-center gap-2">
           <span className="mr-auto text-sm text-muted-foreground">{t("table.selected", { count: picked.size })}</span>
@@ -726,16 +726,15 @@ export function BulkTagsDialog({
           <DialogTitle>{t("books.bulkTags")}</DialogTitle>
           <DialogDescription>{t("books.bulkTagsHint", { count: entryIds.length })}</DialogDescription>
         </DialogHeader>
-        <Select value={mode} onValueChange={(v) => setMode(v as typeof mode)}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="add_tags">{t("books.tagMode.add_tags")}</SelectItem>
-            <SelectItem value="remove_tags">{t("books.tagMode.remove_tags")}</SelectItem>
-            <SelectItem value="set_tags">{t("books.tagMode.set_tags")}</SelectItem>
-          </SelectContent>
-        </Select>
+        <Segmented
+          aria-label={t("books.bulkTags")}
+          value={mode}
+          onChange={setMode}
+          options={(["add_tags", "remove_tags", "set_tags"] as const).map((m) => ({
+            value: m,
+            label: t(`books.tagMode.${m}`),
+          }))}
+        />
         <div className="flex flex-wrap gap-2">
           {tags.data?.items.map((tag) => {
             const on = picked.has(tag.name);

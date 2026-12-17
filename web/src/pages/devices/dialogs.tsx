@@ -5,11 +5,10 @@ import { toast } from "sonner";
 
 import { addressBooksApi, bookKeys } from "@/api/addressBooks";
 import { deviceKeys, devicesApi } from "@/api/devices";
-import { Field, useToastError } from "@/components";
+import { BookTagInput, Field, useToastError } from "@/components";
 import { BookPicker, DeviceGroupPicker, StrategyPicker, UserPicker } from "@/components/pickers";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 
 type Mode = "owner" | "group" | "strategy" | "book";
 
@@ -34,14 +33,13 @@ export function DeviceBulkDialog({
   const toastError = useToastError();
   const [target, setTarget] = useState<number | null>(null);
   const [targetLabel, setTargetLabel] = useState<string>();
-  const [tags, setTags] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
 
   const run = useMutation({
     mutationFn: async () => {
       if (mode === "book") {
         if (target == null) throw new Error("no book");
-        const tagList = tags.split(",").map((s) => s.trim()).filter(Boolean);
-        return addressBooksApi.addFromDevices(target, { device_ids: deviceIds, tags: tagList });
+        return addressBooksApi.addFromDevices(target, { device_ids: deviceIds, tags });
       }
       if (mode === "owner") {
         return devicesApi.bulk({ action: "assign_owner", device_ids: deviceIds, owner_user_id: target });
@@ -61,7 +59,7 @@ export function DeviceBulkDialog({
       void qc.invalidateQueries({ queryKey: deviceKeys.all });
       onOpenChange(false);
       setTarget(null);
-      setTags("");
+      setTags([]);
       onDone?.();
     },
     onError: toastError,
@@ -133,8 +131,8 @@ export function DeviceBulkDialog({
                   setTargetLabel(label);
                 }} />
               </Field>
-              <Field label={t("books.tags")} htmlFor="bulk-tags" hint={t("books.tagsHint")}>
-                <Input id="bulk-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder={t("books.tagsPlaceholder")} />
+              <Field label={t("books.tags")} htmlFor="bulk-tags">
+                <BookTagInput id="bulk-tags" bookId={target} value={tags} onChange={setTags} disabled={target == null} />
               </Field>
             </>
           )}
