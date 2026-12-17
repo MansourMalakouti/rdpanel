@@ -250,11 +250,13 @@ export function OnlineDot({
 export function TagChip({
   name,
   color,
+  selected,
   onRemove,
   className,
 }: {
   name: string;
   color: number;
+  selected?: boolean;
   onRemove?: () => void;
   className?: string;
 }) {
@@ -263,12 +265,14 @@ export function TagChip({
   return (
     <span
       className={cn(
-        "inline-flex max-w-[12rem] items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium text-foreground",
+        "inline-flex max-w-[12rem] items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium text-foreground transition-all",
+        selected && "font-semibold",
         className,
       )}
       style={{
-        backgroundColor: `color-mix(in srgb, ${hex} 14%, transparent)`,
-        borderColor: `color-mix(in srgb, ${hex} 34%, transparent)`,
+        backgroundColor: `color-mix(in srgb, ${hex} ${selected ? "30%" : "14%"}, transparent)`,
+        borderColor: selected ? hex : `color-mix(in srgb, ${hex} 34%, transparent)`,
+        boxShadow: selected ? `0 0 12px -2px color-mix(in srgb, ${hex} 50%, transparent)` : undefined,
       }}
     >
       <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: hex }} aria-hidden />

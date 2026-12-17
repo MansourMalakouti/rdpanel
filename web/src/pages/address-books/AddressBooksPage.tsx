@@ -359,11 +359,11 @@ function BookView({ book, onBack, onDeleted, isAdmin }: { book: AddressBook; onB
                 aria-pressed={on}
                 onClick={() => toggleTag(tag.name)}
                 className={cn(
-                  "rounded-full ring-offset-1 ring-offset-background transition-opacity",
-                  on ? "ring-2 ring-ring" : tagFilter.length > 0 ? "opacity-50 hover:opacity-100" : "",
+                  "rounded-full transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  !on && tagFilter.length > 0 && "opacity-50 hover:opacity-100",
                 )}
               >
-                <TagChip name={`${tag.name} · ${tag.entry_count}`} color={tag.color_argb} />
+                <TagChip name={`${tag.name} · ${tag.entry_count}`} color={tag.color_argb} selected={on} />
               </button>
             );
           })}

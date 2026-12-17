@@ -751,9 +751,12 @@ export function BulkTagsDialog({
                     return n;
                   })
                 }
-                className={cn("rounded-full ring-offset-2 ring-offset-background", on ? "ring-2 ring-ring" : "opacity-60 hover:opacity-100")}
+                className={cn(
+                  "rounded-full transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  !on && "opacity-60 hover:opacity-100",
+                )}
               >
-                <TagChip name={tag.name} color={tag.color_argb} />
+                <TagChip name={tag.name} color={tag.color_argb} selected={on} />
               </button>
             );
           })}
