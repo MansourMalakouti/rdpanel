@@ -112,7 +112,7 @@ function DevicesView({ my }: { my: boolean }) {
       {
         id: "alias",
         header: t("devices.device"),
-        meta: { label: t("devices.device"), className: "min-w-[12rem]" } satisfies ColumnMeta,
+        meta: { label: t("devices.device"), className: "min-w-[8rem] sm:min-w-[12rem]" } satisfies ColumnMeta,
         enableHiding: false,
         cell: ({ row: { original: d } }) => (
           <div className="flex items-center gap-2.5">
@@ -138,7 +138,7 @@ function DevicesView({ my }: { my: boolean }) {
       {
         id: "os",
         header: t("devices.os"),
-        meta: { label: t("devices.os") } satisfies ColumnMeta,
+        meta: { label: t("devices.os"), className: "hidden md:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: d } }) => (
           <span className="inline-flex max-w-[14rem] items-center gap-1.5 truncate" title={d.os}>
             <OsIcon family={d.os_family} />
@@ -149,7 +149,7 @@ function DevicesView({ my }: { my: boolean }) {
       {
         id: "client_version",
         header: t("devices.version"),
-        meta: { label: t("devices.version") } satisfies ColumnMeta,
+        meta: { label: t("devices.version"), className: "hidden md:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: d } }) => <Mono>{d.client_version || "—"}</Mono>,
       },
     ];
@@ -158,7 +158,7 @@ function DevicesView({ my }: { my: boolean }) {
         id: "owner",
         header: t("devices.owner"),
         enableSorting: false,
-        meta: { label: t("devices.owner") } satisfies ColumnMeta,
+        meta: { label: t("devices.owner"), className: "hidden md:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: d } }) =>
           d.owner ? <span className="truncate">{userLabel(d.owner)}</span> : <span className="text-muted-foreground">{t("devices.unassigned")}</span>,
       });
@@ -181,7 +181,7 @@ function DevicesView({ my }: { my: boolean }) {
       {
         id: "last_seen_at",
         header: t("devices.lastSeen"),
-        meta: { label: t("devices.lastSeen") } satisfies ColumnMeta,
+        meta: { label: t("devices.lastSeen"), className: "hidden sm:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: d } }) =>
           d.online ? (
             <span className="whitespace-nowrap text-emerald-600 dark:text-emerald-400">{t("devices.onlineNow")}</span>

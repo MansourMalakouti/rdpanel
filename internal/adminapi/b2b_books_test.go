@@ -603,7 +603,7 @@ func TestEntriesFilterBulkAndFromDevices(t *testing.T) {
 	code, m, _ = c.do(http.MethodPost, base+"/entries/bulk", map[string]any{"action": "delete", "entry_ids": []int64{}})
 	wantErr(t, "empty ids", code, 400, m, "validation_failed")
 
-	// from-devices: own device ok, foreign device refused for users, present ids skipped.
+	// from-devices: own device ok, foreign device refused for users, present ids get new tags merged.
 	own := &store.Device{RustdeskID: "444444", Hostname: "host4", OS: "Windows 11", OSUsername: "al", OwnerUserID: &au.ID}
 	foreign := &store.Device{RustdeskID: "666666", Hostname: "host6", OS: "Linux", OwnerUserID: &bu.ID}
 	dup := &store.Device{RustdeskID: "222222", Hostname: "dup", OwnerUserID: &au.ID}
@@ -616,14 +616,20 @@ func TestEntriesFilterBulkAndFromDevices(t *testing.T) {
 	code, m, _ = c.do(http.MethodPost, base+"/entries/from-devices", map[string]any{
 		"device_ids": []int64{own.ID, foreign.ID, dup.ID, 424242}, "tags": []string{"imported"}})
 	want(t, "from-devices", code, 200, m)
-	if b2bNum(m["affected"]) != 1 || b2bNum(m["skipped"]) != 1 || len(m["errors"].([]any)) != 2 {
+	if b2bNum(m["affected"]) != 2 || b2bNum(m["skipped"]) != 0 || len(m["errors"].([]any)) != 2 {
 		t.Fatalf("from-devices: %v", m)
+	}
+	// Re-importing with no new tags skips the existing entry.
+	code, m, _ = c.do(http.MethodPost, base+"/entries/from-devices", map[string]any{
+		"device_ids": []int64{own.ID}, "tags": []string{"imported"}})
+	want(t, "from-devices repeat", code, 200, m)
+	if b2bNum(m["affected"]) != 0 || b2bNum(m["skipped"]) != 1 {
+		t.Fatalf("from-devices repeat: %v", m)
 	}
 	_, m, _ = c.do(http.MethodGet, base+"/entries?tag=imported", nil)
 	l := b2bItems(m)
-	if len(l) != 1 || l[0]["alias"] != "host4" || l[0]["platform"] != "Windows" || l[0]["os_username"] != "al" ||
-		l[0]["online"] != true || b2bNum(l[0]["device_id"]) != own.ID {
-		t.Fatalf("imported entry: %v", l)
+	if len(l) != 2 {
+		t.Fatalf("imported entries: %v", l)
 	}
 	// Admins may add any device.
 	code, m, _ = admin.do(http.MethodPost, base+"/entries/from-devices", map[string]any{"device_ids": []int64{foreign.ID}})

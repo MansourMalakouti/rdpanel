@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
+import { addressBooksApi, bookKeys } from "@/api/addressBooks";
 import type { Schemas } from "@/api/client";
 import { deviceKeys, devicesApi, type DeviceDetail } from "@/api/devices";
 import { relayKeys, relaysApi } from "@/api/relays";
 import {
+  BookTagInput,
   ConfirmDialog,
   CopyButton,
   ErrorState,
@@ -19,7 +21,7 @@ import {
   SectionTitle,
   useToastError,
 } from "@/components";
-import { DeviceGroupPicker, StrategyPicker, UserPicker } from "@/components/pickers";
+import { BookPicker, DeviceGroupPicker, StrategyPicker, UserPicker } from "@/components/pickers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -168,6 +170,58 @@ function EditForm({ device, isAdmin }: { device: DeviceDetail; isAdmin: boolean 
         </Button>
       </div>
     </form>
+  );
+}
+
+function DeviceBookTagsSection({ deviceId, isAdmin }: { deviceId: number; isAdmin: boolean }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const toastError = useToastError();
+  const [bookId, setBookId] = useState<number | null>(null);
+  const [bookLabel, setBookLabel] = useState<string>();
+  const [tags, setTags] = useState<string[]>([]);
+
+  useEffect(() => {
+    setTags([]);
+  }, [deviceId]);
+
+  const apply = useMutation({
+    mutationFn: () => {
+      if (bookId == null) throw new Error("no book");
+      return addressBooksApi.addFromDevices(bookId, { device_ids: [deviceId], tags });
+    },
+    onSuccess: (res) => {
+      toast.success(t("devices.addedToBook", { count: res.affected, skipped: res.skipped ?? 0 }));
+      void qc.invalidateQueries({ queryKey: bookKeys.all });
+      setTags([]);
+    },
+    onError: toastError,
+  });
+
+  return (
+    <div className="space-y-3">
+      <Field label={t("books.book")} htmlFor="dev-book">
+        <BookPicker
+          id="dev-book"
+          scope={isAdmin ? "all" : "accessible"}
+          value={bookId}
+          valueLabel={bookLabel}
+          onChange={(id, label) => {
+            setBookId(id);
+            setBookLabel(label);
+          }}
+        />
+      </Field>
+      <Field label={t("books.tags")} htmlFor="dev-book-tags">
+        <BookTagInput id="dev-book-tags" bookId={bookId} value={tags} onChange={setTags} disabled={bookId == null} />
+      </Field>
+      <div className="flex justify-end">
+        <Button type="button" size="sm" disabled={bookId == null || apply.isPending} onClick={() => apply.mutate()}>
+          <BookPlus />
+          {t("common.apply")}
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -335,6 +389,10 @@ export function DeviceDrawer({
               <section>
                 <SectionTitle>{t("devices.settings")}</SectionTitle>
                 <EditForm device={d} isAdmin={isAdmin} />
+              </section>
+              <section>
+                <SectionTitle>{t("books.tags")}</SectionTitle>
+                <DeviceBookTagsSection deviceId={d.id} isAdmin={isAdmin} />
               </section>
               <section>
                 <SectionTitle>{t("devices.sysinfo")}</SectionTitle>

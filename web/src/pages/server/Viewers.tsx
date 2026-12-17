@@ -82,7 +82,7 @@ function IpBlocker() {
   );
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">{t("server.ipBlockerHint")}</p>
         <Refresh onClick={() => void q.refetch()} spinning={q.isFetching} />
       </div>
@@ -159,7 +159,7 @@ function IpChanges() {
   );
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">{t("server.ipChangesHint")}</p>
         <Refresh onClick={() => void q.refetch()} spinning={q.isFetching} />
       </div>
@@ -244,7 +244,7 @@ function RelayUsage() {
   );
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
         <span>
           {t("server.relayUsageHint")}
           {q.data && (

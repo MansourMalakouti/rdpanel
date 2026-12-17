@@ -146,7 +146,7 @@ function useAuditColumns(kind: Kind): ColumnDef<never, unknown>[] {
       id: "controller",
       header: t("audit.controller"),
       enableSorting: false,
-      meta: { label: t("audit.controller") } satisfies ColumnMeta,
+      meta: { label: t("audit.controller"), className: "hidden md:table-cell" } satisfies ColumnMeta,
       cell: ({ row }) => {
         const r = row.original as { controller_name?: string | null; controller_rustdesk_id?: string | null; controller_ip?: string | null };
         return (
@@ -170,13 +170,13 @@ function useAuditColumns(kind: Kind): ColumnDef<never, unknown>[] {
             id: "conn_type",
             header: t("audit.type"),
             enableSorting: false,
-            meta: { label: t("audit.type") } satisfies ColumnMeta,
+            meta: { label: t("audit.type"), className: "hidden sm:table-cell" } satisfies ColumnMeta,
             cell: ({ row }) => <ConnTypeBadge type={(row.original as Schemas["ConnectionAudit"]).conn_type} />,
           },
           {
             id: "ended_at",
             header: t("audit.duration"),
-            meta: { label: t("audit.duration") } satisfies ColumnMeta,
+            meta: { label: t("audit.duration"), className: "hidden md:table-cell" } satisfies ColumnMeta,
             cell: ({ row }) => {
               const r = row.original as Schemas["ConnectionAudit"];
               return r.ended_at ? (
@@ -210,7 +210,7 @@ function useAuditColumns(kind: Kind): ColumnDef<never, unknown>[] {
             id: "direction",
             header: t("audit.direction"),
             enableSorting: false,
-            meta: { label: t("audit.direction") } satisfies ColumnMeta,
+            meta: { label: t("audit.direction"), className: "hidden sm:table-cell" } satisfies ColumnMeta,
             cell: ({ row }) => {
               const r = row.original as Schemas["FileTransferAudit"];
               return (
@@ -225,7 +225,7 @@ function useAuditColumns(kind: Kind): ColumnDef<never, unknown>[] {
             id: "path",
             header: t("audit.path"),
             enableSorting: false,
-            meta: { label: t("audit.path"), className: "max-w-[24rem]" } satisfies ColumnMeta,
+            meta: { label: t("audit.path"), className: "hidden md:table-cell max-w-[24rem]" } satisfies ColumnMeta,
             cell: ({ row }) => {
               const r = row.original as Schemas["FileTransferAudit"];
               return (
@@ -267,14 +267,14 @@ function useAuditColumns(kind: Kind): ColumnDef<never, unknown>[] {
             id: "ip",
             header: t("audit.ip"),
             enableSorting: false,
-            meta: { label: t("audit.ip") } satisfies ColumnMeta,
+            meta: { label: t("audit.ip"), className: "hidden md:table-cell" } satisfies ColumnMeta,
             cell: ({ row }) => <Mono>{(row.original as Schemas["AlarmAudit"]).ip ?? "—"}</Mono>,
           },
           {
             id: "info",
             header: t("audit.info"),
             enableSorting: false,
-            meta: { label: t("audit.info") } satisfies ColumnMeta,
+            meta: { label: t("audit.info"), className: "hidden md:table-cell" } satisfies ColumnMeta,
             cell: ({ row }) => <JsonCell value={(row.original as Schemas["AlarmAudit"]).info} />,
           },
         ];
@@ -316,7 +316,7 @@ function useAuditColumns(kind: Kind): ColumnDef<never, unknown>[] {
             id: "method",
             header: t("audit.method"),
             enableSorting: false,
-            meta: { label: t("audit.method") } satisfies ColumnMeta,
+            meta: { label: t("audit.method"), className: "hidden md:table-cell" } satisfies ColumnMeta,
             cell: ({ row }) => {
               const r = row.original as Schemas["LoginEvent"];
               return (
@@ -331,7 +331,7 @@ function useAuditColumns(kind: Kind): ColumnDef<never, unknown>[] {
             id: "client_kind",
             header: t("audit.client"),
             enableSorting: false,
-            meta: { label: t("audit.client") } satisfies ColumnMeta,
+            meta: { label: t("audit.client"), className: "hidden md:table-cell" } satisfies ColumnMeta,
             cell: ({ row }) => {
               const r = row.original as Schemas["LoginEvent"];
               return (
@@ -347,7 +347,7 @@ function useAuditColumns(kind: Kind): ColumnDef<never, unknown>[] {
             id: "ip",
             header: t("audit.ip"),
             enableSorting: false,
-            meta: { label: t("audit.ip") } satisfies ColumnMeta,
+            meta: { label: t("audit.ip"), className: "hidden md:table-cell" } satisfies ColumnMeta,
             cell: ({ row }) => <Mono className="text-muted-foreground">{(row.original as Schemas["LoginEvent"]).ip ?? "—"}</Mono>,
           },
         ];
@@ -380,7 +380,7 @@ function useAuditColumns(kind: Kind): ColumnDef<never, unknown>[] {
             id: "target",
             header: t("audit.target"),
             enableSorting: false,
-            meta: { label: t("audit.target") } satisfies ColumnMeta,
+            meta: { label: t("audit.target"), className: "hidden md:table-cell" } satisfies ColumnMeta,
             cell: ({ row }) => {
               const r = row.original as Schemas["AdminAuditEvent"];
               return (
@@ -395,7 +395,7 @@ function useAuditColumns(kind: Kind): ColumnDef<never, unknown>[] {
             id: "details",
             header: t("audit.details"),
             enableSorting: false,
-            meta: { label: t("audit.details") } satisfies ColumnMeta,
+            meta: { label: t("audit.details"), className: "hidden md:table-cell" } satisfies ColumnMeta,
             cell: ({ row }) => <JsonCell value={(row.original as Schemas["AdminAuditEvent"]).details} />,
           },
         ];
@@ -455,7 +455,7 @@ function useAuditColumns(kind: Kind): ColumnDef<never, unknown>[] {
             id: "targets",
             header: t("audit.targets"),
             enableSorting: false,
-            meta: { label: t("audit.targets") } satisfies ColumnMeta,
+            meta: { label: t("audit.targets"), className: "hidden md:table-cell" } satisfies ColumnMeta,
             cell: ({ row }) => {
               const ids = (row.original as Schemas["AgentAuditEntry"]).targets;
               if (!ids.length) return <span className="text-muted-foreground">—</span>;
@@ -473,7 +473,7 @@ function useAuditColumns(kind: Kind): ColumnDef<never, unknown>[] {
             id: "record",
             header: t("audit.details"),
             enableSorting: false,
-            meta: { label: t("audit.details") } satisfies ColumnMeta,
+            meta: { label: t("audit.details"), className: "hidden md:table-cell" } satisfies ColumnMeta,
             cell: ({ row }) => <JsonCell value={(row.original as Schemas["AgentAuditEntry"]).record} />,
           },
         ];

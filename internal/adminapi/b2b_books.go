@@ -920,6 +920,22 @@ type fromDevicesReq struct {
 	Tags      []string `json:"tags"`
 }
 
+func hasNewTags(existing, incoming []string) bool {
+	if len(incoming) == 0 {
+		return false
+	}
+	have := make(map[string]struct{}, len(existing))
+	for _, t := range existing {
+		have[t] = struct{}{}
+	}
+	for _, t := range incoming {
+		if _, ok := have[t]; !ok {
+			return true
+		}
+	}
+	return false
+}
+
 // devicePlatform maps a device OS string to the client's platform names.
 func devicePlatform(os string) string {
 	l := strings.ToLower(os)
@@ -988,6 +1004,22 @@ func (c *b2bCore) handleEntriesFromDevices(w http.ResponseWriter, r *http.Reques
 		}
 		if _, err := c.d.Store.AddressBooks.CreateEntry(ctx, a.book.ID, d.RustdeskID, p); err != nil {
 			if errors.Is(err, store.ErrConflict) {
+				if len(req.Tags) > 0 {
+					existing, gerr := c.d.Store.AddressBooks.GetEntry(ctx, a.book.ID, d.RustdeskID)
+					if gerr != nil {
+						c.fail(w, r, "entries from devices lookup", gerr)
+						return
+					}
+					if existing != nil && hasNewTags(existing.Tags, req.Tags) {
+						if _, berr := c.d.Store.AddressBooks.BulkEntries(ctx, a.book.ID, []int64{existing.ID}, "add_tags", req.Tags); berr != nil {
+							c.fail(w, r, "entries from devices add tags", berr)
+							return
+						}
+						res.Affected++
+						added = append(added, d.RustdeskID)
+						continue
+					}
+				}
 				res.Skipped++
 				continue
 			}

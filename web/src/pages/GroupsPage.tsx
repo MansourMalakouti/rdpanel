@@ -209,7 +209,7 @@ function GroupTable({ kind }: { kind: Kind }) {
         id: "visibility",
         header: t("groups.visibility"),
         enableSorting: false,
-        meta: { label: t("groups.visibility") } satisfies ColumnMeta,
+        meta: { label: t("groups.visibility"), className: "hidden md:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: g } }) =>
           "visibility" in g ? (
             <div className="flex flex-wrap gap-1">
@@ -224,7 +224,7 @@ function GroupTable({ kind }: { kind: Kind }) {
         id: "strategy",
         header: t("strategies.title"),
         enableSorting: false,
-        meta: { label: t("strategies.title") } satisfies ColumnMeta,
+        meta: { label: t("strategies.title"), className: "hidden md:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: g } }) =>
           "strategy" in g && g.strategy ? (
             <Badge variant="outline">{g.strategy.name}</Badge>
@@ -245,7 +245,7 @@ function GroupTable({ kind }: { kind: Kind }) {
       {
         id: "created_at",
         header: t("groups.created"),
-        meta: { label: t("groups.created") } satisfies ColumnMeta,
+        meta: { label: t("groups.created"), className: "hidden md:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: g } }) => <RelativeTime iso={g.created_at} className="text-muted-foreground" />,
       },
       {

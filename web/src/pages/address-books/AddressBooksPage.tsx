@@ -185,7 +185,7 @@ function BookView({ book, onBack, onDeleted, isAdmin }: { book: AddressBook; onB
         id: "alias",
         header: t("books.entry"),
         enableHiding: false,
-        meta: { label: t("books.entry"), className: "min-w-[11rem]" } satisfies ColumnMeta,
+        meta: { label: t("books.entry"), className: "min-w-[7.5rem] sm:min-w-[11rem]" } satisfies ColumnMeta,
         cell: ({ row: { original: e } }) => (
           <div className="flex items-center gap-2.5">
             <OnlineDot online={e.online ?? false} className={e.online === null || e.online === undefined ? "opacity-40" : undefined} />
@@ -211,7 +211,7 @@ function BookView({ book, onBack, onDeleted, isAdmin }: { book: AddressBook; onB
         id: "tags",
         header: t("books.tags"),
         enableSorting: false,
-        meta: { label: t("books.tags") } satisfies ColumnMeta,
+        meta: { label: t("books.tags"), className: "hidden md:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: e } }) => (
           <div className="flex max-w-[18rem] flex-wrap gap-1">
             {e.tags.length === 0 ? <span className="text-muted-foreground">—</span> : e.tags.map((n) => <TagChip key={n} name={n} color={colorOf(n)} />)}
@@ -222,7 +222,7 @@ function BookView({ book, onBack, onDeleted, isAdmin }: { book: AddressBook; onB
         id: "platform",
         header: t("books.platform"),
         enableSorting: false,
-        meta: { label: t("books.platform") } satisfies ColumnMeta,
+        meta: { label: t("books.platform"), className: "hidden md:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: e } }) => e.platform || <span className="text-muted-foreground">—</span>,
       },
       {
@@ -236,7 +236,7 @@ function BookView({ book, onBack, onDeleted, isAdmin }: { book: AddressBook; onB
         id: "password",
         header: t("books.password"),
         enableSorting: false,
-        meta: { label: t("books.password") } satisfies ColumnMeta,
+        meta: { label: t("books.password"), className: "hidden md:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: e } }) =>
           e.has_password ? <Badge variant="outline">{t("books.stored")}</Badge> : <span className="text-muted-foreground">—</span>,
       },
@@ -250,7 +250,7 @@ function BookView({ book, onBack, onDeleted, isAdmin }: { book: AddressBook; onB
       {
         id: "updated_at",
         header: t("books.updated"),
-        meta: { label: t("books.updated") } satisfies ColumnMeta,
+        meta: { label: t("books.updated"), className: "hidden sm:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: e } }) => <RelativeTime iso={e.updated_at} className="text-muted-foreground" />,
       },
     ],
@@ -265,28 +265,30 @@ function BookView({ book, onBack, onDeleted, isAdmin }: { book: AddressBook; onB
 
   return (
     <div className="flex h-full min-w-0 flex-col">
-      <div className="flex flex-wrap items-start gap-3 border-b p-3">
-        <Button variant="ghost" size="icon" className="h-8 w-8 lg:hidden" onClick={onBack} aria-label={t("common.back")}>
-          <ChevronLeft />
-        </Button>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="truncate text-lg font-semibold">{book.name}</h2>
-            <Badge variant={book.is_personal ? "secondary" : "outline"}>{book.is_personal ? t("books.personal") : t("books.shared")}</Badge>
-            <Badge variant="outline" className="font-normal">
-              {t(`books.permission.${book.permission}`)}
-            </Badge>
+      <div className="flex flex-col gap-3 border-b p-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 items-start gap-2.5">
+          <Button variant="ghost" size="icon" className="mt-0.5 h-8 w-8 shrink-0 lg:hidden" onClick={onBack} aria-label={t("common.back")}>
+            <ChevronLeft />
+          </Button>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="truncate text-lg font-semibold">{book.name}</h2>
+              <Badge variant={book.is_personal ? "secondary" : "outline"}>{book.is_personal ? t("books.personal") : t("books.shared")}</Badge>
+              <Badge variant="outline" className="font-normal">
+                {t(`books.permission.${book.permission}`)}
+              </Badge>
+            </div>
+            <div className="mt-0.5 text-xs text-muted-foreground">
+              {t("books.ownedBy", { name: userLabel(book.owner) })} · {t("books.entriesCount", { count: book.entry_count })}
+              {book.note && ` · ${book.note}`}
+            </div>
+            {/* Owner and admins have full control: "read" on a personal book means it was shared with me. */}
+            {book.is_personal && book.permission === "read" && (
+              <div className="mt-1 text-xs text-muted-foreground">{t("books.sharedPersonalHint", { name: userLabel(book.owner) })}</div>
+            )}
           </div>
-          <div className="mt-0.5 text-xs text-muted-foreground">
-            {t("books.ownedBy", { name: userLabel(book.owner) })} · {t("books.entriesCount", { count: book.entry_count })}
-            {book.note && ` · ${book.note}`}
-          </div>
-          {/* Owner and admins have full control: "read" on a personal book means it was shared with me. */}
-          {book.is_personal && book.permission === "read" && (
-            <div className="mt-1 text-xs text-muted-foreground">{t("books.sharedPersonalHint", { name: userLabel(book.owner) })}</div>
-          )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {canManage(book) && (
             <Button size="sm" variant="outline" onClick={() => setDialog("share")}>
               <Share2 />

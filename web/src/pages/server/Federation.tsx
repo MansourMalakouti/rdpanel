@@ -231,7 +231,7 @@ export function FederationTab() {
     <div className="space-y-6">
       {/* ── Peers Card ──────────────────────────────────────────────────────── */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4 pb-3">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 pb-3">
           <div>
             <CardTitle className="text-base">{t("federation.peers.title")}</CardTitle>
             <CardDescription>{t("federation.peers.description")}</CardDescription>
@@ -333,7 +333,7 @@ export function FederationTab() {
 
       {/* ── Federated Relays Card ───────────────────────────────────────────── */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4 pb-3">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 pb-3">
           <div>
             <CardTitle className="text-base">{t("federation.relays.title")}</CardTitle>
             <CardDescription>{t("federation.relays.description")}</CardDescription>

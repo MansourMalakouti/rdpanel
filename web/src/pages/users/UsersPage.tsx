@@ -31,7 +31,7 @@ export function UsersPage() {
         id: "username",
         header: t("users.user"),
         enableHiding: false,
-        meta: { label: t("users.user"), className: "min-w-[12rem]" } satisfies ColumnMeta,
+        meta: { label: t("users.user"), className: "min-w-[8rem] sm:min-w-[12rem]" } satisfies ColumnMeta,
         cell: ({ row: { original: u } }) => (
           <div className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold uppercase">
@@ -77,7 +77,7 @@ export function UsersPage() {
         id: "status",
         header: t("users.status"),
         enableSorting: false,
-        meta: { label: t("users.status") } satisfies ColumnMeta,
+        meta: { label: t("users.status"), className: "hidden sm:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: u } }) =>
           u.status === "active" ? (
             <span className="text-emerald-600 dark:text-emerald-400">{t("users.active")}</span>
@@ -89,14 +89,14 @@ export function UsersPage() {
         id: "group",
         header: t("users.group"),
         enableSorting: false,
-        meta: { label: t("users.group") } satisfies ColumnMeta,
+        meta: { label: t("users.group"), className: "hidden md:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: u } }) => u.user_group?.name ?? <span className="text-muted-foreground">—</span>,
       },
       {
         id: "totp",
         header: t("users.twoFactor"),
         enableSorting: false,
-        meta: { label: t("users.twoFactor") } satisfies ColumnMeta,
+        meta: { label: t("users.twoFactor"), className: "hidden md:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: u } }) =>
           u.totp_enabled ? (
             <ShieldCheck className="h-4 w-4 text-emerald-600" aria-label={t("users.totpOn")} />
@@ -110,13 +110,13 @@ export function UsersPage() {
         id: "devices",
         header: t("users.devices"),
         enableSorting: false,
-        meta: { label: t("users.devices"), className: "text-right" } satisfies ColumnMeta,
+        meta: { label: t("users.devices"), className: "hidden md:table-cell text-right" } satisfies ColumnMeta,
         cell: ({ row: { original: u } }) => <span className="tabular-nums">{u.device_count}</span>,
       },
       {
         id: "last_login_at",
         header: t("users.lastLogin"),
-        meta: { label: t("users.lastLogin") } satisfies ColumnMeta,
+        meta: { label: t("users.lastLogin"), className: "hidden md:table-cell" } satisfies ColumnMeta,
         cell: ({ row: { original: u } }) => <RelativeTime iso={u.last_login_at} className="text-muted-foreground" />,
       },
       {

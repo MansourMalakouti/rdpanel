@@ -258,13 +258,13 @@ function RulesTab({
           <table className="w-full text-left text-sm">
             <thead className="border-b bg-muted/50 text-xs font-medium uppercase text-muted-foreground">
               <tr>
-                <th className="px-4 py-3 text-center">{t("acl.priority")}</th>
+                <th className="hidden md:table-cell px-4 py-3 text-center">{t("acl.priority")}</th>
                 <th className="px-4 py-3">{t("acl.ruleName")}</th>
-                <th className="px-4 py-3">{t("acl.subject")}</th>
-                <th className="px-4 py-3">{t("acl.target")}</th>
+                <th className="hidden md:table-cell px-4 py-3">{t("acl.subject")}</th>
+                <th className="hidden md:table-cell px-4 py-3">{t("acl.target")}</th>
                 <th className="px-4 py-3">{t("acl.action")}</th>
-                <th className="px-4 py-3">{t("acl.controlRole")}</th>
-                <th className="px-4 py-3 text-center">{t("acl.status")}</th>
+                <th className="hidden md:table-cell px-4 py-3">{t("acl.controlRole")}</th>
+                <th className="hidden sm:table-cell px-4 py-3 text-center">{t("acl.status")}</th>
                 <th className="px-4 py-3 text-right">{t("common.actions")}</th>
               </tr>
             </thead>
@@ -274,7 +274,7 @@ function RulesTab({
                 .sort((a, b) => a.priority - b.priority)
                 .map((r) => (
                   <tr key={r.id} className={cn("hover:bg-muted/30 transition-colors", !r.enabled && "opacity-60")}>
-                    <td className="px-4 py-3 text-center">
+                    <td className="hidden md:table-cell px-4 py-3 text-center">
                       <Badge variant="outline" className="font-mono text-xs font-semibold">
                         {r.priority}
                       </Badge>
@@ -283,7 +283,7 @@ function RulesTab({
                       <div className="font-medium text-foreground">{r.name}</div>
                       {r.note && <div className="text-xs text-muted-foreground line-clamp-1">{r.note}</div>}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="hidden md:table-cell px-4 py-3">
                       {r.user_id ? (
                         <div className="flex items-center gap-1.5 font-medium">
                           <User className="h-3.5 w-3.5 text-muted-foreground" />
@@ -300,7 +300,7 @@ function RulesTab({
                         </Badge>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="hidden md:table-cell px-4 py-3">
                       {r.device_id ? (
                         <div className="flex items-center gap-1.5 font-medium">
                           <Monitor className="h-3.5 w-3.5 text-muted-foreground" />
@@ -317,7 +317,7 @@ function RulesTab({
                         </Badge>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="hidden md:table-cell px-4 py-3">
                       {r.action === "allow" ? (
                         <Badge className="bg-emerald-600 hover:bg-emerald-700 font-semibold tracking-wide uppercase text-[10px]">
                           <Unlock className="mr-1 h-3 w-3" />
@@ -330,7 +330,7 @@ function RulesTab({
                         </Badge>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="hidden md:table-cell px-4 py-3">
                       {r.action === "allow" ? (
                         <Badge variant="outline" className="text-xs font-normal">
                           {r.control_role_name || t("acl.defaultRole")}
@@ -339,7 +339,7 @@ function RulesTab({
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td className="hidden sm:table-cell px-4 py-3 text-center">
                       <Switch
                         aria-label={t("acl.enableRule", { name: r.name })}
                         checked={r.enabled}

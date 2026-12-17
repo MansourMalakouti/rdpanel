@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/misc";
-import { argbToCss, readableTextColor } from "@/lib/argb";
+import { argbToCss } from "@/lib/argb";
 import { formatDateTime, relativeTime } from "@/lib/format";
 import { useNow } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
@@ -259,11 +259,19 @@ export function TagChip({
   className?: string;
 }) {
   const { t } = useTranslation();
+  const hex = argbToCss(color);
   return (
     <span
-      className={cn("inline-flex max-w-[12rem] items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", className)}
-      style={{ backgroundColor: argbToCss(color), color: readableTextColor(color) }}
+      className={cn(
+        "inline-flex max-w-[12rem] items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium text-foreground",
+        className,
+      )}
+      style={{
+        backgroundColor: `color-mix(in srgb, ${hex} 14%, transparent)`,
+        borderColor: `color-mix(in srgb, ${hex} 34%, transparent)`,
+      }}
     >
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: hex }} aria-hidden />
       <span className="truncate">{name}</span>
       {onRemove && (
         <button type="button" onClick={onRemove} className="-mr-0.5 rounded-full px-0.5 opacity-70 hover:opacity-100" aria-label={t("common.removeTag", { name })}>
