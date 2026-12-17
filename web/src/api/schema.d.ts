@@ -10370,7 +10370,7 @@ export interface operations {
                 q?: components["parameters"]["Q"];
                 /** @description Only entries having every given tag (repeatable). */
                 tag?: string[];
-                sort?: "alias" | "-alias" | "rustdesk_id" | "-rustdesk_id" | "hostname" | "-hostname" | "updated_at" | "-updated_at";
+                sort?: "alias" | "-alias" | "rustdesk_id" | "-rustdesk_id" | "hostname" | "-hostname" | "updated_at" | "-updated_at" | "online" | "-online";
             };
             header?: never;
             path: {
