@@ -5,6 +5,7 @@
 #   make all      web + build
 #   make test     go vet + go test (race) + web tests
 #   make lint     go vet + staticcheck + web lint/typecheck
+#   make ci       run all local CI checks (gofmt, go test, staticcheck, web, build)
 #   make gen      regenerate web/src/api/schema.d.ts from api/openapi.yaml
 #   make hbb      build static (musl) hbbs/hbbr/rustdesk-utils from HBB_SRC into
 #                 deploy/bin/<arch>/ (docker, rust:alpine)
@@ -32,7 +33,7 @@ HBB_SRC    ?= $(HOME)/build/rustdesk-server
 IMAGE_ARCH ?= $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
 HBB_BIN    := deploy/bin/$(IMAGE_ARCH)
 
-.PHONY: all web web-deps build test test-go test-web lint lint-go lint-web vuln gen run clean hbb image
+.PHONY: all web web-deps build test test-go test-web lint lint-go lint-web ci vuln gen run clean hbb image
 
 all: web build
 
@@ -62,6 +63,9 @@ lint-go:
 
 lint-web:
 	cd web && $(NPM) run typecheck && $(NPM) run lint
+
+ci:
+	bash scripts/ci-local.sh
 
 vuln:
 	$(GO) run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...

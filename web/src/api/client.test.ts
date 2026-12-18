@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ApiError, createClient, CSRF_HEADER, readCookie } from "@/api/client";
+import { ApiError, createClient, CSRF_HEADER, readCookie, setUnauthorizedHandler } from "@/api/client";
 
 function jsonResponse(status: number, body?: unknown): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -90,5 +90,23 @@ describe("createClient", () => {
     const fetch = vi.fn().mockResolvedValue(new Response("boom", { status: 502, statusText: "Bad Gateway" }));
     const client = createClient({ fetch, getCookie: () => "t", base: "" });
     await expect(client.request("/x")).rejects.toMatchObject({ status: 502, code: "http_502" });
+  });
+
+  it("ignores step-up reauth 401s for onUnauthorized, but triggers on session 401", async () => {
+    const onUnauth = vi.fn();
+    setUnauthorizedHandler(onUnauth);
+    try {
+      const fetch = vi
+        .fn()
+        .mockResolvedValueOnce(jsonResponse(401, { error: { code: "reauth_failed", message: "bad" } }))
+        .mockResolvedValueOnce(jsonResponse(401, { error: { code: "unauthorized", message: "expired" } }));
+      const client = createClient({ fetch, getCookie: () => "t", base: "" });
+      await expect(client.request("/address-books/1/shares", { method: "POST" })).rejects.toMatchObject({ code: "reauth_failed" });
+      expect(onUnauth).not.toHaveBeenCalled();
+      await expect(client.request("/devices")).rejects.toMatchObject({ code: "unauthorized" });
+      expect(onUnauth).toHaveBeenCalledTimes(1);
+    } finally {
+      setUnauthorizedHandler(undefined);
+    }
   });
 });

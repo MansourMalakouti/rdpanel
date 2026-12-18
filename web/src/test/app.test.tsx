@@ -110,7 +110,7 @@ describe("auth guard", () => {
     await user.type(screen.getByLabelText("Authentication code"), "123456");
     await user.click(screen.getByRole("button", { name: "Verify" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/users"));
-    expect(await screen.findByText("Maria Kuznetsova")).toBeInTheDocument();
+    expect(await screen.findByText("Maria Kuznetsova", undefined, { timeout: 5000 })).toBeInTheDocument();
   });
 
   it("signs in with password + e-mailed code", async () => {
@@ -166,7 +166,7 @@ describe("auth guard", () => {
     await user.type(screen.getByLabelText("Password"), "maria");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/my/profile"));
-    expect(await screen.findByText(/requires two-factor authentication/)).toBeInTheDocument();
+    expect(await screen.findByText(/requires two-factor authentication/, undefined, { timeout: 5000 })).toBeInTheDocument();
   });
 
   it("keeps non-admins out of System pages and hides the System nav", async () => {

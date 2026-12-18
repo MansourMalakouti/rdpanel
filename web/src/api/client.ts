@@ -144,7 +144,8 @@ export function createClient(deps: Partial<ClientDeps> = {}) {
 
   async function fail(res: Response, path: string, data: unknown): Promise<never> {
     const err = (data as Partial<ErrorBody> | undefined)?.error;
-    if (res.status === 401 && !AUTH_FLOW.test(path)) onUnauthorized?.();
+    const isReauth = err?.code === "reauth_failed" || err?.code === "reauth_required" || err?.code === "passkey_failed";
+    if (res.status === 401 && !AUTH_FLOW.test(path) && !isReauth) onUnauthorized?.();
     throw new ApiError(res.status, err?.code ?? `http_${res.status}`, err?.message ?? res.statusText, err?.fields);
   }
 
