@@ -100,7 +100,7 @@ func get(path string, q query) (Request, error) {
 // downloads and endless streams.
 var apiGetDenied = []string{
 	"/webclient/", "/server/logs/stream", "/server/logs/download", "/clients/",
-	"/branding/logo", "/devices/export.csv", "/me/security/", "/me/api-tokens", "/auth/",
+	"/branding/logo", "/branding/background", "/devices/export.csv", "/me/security/", "/me/api-tokens", "/auth/",
 	"/events", "/openapi",
 }
 

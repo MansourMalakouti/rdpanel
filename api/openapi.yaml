@@ -1264,6 +1264,20 @@ paths:
             image/jpeg: { schema: { type: string, format: binary } }
             image/webp: { schema: { type: string, format: binary } }
         "404": { $ref: "#/components/responses/NotFound" }
+  /branding/background:
+    get:
+      tags: [settings]
+      operationId: getBrandingBackground
+      summary: The uploaded background image (404 when none).
+      security: []
+      responses:
+        "200":
+          description: Background image bytes.
+          content:
+            image/png: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /dashboard:
     get:
@@ -4469,6 +4483,38 @@ paths:
         "204": { description: Removed. }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /settings/background:
+    put:
+      tags: [settings]
+      operationId: uploadBackground
+      summary: Upload the branding background image (PNG/JPEG/WebP, ≤ 256 KiB; SVG is refused).
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      requestBody:
+        required: true
+        content:
+          image/png: { schema: { type: string, format: binary } }
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/webp: { schema: { type: string, format: binary } }
+      responses:
+        "200":
+          description: Branding after upload.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Branding" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    delete:
+      tags: [settings]
+      operationId: deleteBackground
+      summary: Delete background image.
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      responses:
+        "204": { description: Removed. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /settings/email:
     get:
       tags: [settings]
@@ -5755,10 +5801,11 @@ components:
       enum: [windows, macos, linux, android, ios, other]
     Branding:
       type: object
-      required: [title, logo_url, welcome_markdown, theme, onboarding_enabled]
+      required: [title, logo_url, background_url, welcome_markdown, theme, onboarding_enabled]
       properties:
         title: { type: string }
         logo_url: { type: [string, "null"], description: "Same-origin URL of the uploaded logo (cache-busted), or null." }
+        background_url: { type: [string, "null"], description: "Same-origin URL of the uploaded background image (cache-busted), or null." }
         welcome_markdown:
           type: string
           description: Markdown shown on the dashboard; `{{username}}` is substituted client-side. Rendered sanitized (DOMPurify).
@@ -7354,11 +7401,12 @@ components:
           description: "Read-only (RDPANEL_ADMIN_URL, default public_url): panel base URL."
         branding:
           type: object
-          required: [title, welcome_markdown, has_logo, web_client_url, theme, onboarding_enabled]
+          required: [title, welcome_markdown, has_logo, has_background, web_client_url, theme, onboarding_enabled]
           properties:
             title: { type: string, maxLength: 64 }
             welcome_markdown: { type: string, maxLength: 20000 }
             has_logo: { type: boolean }
+            has_background: { type: boolean }
             web_client_url: { type: [string, "null"] }
             theme: { $ref: "#/components/schemas/Theme" }
             onboarding_enabled: { type: boolean }

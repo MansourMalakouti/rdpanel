@@ -11,7 +11,7 @@ import { initI18n } from "@/i18n";
 import { loginRedirect } from "@/lib/guards";
 import { queryClient } from "@/lib/query";
 import { BrandThemeSync } from "@/components/layout/BrandThemeSync";
-import { applyBrandTheme, readStoredBrandTheme } from "@/lib/brand-theme";
+import { applyBrandBackground, applyBrandTheme, readStoredBrandBackground, readStoredBrandTheme } from "@/lib/brand-theme";
 import { applyMotion, applySkin, applyTheme, readStoredMotion, readStoredSkin, readStoredTheme } from "@/lib/theme";
 import { ThemeProvider } from "@/lib/theme-provider";
 import { createAppRouter } from "@/router";
@@ -21,6 +21,7 @@ applyTheme(readStoredTheme());
 applySkin(readStoredSkin());
 applyMotion(readStoredMotion());
 applyBrandTheme(readStoredBrandTheme(), false);
+applyBrandBackground(readStoredBrandBackground(), false);
 const i18nReady = initI18n();
 
 const router = createAppRouter(queryClient);

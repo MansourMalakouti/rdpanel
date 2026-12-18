@@ -1070,6 +1070,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/branding/background": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The uploaded background image (404 when none). */
+        get: operations["getBrandingBackground"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dashboard": {
         parameters: {
             query?: never;
@@ -3287,6 +3304,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settings/background": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upload the branding background image (PNG/JPEG/WebP, ≤ 256 KiB; SVG is refused). */
+        put: operations["uploadBackground"];
+        post?: never;
+        /** Delete background image. */
+        delete: operations["deleteBackground"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings/email": {
         parameters: {
             query?: never;
@@ -4256,6 +4291,8 @@ export interface components {
             title: string;
             /** @description Same-origin URL of the uploaded logo (cache-busted), or null. */
             logo_url: string | null;
+            /** @description Same-origin URL of the uploaded background image (cache-busted), or null. */
+            background_url: string | null;
             /** @description Markdown shown on the dashboard; `{{username}}` is substituted client-side. Rendered sanitized (DOMPurify). */
             welcome_markdown: string;
             /** @description Optional external RustDesk web client link-out. */
@@ -5767,6 +5804,7 @@ export interface components {
                 title: string;
                 welcome_markdown: string;
                 has_logo: boolean;
+                has_background: boolean;
                 web_client_url: string | null;
                 theme: components["schemas"]["Theme"];
                 onboarding_enabled: boolean;
@@ -8107,6 +8145,29 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Logo bytes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/jpeg": string;
+                    "image/webp": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getBrandingBackground: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Background image bytes. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12648,6 +12709,61 @@ export interface operations {
         };
     };
     deleteLogo: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must equal the rdpanel_csrf cookie. */
+                "X-CSRF-Token": components["parameters"]["CsrfHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    uploadBackground: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must equal the rdpanel_csrf cookie. */
+                "X-CSRF-Token": components["parameters"]["CsrfHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/png": string;
+                "image/jpeg": string;
+                "image/webp": string;
+            };
+        };
+        responses: {
+            /** @description Branding after upload. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Branding"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    deleteBackground: {
         parameters: {
             query?: never;
             header: {

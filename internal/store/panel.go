@@ -32,6 +32,9 @@ const (
 // AssetLogo is the panel_assets name of the branding logo.
 const AssetLogo = "branding.logo"
 
+// AssetBackground is the panel_assets name of the branding background image.
+const AssetBackground = "branding.background"
+
 // MaxAssetBytes bounds a stored asset (CHECK in the schema too).
 const MaxAssetBytes = 256 << 10
 

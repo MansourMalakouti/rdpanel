@@ -20,8 +20,8 @@ export function AppearanceDrawer({ open, onOpenChange }: AppearanceDrawerProps) 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[1px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <DialogPrimitive.Content className="fixed right-0 top-0 z-50 flex h-full max-h-[100dvh] w-full flex-col border-l bg-background/95 shadow-2xl backdrop-blur-md duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-lg sm:rounded-l-xl">
+        <DialogPrimitive.Overlay className="ui-overlay fixed inset-0 z-50 bg-black/25 backdrop-blur-[1px]" />
+        <DialogPrimitive.Content className="ui-sheet fixed right-0 top-0 z-50 flex h-full max-h-[100dvh] w-full flex-col border-l bg-background/95 shadow-2xl backdrop-blur-md sm:max-w-lg sm:rounded-l-xl">
           <div className="flex shrink-0 items-start justify-between gap-3 border-b px-4 py-3.5 sm:px-5">
             <div className="min-w-0">
               <DialogPrimitive.Title className="text-base font-semibold leading-none tracking-tight">

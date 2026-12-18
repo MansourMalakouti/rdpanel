@@ -241,8 +241,8 @@ export function AppShell() {
 
         {mobileOpen && (
           <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label={t("nav.main")}>
-            <div className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} aria-hidden />
-            <aside className="absolute inset-y-0 left-0 flex w-72 flex-col overflow-y-auto bg-sidebar shadow-xl">
+            <div className="ui-mobile-backdrop absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} aria-hidden />
+            <aside className="ui-mobile-drawer absolute inset-y-0 left-0 flex w-72 flex-col overflow-y-auto bg-sidebar shadow-xl">
               <div className="flex h-14 shrink-0 items-center justify-between border-b border-sidebar-border px-4">
                 <Brand />
                 <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} aria-label={t("nav.closeMenu")}>
@@ -287,7 +287,9 @@ export function AppShell() {
             </div>
           </header>
           <main id="main" className="mx-auto w-full max-w-[1600px] flex-1 p-3 md:p-6">
-            <Outlet />
+            <div key={pathname} className="ui-page-enter">
+              <Outlet />
+            </div>
           </main>
           <Onboarding />
           <AppearanceDrawer open={appearanceOpen} onOpenChange={setAppearanceOpen} />

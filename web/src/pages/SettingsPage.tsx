@@ -379,29 +379,44 @@ function ConfigValue({ label, env, children }: { label: string; env: string; chi
   );
 }
 
-function LogoUploader({ hasLogo }: { hasLogo: boolean }) {
+function BrandAssetUploader({ kind, hasAsset }: { kind: "logo" | "background"; hasAsset: boolean }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const toastError = useToastError();
   const input = useRef<HTMLInputElement>(null);
   const branding = useQuery({ queryKey: ["branding"], queryFn: dashboardApi.branding });
+  const isBg = kind === "background";
+  const previewUrl = isBg ? branding.data?.background_url : branding.data?.logo_url;
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["branding"] });
     void qc.invalidateQueries({ queryKey: ["settings"] });
   };
   const upload = useMutation({
-    mutationFn: (f: File) => settingsApi.uploadLogo(f),
+    mutationFn: (f: File) => (isBg ? settingsApi.uploadBackground(f) : settingsApi.uploadLogo(f)),
     onSuccess: () => {
-      toast.success(t("settings.logoUploaded"));
+      toast.success(t(isBg ? "settings.backgroundUploaded" : "settings.logoUploaded"));
       refresh();
     },
     onError: toastError,
   });
-  const remove = useMutation({ mutationFn: settingsApi.deleteLogo, onSuccess: refresh, onError: toastError });
+  const remove = useMutation({
+    mutationFn: () => (isBg ? settingsApi.deleteBackground() : settingsApi.deleteLogo()),
+    onSuccess: refresh,
+    onError: toastError,
+  });
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-md border bg-muted">
-        {branding.data?.logo_url ? <img src={branding.data.logo_url} alt="" className="h-full w-full object-contain" /> : <ImageUp className="h-5 w-5 text-muted-foreground" />}
+      <div
+        className={cn(
+          "flex items-center justify-center overflow-hidden rounded-md border bg-muted",
+          isBg ? "h-14 w-24" : "h-14 w-14",
+        )}
+      >
+        {previewUrl ? (
+          <img src={previewUrl} alt="" className={cn("h-full w-full", isBg ? "object-cover" : "object-contain")} />
+        ) : (
+          <ImageUp className="h-5 w-5 text-muted-foreground" />
+        )}
       </div>
       <input
         ref={input}
@@ -419,15 +434,15 @@ function LogoUploader({ hasLogo }: { hasLogo: boolean }) {
       />
       <Button type="button" variant="outline" size="sm" onClick={() => input.current?.click()} disabled={upload.isPending}>
         <ImageUp />
-        {t("settings.uploadLogo")}
+        {t(isBg ? "settings.uploadBackground" : "settings.uploadLogo")}
       </Button>
-      {hasLogo && (
+      {hasAsset && (
         <Button type="button" variant="ghost" size="sm" onClick={() => remove.mutate()} disabled={remove.isPending}>
           <Trash2 />
-          {t("settings.removeLogo")}
+          {t(isBg ? "settings.removeBackground" : "settings.removeLogo")}
         </Button>
       )}
-      <p className="w-full text-xs text-muted-foreground">{t("settings.logoHint")}</p>
+      <p className="w-full text-xs text-muted-foreground">{t(isBg ? "settings.backgroundHint" : "settings.logoHint")}</p>
     </div>
   );
 }
@@ -663,15 +678,20 @@ export function SettingsPage() {
   const q = useQuery({ queryKey: ["settings"], queryFn: settingsApi.get });
   const about = useQuery(aboutQuery);
   const form = useForm<SettingsValues>({ resolver: zodResolver(settingsSchema) });
+  const [tab, setTab] = useState("general");
   useEffect(() => {
     if (q.data) form.reset(toValues(q.data));
   }, [q.data, form]);
-  // Preview unsaved colours live; leaving the page restores the saved theme.
+  // Preview unsaved server branding colours only on the Branding tab; leaving it restores the user's theme.
   const [preset, accent, bgLight, bgDark] = form.watch(["theme_preset", "theme_accent", "theme_background_light", "theme_background_dark"]);
   useEffect(() => {
+    if (tab !== "branding") {
+      applyBrandTheme(readStoredBrandTheme(), false);
+      return;
+    }
     if (!preset) return;
     applyBrandTheme(themeOf({ theme_preset: preset, theme_accent: accent, theme_background_light: bgLight, theme_background_dark: bgDark }), false, document.documentElement, true);
-  }, [preset, accent, bgLight, bgDark]);
+  }, [tab, preset, accent, bgLight, bgDark]);
   useEffect(() => () => applyBrandTheme(readStoredBrandTheme(), false), []);
 
   const save = useMutation({
@@ -712,7 +732,7 @@ export function SettingsPage() {
       className="pb-20"
     >
       <PageHeader title={t("nav.settings")} description={t("settings.description")} />
-      <Tabs defaultValue="general">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="flex-wrap">
           <TabsTrigger value="general">{t("settings.tabs.general")}</TabsTrigger>
           <TabsTrigger value="alerts">{t("settings.tabs.alerts")}</TabsTrigger>
@@ -988,7 +1008,10 @@ export function SettingsPage() {
                 <Input id="s-title" maxLength={64} {...form.register("title")} />
               </Field>
               <Field label={t("settings.logo")}>
-                <LogoUploader hasLogo={q.data.branding.has_logo} />
+                <BrandAssetUploader kind="logo" hasAsset={q.data.branding.has_logo} />
+              </Field>
+              <Field label={t("settings.background")}>
+                <BrandAssetUploader kind="background" hasAsset={q.data.branding.has_background} />
               </Field>
             </Section>
             <Section title={t("settings.onboarding.title")} description={t("settings.onboarding.hint")}>

@@ -11,6 +11,7 @@ export const DEFAULT_BRAND_THEME: BrandTheme = { preset: "rustdesk", accent: nul
 
 /** Cached copy of the last theme, so a reload paints the right colours before /branding answers. */
 export const BRAND_THEME_STORAGE_KEY = "rdpanel-brand-theme";
+export const BRAND_BG_STORAGE_KEY = "rdpanel-brand-bg";
 export const USER_THEME_STORAGE_KEY = "rdpanel-user-theme";
 
 export interface KitPalette {
@@ -370,11 +371,43 @@ export function applyBrandTheme(
   }
 }
 
+export function readStoredBrandBackground(): string | null {
+  try {
+    const raw = localStorage.getItem(BRAND_BG_STORAGE_KEY);
+    return raw && raw.startsWith("/") ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+export function applyBrandBackground(url: string | null | undefined, persist = true, root: HTMLElement = document.documentElement) {
+  const clean = url && url.startsWith("/") ? url : null;
+  if (persist) {
+    try {
+      if (clean) localStorage.setItem(BRAND_BG_STORAGE_KEY, clean);
+      else localStorage.removeItem(BRAND_BG_STORAGE_KEY);
+    } catch {
+      /* storage off */
+    }
+  }
+  if (clean) {
+    root.dataset.brandBg = "1";
+    root.style.setProperty("--rdp-brand-bg", `url("${encodeURI(clean)}")`);
+  } else {
+    delete root.dataset.brandBg;
+    root.style.removeProperty("--rdp-brand-bg");
+  }
+}
+
 /** Keeps <html> in step with the panel's saved theme (GET /branding). */
 export function useBrandThemeSync() {
   const q = useQuery({ queryKey: ["branding"], queryFn: () => dashboardApi.branding(), staleTime: 5 * 60_000 });
   const theme = q.data?.theme;
+  const backgroundUrl = q.data?.background_url;
   useEffect(() => {
     if (theme) applyBrandTheme(theme);
   }, [theme]);
+  useEffect(() => {
+    if (q.data) applyBrandBackground(backgroundUrl);
+  }, [q.data, backgroundUrl]);
 }

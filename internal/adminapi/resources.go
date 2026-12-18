@@ -89,6 +89,7 @@ func registerResources(r chi.Router, c *authCore) {
 	// Public branding (login page).
 	r.Get("/branding", a.handleBranding)
 	r.Get("/branding/logo", a.handleBrandingLogo)
+	r.Get("/branding/background", a.handleBrandingBackground)
 
 	r.Group(func(r chi.Router) {
 		r.Use(RequireUser)
@@ -161,6 +162,8 @@ func registerResources(r chi.Router, c *authCore) {
 		r.Post("/settings/telegram/test", a.handleTestTelegram)
 		r.Put("/settings/logo", a.handleUploadLogo)
 		r.Delete("/settings/logo", a.handleDeleteLogo)
+		r.Put("/settings/background", a.handleUploadBackground)
+		r.Delete("/settings/background", a.handleDeleteBackground)
 		r.Get("/settings/ldap", a.handleGetLDAPSettings)
 		r.Put("/settings/ldap", a.handleUpdateLDAPSettings)
 		r.Post("/settings/ldap/test", a.handleTestLDAP)

@@ -596,6 +596,7 @@ export const panelSettings: S["PanelSettings"] = {
     welcome_markdown:
       "Welcome back, **{{username}}**!\n\n- Download clients: [rustdesk.com](https://rustdesk.com/)\n- ID server: `desk.example.com`, key in the *Server* page\n- Questions? Write to `#it-support`.",
     has_logo: false,
+    has_background: false,
     web_client_url: null,
     theme: { preset: "rustdesk", accent: null, background_light: null, background_dark: null },
     onboarding_enabled: true,

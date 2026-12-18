@@ -680,6 +680,7 @@ export const handlers = [
     ok({
       title: db.panelSettings.branding.title,
       logo_url: null,
+      background_url: null,
       welcome_markdown: db.panelSettings.branding.welcome_markdown,
       web_client_url: db.panelSettings.branding.web_client_url ?? null,
       theme: db.panelSettings.branding.theme,

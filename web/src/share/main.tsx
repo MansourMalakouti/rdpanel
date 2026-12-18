@@ -8,15 +8,18 @@ import { createRoot } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/misc";
 import { Toaster } from "@/components/ui/sonner";
 import { initI18n } from "@/i18n";
-import { applyBrandTheme, readStoredBrandTheme } from "@/lib/brand-theme";
-import { applyTheme, readStoredTheme } from "@/lib/theme";
+import { applyBrandBackground, applyBrandTheme, readStoredBrandBackground, readStoredBrandTheme } from "@/lib/brand-theme";
+import { applyMotion, applySkin, applyTheme, readStoredMotion, readStoredSkin, readStoredTheme } from "@/lib/theme";
 import { ThemeProvider } from "@/lib/theme-provider";
 import { SharePage } from "@/share/SharePage";
 import { tokenFromLocation } from "@/share/page";
 
 // Before the first paint (no inline script: CSP is script-src 'self').
 applyTheme(readStoredTheme());
+applySkin(readStoredSkin());
+applyMotion(readStoredMotion());
 applyBrandTheme(readStoredBrandTheme(), false);
+applyBrandBackground(readStoredBrandBackground(), false);
 const i18nReady = initI18n();
 
 async function start() {

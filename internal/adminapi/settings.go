@@ -33,13 +33,17 @@ const DefaultBrandingTitle = "RD Panel"
 // LogoPath is the public URL of the branding logo (relative to the site root).
 const LogoPath = "/api/v1/admin/branding/logo"
 
-// maxLogoPixels bounds the decoded logo dimensions (PNG/JPEG).
+// BackgroundPath is the public URL of the branding background image (relative to the site root).
+const BackgroundPath = "/api/v1/admin/branding/background"
+
+// maxLogoPixels bounds the decoded logo/background dimensions (PNG/JPEG).
 const maxLogoPixels = 4096
 
 // brandingDTO is components.schemas.Branding.
 type brandingDTO struct {
 	Title             string   `json:"title"`
 	LogoURL           *string  `json:"logo_url"`
+	BackgroundURL     *string  `json:"background_url"`
 	WelcomeMarkdown   string   `json:"welcome_markdown"`
 	WebClientURL      *string  `json:"web_client_url"`
 	Theme             themeDTO `json:"theme"`
@@ -50,6 +54,7 @@ type brandingSettings struct {
 	Title             string   `json:"title"`
 	WelcomeMarkdown   string   `json:"welcome_markdown"`
 	HasLogo           bool     `json:"has_logo"`
+	HasBackground     bool     `json:"has_background"`
 	WebClientURL      *string  `json:"web_client_url"`
 	Theme             themeDTO `json:"theme"`
 	OnboardingEnabled bool     `json:"onboarding_enabled"`
@@ -337,6 +342,8 @@ func (a *resources) loadSettings(ctx context.Context) (panelSettingsDTO, error) 
 	s.Branding.WebClientURL, e = store.GetOr[*string](ctx, st, store.SettingBrandingWebClientURL, nil)
 	errs(e)
 	s.Branding.HasLogo, _, e = a.d.Store.Assets().Exists(ctx, store.AssetLogo)
+	errs(e)
+	s.Branding.HasBackground, _, e = a.d.Store.Assets().Exists(ctx, store.AssetBackground)
 	errs(e)
 	s.Branding.Theme, e = loadTheme(ctx, st)
 	errs(e)
@@ -907,6 +914,14 @@ func (a *resources) branding(ctx context.Context) (brandingDTO, error) {
 		u := LogoPath + "?v=" + hex.EncodeToString(sum[:6])
 		out.LogoURL = &u
 	}
+	okBg, sumBg, err := a.d.Store.Assets().Exists(ctx, store.AssetBackground)
+	if err != nil {
+		return brandingDTO{}, err
+	}
+	if okBg {
+		u := BackgroundPath + "?v=" + hex.EncodeToString(sumBg[:6])
+		out.BackgroundURL = &u
+	}
 	return out, nil
 }
 
@@ -920,29 +935,37 @@ func (a *resources) handleBranding(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *resources) handleBrandingLogo(w http.ResponseWriter, r *http.Request) {
-	logo, err := a.d.Store.Assets().Get(r.Context(), store.AssetLogo)
+	a.serveBrandAsset(w, r, store.AssetLogo, "branding logo")
+}
+
+func (a *resources) handleBrandingBackground(w http.ResponseWriter, r *http.Request) {
+	a.serveBrandAsset(w, r, store.AssetBackground, "branding background")
+}
+
+func (a *resources) serveBrandAsset(w http.ResponseWriter, r *http.Request, assetName, label string) {
+	asset, err := a.d.Store.Assets().Get(r.Context(), assetName)
 	if errors.Is(err, store.ErrNotFound) {
 		httpx.NotFound(w, r)
 		return
 	}
 	if err != nil {
-		a.fail500(w, r, "branding logo", err)
+		a.fail500(w, r, label, err)
 		return
 	}
 	h := w.Header()
-	h.Set("Content-Type", logo.ContentType)
-	h.Set("Content-Length", strconv.Itoa(len(logo.Data)))
+	h.Set("Content-Type", asset.ContentType)
+	h.Set("Content-Length", strconv.Itoa(len(asset.Data)))
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	h.Set("Content-Disposition", "inline")
 	h.Set("Cache-Control", "public, max-age=86400")
-	h.Set("ETag", `"`+hex.EncodeToString(logo.SHA256[:12])+`"`)
+	h.Set("ETag", `"`+hex.EncodeToString(asset.SHA256[:12])+`"`)
 	if match := r.Header.Get("If-None-Match"); match != "" && match == h.Get("ETag") {
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
 	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write(logo.Data)
+	_, _ = w.Write(asset.Data)
 }
 
 // sniffLogo returns the image type of data when it is a PNG, JPEG or WebP.
@@ -959,6 +982,14 @@ func sniffLogo(data []byte) string {
 }
 
 func (a *resources) handleUploadLogo(w http.ResponseWriter, r *http.Request) {
+	a.uploadBrandAsset(w, r, store.AssetLogo, "logo", "settings.logo_upload")
+}
+
+func (a *resources) handleUploadBackground(w http.ResponseWriter, r *http.Request) {
+	a.uploadBrandAsset(w, r, store.AssetBackground, "background", "settings.background_upload")
+}
+
+func (a *resources) uploadBrandAsset(w http.ResponseWriter, r *http.Request, assetName, kind, auditAction string) {
 	ctx := r.Context()
 	declared, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err != nil {
@@ -967,10 +998,10 @@ func (a *resources) handleUploadLogo(w http.ResponseWriter, r *http.Request) {
 	switch declared {
 	case "image/png", "image/jpeg", "image/webp":
 	case "image/svg+xml":
-		validationFailed(w, "SVG logos are not accepted", map[string]string{"content_type": "use PNG, JPEG or WebP"})
+		validationFailed(w, "SVG images are not accepted", map[string]string{"content_type": "use PNG, JPEG or WebP"})
 		return
 	default:
-		validationFailed(w, "unsupported logo type", map[string]string{"content_type": "must be image/png, image/jpeg or image/webp"})
+		validationFailed(w, "unsupported "+kind+" type", map[string]string{"content_type": "must be image/png, image/jpeg or image/webp"})
 		return
 	}
 	data, err := io.ReadAll(io.LimitReader(r.Body, store.MaxAssetBytes+1))
@@ -979,7 +1010,7 @@ func (a *resources) handleUploadLogo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(data) == 0 || len(data) > store.MaxAssetBytes {
-		validationFailed(w, "logo must be 1 byte to 256 KiB", map[string]string{"body": "must be at most 256 KiB"})
+		validationFailed(w, kind+" must be 1 byte to 256 KiB", map[string]string{"body": "must be at most 256 KiB"})
 		return
 	}
 	if got := sniffLogo(data); got != declared {
@@ -994,25 +1025,33 @@ func (a *resources) handleUploadLogo(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	actor := CurrentUser(ctx).ID
-	asset := &store.Asset{Name: store.AssetLogo, ContentType: declared, Data: data}
+	asset := &store.Asset{Name: assetName, ContentType: declared, Data: data}
 	if err := a.d.Store.Assets().Put(ctx, asset, &actor); err != nil {
-		a.fail500(w, r, "upload logo", err)
+		a.fail500(w, r, "upload "+kind, err)
 		return
 	}
-	a.audit(ctx, r, "settings.logo_upload", "settings", "", map[string]any{"content_type": declared, "bytes": len(data),
+	a.audit(ctx, r, auditAction, "settings", "", map[string]any{"content_type": declared, "bytes": len(data),
 		"sha256": hex.EncodeToString(asset.SHA256)})
 	a.handleBranding(w, r)
 }
 
 func (a *resources) handleDeleteLogo(w http.ResponseWriter, r *http.Request) {
+	a.deleteBrandAsset(w, r, store.AssetLogo, "logo", "settings.logo_delete")
+}
+
+func (a *resources) handleDeleteBackground(w http.ResponseWriter, r *http.Request) {
+	a.deleteBrandAsset(w, r, store.AssetBackground, "background", "settings.background_delete")
+}
+
+func (a *resources) deleteBrandAsset(w http.ResponseWriter, r *http.Request, assetName, kind, auditAction string) {
 	ctx := r.Context()
-	existed, err := a.d.Store.Assets().Delete(ctx, store.AssetLogo)
+	existed, err := a.d.Store.Assets().Delete(ctx, assetName)
 	if err != nil {
-		a.fail500(w, r, "delete logo", err)
+		a.fail500(w, r, "delete "+kind, err)
 		return
 	}
 	if existed {
-		a.audit(ctx, r, "settings.logo_delete", "settings", "", nil)
+		a.audit(ctx, r, auditAction, "settings", "", nil)
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
