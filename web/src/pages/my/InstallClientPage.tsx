@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { clientsApi, type ClientDownloads } from "@/api/system";
 import { CopyButton, ErrorState, Mono, PageHeader } from "@/components";
+import { OsIcon } from "@/pages/devices/DeviceDrawer";
 import { ClientServersAdmin } from "@/components/ClientServersAdmin";
 import { OneLineInstall } from "@/components/OneLineInstall";
 import { QuickSwitch, useQuickSettings } from "@/components/QuickSetting";
@@ -56,7 +57,16 @@ export function InstallClientPage() {
         aria-label={t("install.platform")}
         value={platform}
         onChange={setPlatform}
-        options={PLATFORMS.map((p) => ({ value: p, label: t(`install.platforms.${p}`), hint: p === detected ? t("install.thisDevice") : undefined }))}
+        options={PLATFORMS.map((p) => ({
+          value: p,
+          label: (
+            <span className="inline-flex items-center gap-1.5">
+              <OsIcon family={p} className="h-3.5 w-3.5" />
+              {t(`install.platforms.${p}`)}
+            </span>
+          ),
+          hint: p === detected ? t("install.thisDevice") : undefined,
+        }))}
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
@@ -107,20 +117,20 @@ function DownloadsAdmin() {
   };
   return (
     <Card data-testid="downloads-admin">
-      <CardContent className="flex flex-wrap items-end gap-4 pt-4">
+      <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <QuickSwitch
-          className="min-w-64 flex-1"
+          className="min-w-0 flex-1"
           label={t("settings.rt.downloads")}
           hint={t("settings.rt.downloadsHint")}
           checked={cd.enabled}
           disabled={update.isPending}
           onChange={(v) => update.mutate({ client_downloads: { enabled: v } })}
         />
-        <label className="space-y-1 text-sm">
-          <span className="block text-xs font-medium text-muted-foreground">{t("settings.rt.downloadsVersion")}</span>
-          <span className="flex gap-2">
+        <div className="flex shrink-0 flex-col gap-1 sm:items-end">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-muted-foreground">{t("settings.rt.downloadsVersion")}</span>
             <Input
-              className="h-8 w-32"
+              className="h-8 w-28"
               placeholder={t("settings.rt.downloadsVersionPlaceholder")}
               value={version}
               aria-invalid={!valid}
@@ -130,9 +140,9 @@ function DownloadsAdmin() {
             <Button size="sm" variant="outline" disabled={!valid || version.trim() === cd.version || update.isPending} onClick={saveVersion}>
               {t("common.save")}
             </Button>
-          </span>
-          <span className="block text-xs text-muted-foreground">{valid ? t("settings.rt.downloadsVersionHint") : t("settings.rt.versionInvalid")}</span>
-        </label>
+          </div>
+          {!valid && <span className="text-xs text-destructive">{t("settings.rt.versionInvalid")}</span>}
+        </div>
       </CardContent>
     </Card>
   );

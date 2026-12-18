@@ -34,6 +34,7 @@ import { DEFAULT_TAG_COLOR } from "@/lib/argb";
 import { formatRustdeskId, userLabel } from "@/lib/format";
 import { useDebounced } from "@/lib/hooks";
 import { useIsAdmin } from "@/lib/session";
+import { OsIcon, platformToOsFamily } from "@/pages/devices/DeviceDrawer";
 import { useTableSearch } from "@/lib/use-table";
 import { cn } from "@/lib/utils";
 import { AddFromDevicesDialog, BookDialog, BulkTagsDialog, ShareDialog, TagManagerDialog } from "@/pages/address-books/BookDialogs";
@@ -187,8 +188,9 @@ function BookView({ book, onBack, onDeleted, isAdmin }: { book: AddressBook; onB
         enableHiding: false,
         meta: { label: t("books.entry"), className: "min-w-[7.5rem] sm:min-w-[11rem]" } satisfies ColumnMeta,
         cell: ({ row: { original: e } }) => (
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <OnlineDot online={e.online ?? false} className={e.online === null || e.online === undefined ? "opacity-40" : undefined} />
+            <OsIcon family={platformToOsFamily(e.platform)} className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             <div className="min-w-0">
               <div className="truncate font-medium">{e.alias || e.hostname || e.rustdesk_id}</div>
               {e.hostname && e.alias && <div className="truncate text-xs text-muted-foreground">{e.hostname}</div>}

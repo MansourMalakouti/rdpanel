@@ -38,6 +38,16 @@ export function OsIcon({ family, className }: { family: Schemas["OsFamily"] | un
   return <Icon className={className ?? "h-3.5 w-3.5 text-muted-foreground"} aria-hidden />;
 }
 
+export function platformToOsFamily(platform: string | undefined): Schemas["OsFamily"] {
+  const p = (platform ?? "").toLowerCase();
+  if (p.includes("win")) return "windows";
+  if (p.includes("mac") || p.includes("darwin") || p.includes("os x")) return "macos";
+  if (p.includes("ios") || p.includes("iphone") || p.includes("ipad")) return "ios";
+  if (p.includes("android")) return "android";
+  if (p.includes("linux") || p.includes("ubuntu") || p.includes("debian") || p.includes("fedora") || p.includes("arch")) return "linux";
+  return "other";
+}
+
 export function deviceName(d: Pick<Schemas["Device"], "alias" | "hostname" | "rustdesk_id">): string {
   return d.alias || d.hostname || d.rustdesk_id;
 }

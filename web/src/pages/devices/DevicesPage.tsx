@@ -115,8 +115,9 @@ function DevicesView({ my }: { my: boolean }) {
         meta: { label: t("devices.device"), className: "min-w-[8rem] sm:min-w-[12rem]" } satisfies ColumnMeta,
         enableHiding: false,
         cell: ({ row: { original: d } }) => (
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <OnlineDot online={d.online} notRegistered={d.not_registered} />
+            <OsIcon family={d.os_family} className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             <div className="min-w-0">
               <div className="truncate font-medium">{deviceName(d)}</div>
               {d.alias && d.hostname && <div className="truncate text-xs text-muted-foreground">{d.hostname}</div>}

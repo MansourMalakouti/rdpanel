@@ -23,7 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox, Skeleton, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/misc";
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useMe } from "@/lib/session";
-import { deviceName } from "@/pages/devices/DeviceDrawer";
+import { deviceName, OsIcon } from "@/pages/devices/DeviceDrawer";
 import { applyServerErrors, UserFields, userProfileSchema, type UserProfileValues } from "@/pages/users/UserForm";
 
 function ProfileTab({ user }: { user: UserDetail }) {
@@ -429,8 +429,9 @@ function DevicesTab({ userId }: { userId: number }) {
     <ul className="divide-y rounded-md border text-sm">
       {q.data.items.map((d) => (
         <li key={d.id}>
-          <Link to="/devices" search={{ device: d.id }} className="flex items-center gap-3 px-3 py-2 hover:bg-muted/50">
+          <Link to="/devices" search={{ device: d.id }} className="flex items-center gap-2.5 px-3 py-2 hover:bg-muted/50">
             <OnlineDot online={d.online} />
+            <OsIcon family={d.os_family} className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate font-medium">{deviceName(d)}</span>
             <Mono className="text-muted-foreground">{d.rustdesk_id}</Mono>
             <span className="hidden text-xs text-muted-foreground sm:inline">
