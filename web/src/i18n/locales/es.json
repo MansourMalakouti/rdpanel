@@ -1275,7 +1275,7 @@
     "ldapRunTest": "Ejecutar prueba",
     "theme": {
       "title": "Colores",
-      "hint": "La paleta del panel, de su página de inicio de sesión y de las páginas compartidas, para todos los usuarios.",
+      "hint": "Paleta predeterminada del servidor para inicio de sesión, enlaces compartidos y usuarios sin tema personal.",
       "preset": "Predefinido",
       "presets": {
         "rustdesk": "RustDesk",
@@ -1399,6 +1399,16 @@
       "confirmTitle": "¿Importar copia de seguridad?",
       "confirmDescription": "Esto sobrescribirá los roles de control, reglas ACL, estrategias de cliente y ajustes del panel coincidentes.",
       "invalidFile": "Archivo JSON de copia de seguridad no válido."
+    },
+    "tabHints": {
+      "general": "URLs públicas, acceso de agentes MCP, documentación API y valores de cliente.",
+      "alerts": "Notificaciones de Telegram, proxy del bot y disparadores de eventos.",
+      "branding": "Valores globales para todos los usuarios e inicio de sesión (los ajustes personales están en Apariencia).",
+      "security": "Inicio con contraseña, 2FA obligatoria, duración de sesiones y passkeys.",
+      "ldap": "Sincronización de directorio e inicio de sesión LDAP / Active Directory.",
+      "email": "Servidor SMTP saliente para códigos de verificación y restablecimiento.",
+      "retention": "Retención automática para registros de conexiones, archivos, alarmas y admin.",
+      "backup": "Exportar o restaurar configuración, usuarios, dispositivos y libretas."
     }
   },
   "security": {
@@ -2524,7 +2534,7 @@
   },
   "appearance": {
     "title": "Interfaz y movimiento",
-    "hint": "Personaliza las capas de superficie y las animaciones en este navegador.",
+    "hint": "Apariencia personal solo para este navegador — sobrescribe los colores del servidor sin afectar a otros.",
     "skinLabel": "Estilo de superficie",
     "skinHint": "Cómo se separan las tarjetas y los bloques internos.",
     "skins": {
@@ -2533,7 +2543,7 @@
       "glass": "Cristal"
     },
     "motionLabel": "Movimiento",
-    "motionHint": "Transiciones elásticas en botones, interruptores y diálogos.",
+    "motionHint": "Completa: física de resorte y transiciones. Sutil: ease-out suave. Desactivada: instantánea (los spinners siguen activos).",
     "motions": {
       "full": "Completo",
       "subtle": "Suave",
@@ -2598,6 +2608,12 @@
     "security": "Seguridad",
     "connections": "Conexiones",
     "tokens": "API y MCP",
-    "appearance": "Apariencia"
+    "appearance": "Apariencia",
+    "hints": {
+      "profile": "Nombre visible, correo electrónico y rol de la cuenta.",
+      "security": "Contraseña, app TOTP, 2FA por correo o Telegram y passkeys.",
+      "connections": "Proveedores OIDC vinculados e inicio de sesión con Telegram.",
+      "tokens": "Tokens personales de API para scripts, CLI y agentes MCP."
+    }
   }
 }

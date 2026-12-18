@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Bot, KeyRound, LogOut, Plus, Save, ShieldOff, Trash2, Unlink, X } from "lucide-react";
+import { BookUser, Bot, KeyRound, LogOut, Monitor, Plus, Save, ShieldCheck, ShieldOff, Trash2, Unlink, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -530,13 +530,13 @@ export function UserDrawer({ userId, onClose }: { userId: number | undefined; on
           ) : (
             <Tabs defaultValue="profile">
               <TabsList>
-                <TabsTrigger value="profile">{t("users.tabProfile")}</TabsTrigger>
-                <TabsTrigger value="security">{t("users.tabSecurity")}</TabsTrigger>
+                <TabsTrigger value="profile"><User />{t("users.tabProfile")}</TabsTrigger>
+                <TabsTrigger value="security"><ShieldCheck />{t("users.tabSecurity")}</TabsTrigger>
                 <TabsTrigger value="devices">
-                  {t("users.tabDevices")} <span className="text-xs text-muted-foreground">{u.device_count}</span>
+                  <Monitor />{t("users.tabDevices")} <span className="text-xs text-muted-foreground">{u.device_count}</span>
                 </TabsTrigger>
                 <TabsTrigger value="books">
-                  {t("users.tabBooks")} <span className="text-xs text-muted-foreground">{u.address_book_count}</span>
+                  <BookUser />{t("users.tabBooks")} <span className="text-xs text-muted-foreground">{u.address_book_count}</span>
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="profile">

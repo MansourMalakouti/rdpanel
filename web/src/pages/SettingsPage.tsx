@@ -1,6 +1,24 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, GraduationCap, ImageUp, Lock, RotateCcw, Save, Trash2, Upload, X } from "lucide-react";
+import {
+  Bell,
+  Clock,
+  DatabaseBackup,
+  Download,
+  FolderTree,
+  GraduationCap,
+  ImageUp,
+  Lock,
+  Mail,
+  Palette,
+  RotateCcw,
+  Save,
+  ShieldCheck,
+  SlidersHorizontal,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -15,7 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Segmented, Skeleton, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui/misc";
-import { applyBrandTheme, KIT_ACCENTS, KIT_PALETTES, readStoredBrandTheme, type BrandTheme } from "@/lib/brand-theme";
+import { KIT_ACCENTS, KIT_PALETTES, type BrandTheme } from "@/lib/brand-theme";
 import { startOnboarding } from "@/lib/onboarding";
 import { displayName, useMe } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -682,17 +700,7 @@ export function SettingsPage() {
   useEffect(() => {
     if (q.data) form.reset(toValues(q.data));
   }, [q.data, form]);
-  // Preview unsaved server branding colours only on the Branding tab; leaving it restores the user's theme.
   const [preset, accent, bgLight, bgDark] = form.watch(["theme_preset", "theme_accent", "theme_background_light", "theme_background_dark"]);
-  useEffect(() => {
-    if (tab !== "branding") {
-      applyBrandTheme(readStoredBrandTheme(), false);
-      return;
-    }
-    if (!preset) return;
-    applyBrandTheme(themeOf({ theme_preset: preset, theme_accent: accent, theme_background_light: bgLight, theme_background_dark: bgDark }), false, document.documentElement, true);
-  }, [tab, preset, accent, bgLight, bgDark]);
-  useEffect(() => () => applyBrandTheme(readStoredBrandTheme(), false), []);
 
   const save = useMutation({
     mutationFn: (v: SettingsValues) => settingsApi.update(toPatch(v)),
@@ -734,15 +742,16 @@ export function SettingsPage() {
       <PageHeader title={t("nav.settings")} description={t("settings.description")} />
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="flex-wrap">
-          <TabsTrigger value="general">{t("settings.tabs.general")}</TabsTrigger>
-          <TabsTrigger value="alerts">{t("settings.tabs.alerts")}</TabsTrigger>
-          <TabsTrigger value="branding">{t("settings.tabs.branding")}</TabsTrigger>
-          <TabsTrigger value="security">{t("settings.tabs.security")}</TabsTrigger>
-          <TabsTrigger value="ldap">{t("settings.tabs.ldap")}</TabsTrigger>
-          <TabsTrigger value="email">{t("settings.tabs.email")}</TabsTrigger>
-          <TabsTrigger value="retention">{t("settings.tabs.retention")}</TabsTrigger>
-          <TabsTrigger value="backup">{t("settings.tabs.backup")}</TabsTrigger>
+          <TabsTrigger value="general"><SlidersHorizontal />{t("settings.tabs.general")}</TabsTrigger>
+          <TabsTrigger value="alerts"><Bell />{t("settings.tabs.alerts")}</TabsTrigger>
+          <TabsTrigger value="branding"><Palette />{t("settings.tabs.branding")}</TabsTrigger>
+          <TabsTrigger value="security"><ShieldCheck />{t("settings.tabs.security")}</TabsTrigger>
+          <TabsTrigger value="ldap"><FolderTree />{t("settings.tabs.ldap")}</TabsTrigger>
+          <TabsTrigger value="email"><Mail />{t("settings.tabs.email")}</TabsTrigger>
+          <TabsTrigger value="retention"><Clock />{t("settings.tabs.retention")}</TabsTrigger>
+          <TabsTrigger value="backup"><DatabaseBackup />{t("settings.tabs.backup")}</TabsTrigger>
         </TabsList>
+        <p className="mt-2 text-xs text-muted-foreground">{t(`settings.tabHints.${tab}`)}</p>
 
         <TabsContent value="general" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           <div className="space-y-4">
@@ -1034,6 +1043,42 @@ export function SettingsPage() {
             </Section>
           </div>
           <Section title={t("settings.theme.title")} description={t("settings.theme.hint")}>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {(
+                [
+                  {
+                    label: t("theme.light"),
+                    bg: bgLight || PRESET_SWATCHES[preset ?? "rustdesk"].light[0],
+                    card: PRESET_SWATCHES[preset ?? "rustdesk"].light[1],
+                    fg: "#18181b",
+                    acc: accent || PRESET_SWATCHES[preset ?? "rustdesk"].light[2],
+                  },
+                  {
+                    label: t("theme.dark"),
+                    bg: bgDark || PRESET_SWATCHES[preset ?? "rustdesk"].dark[0],
+                    card: PRESET_SWATCHES[preset ?? "rustdesk"].dark[1],
+                    fg: "#fafafa",
+                    acc: accent || PRESET_SWATCHES[preset ?? "rustdesk"].dark[2],
+                  },
+                ] as const
+              ).map((pv) => (
+                <div
+                  key={pv.label}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border/60 p-3"
+                  style={{ backgroundColor: pv.bg, color: pv.fg }}
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="text-xs font-semibold">{pv.label}</div>
+                    <div className="inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px]" style={{ backgroundColor: pv.card }}>
+                      <span>{form.watch("title") || t("app.title")}</span>
+                    </div>
+                  </div>
+                  <span className="rounded-md px-2.5 py-1 text-xs font-medium text-white shadow-sm" style={{ backgroundColor: pv.acc }}>
+                    {t("common.save")}
+                  </span>
+                </div>
+              ))}
+            </div>
             <Field label={t("settings.theme.preset")} className="flex flex-col items-start">
               <Controller
                 control={form.control}

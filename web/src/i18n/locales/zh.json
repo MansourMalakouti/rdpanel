@@ -1221,7 +1221,7 @@
     "ldapRunTest": "运行测试",
     "theme": {
       "title": "颜色",
-      "hint": "为面板、登录页和共享页设置配色，应用于所有用户。",
+      "hint": "用于登录页、分享页及未自定义外观用户的服务器默认配色。",
       "preset": "预设",
       "presets": {
         "rustdesk": "RustDesk",
@@ -1345,6 +1345,16 @@
       "confirmTitle": "导入备份？",
       "confirmDescription": "这将覆盖匹配的控制角色、ACL 规则、客户端策略和面板设置。",
       "invalidFile": "无效的备份 JSON 文件。"
+    },
+    "tabHints": {
+      "general": "面板公网地址、MCP 代理权限、API 文档与客户端默认配置。",
+      "alerts": "Telegram 机器人通知、代理设置及事件告警触发器。",
+      "branding": "面向所有用户和登录页的服务器默认品牌样式（个人偏好请在“外观”中设置）。",
+      "security": "密码登录、强制 2FA、会话有效期与通行密钥。",
+      "ldap": "目录同步与 LDAP / Active Directory 企业登录。",
+      "email": "用于验证码和密码重置的发件 SMTP 服务器。",
+      "retention": "连接、文件传输、告警与管理员日志的自动清理周期。",
+      "backup": "导出或恢复面板配置、用户、设备与地址簿。"
     }
   },
   "security": {
@@ -2444,7 +2454,7 @@
   },
   "appearance": {
     "title": "界面与动效",
-    "hint": "为此浏览器自定义界面层级与弹簧动画。",
+    "hint": "仅对当前浏览器生效的个人外观设置 — 覆盖服务器默认配色，不影响其他用户。",
     "skinLabel": "界面皮肤",
     "skinHint": "选择卡片与内部分区的视觉层级风格。",
     "skins": {
@@ -2453,7 +2463,7 @@
       "glass": "毛玻璃"
     },
     "motionLabel": "动效强度",
-    "motionHint": "按钮、开关与弹窗的弹簧过渡动画。",
+    "motionHint": "完整：弹簧物理与页面/标签过渡。柔和：平缓 ease-out。关闭：即时切换（保留加载动画）。",
     "motions": {
       "full": "完整",
       "subtle": "轻柔",
@@ -2518,6 +2528,12 @@
     "security": "安全",
     "connections": "关联账号",
     "tokens": "API 与 MCP",
-    "appearance": "外观"
+    "appearance": "外观",
+    "hints": {
+      "profile": "显示名称、电子邮箱和账户角色。",
+      "security": "密码、验证器 (TOTP)、邮箱/Telegram 二步验证和通行密钥。",
+      "connections": "已关联的 OIDC 身份提供商与 Telegram 登录。",
+      "tokens": "用于脚本、CLI 和 MCP 代理的个人 API 令牌。"
+    }
   }
 }

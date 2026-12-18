@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link2, Save, Unlink } from "lucide-react";
+import { KeyRound, Link2, Plug, Save, ShieldCheck, Unlink, User } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -365,11 +365,12 @@ export function ProfilePage() {
       <PageHeader title={t("nav.myProfile")} description={t("security.description")} />
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="flex-wrap">
-          <TabsTrigger value="profile">{t("profileTabs.profile")}</TabsTrigger>
-          <TabsTrigger value="security">{t("profileTabs.security")}</TabsTrigger>
-          <TabsTrigger value="connections">{t("profileTabs.connections")}</TabsTrigger>
-          <TabsTrigger value="tokens">{t("profileTabs.tokens")}</TabsTrigger>
+          <TabsTrigger value="profile"><User />{t("profileTabs.profile")}</TabsTrigger>
+          <TabsTrigger value="security"><ShieldCheck />{t("profileTabs.security")}</TabsTrigger>
+          <TabsTrigger value="connections"><Plug />{t("profileTabs.connections")}</TabsTrigger>
+          <TabsTrigger value="tokens"><KeyRound />{t("profileTabs.tokens")}</TabsTrigger>
         </TabsList>
+        <p className="mt-2 text-xs text-muted-foreground">{t(`profileTabs.hints.${tab}`)}</p>
 
         <TabsContent value="profile" className="space-y-4">
           <Section title={t("security.profile")}>

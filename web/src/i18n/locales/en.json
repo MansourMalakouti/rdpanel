@@ -1248,7 +1248,7 @@
     "ldapRunTest": "Run test",
     "theme": {
       "title": "Colours",
-      "hint": "The palette of the panel, its sign-in page and share pages, for every user.",
+      "hint": "Server-wide default palette for the sign-in page, share links, and users without a personal Appearance override.",
       "preset": "Preset",
       "presets": {
         "rustdesk": "RustDesk",
@@ -1372,6 +1372,16 @@
       "confirmTitle": "Import backup?",
       "confirmDescription": "This will overwrite matching control roles, ACL rules, client strategies, and panel settings.",
       "invalidFile": "Invalid backup JSON file."
+    },
+    "tabHints": {
+      "general": "Public panel URLs, MCP agent access, API docs, and client defaults.",
+      "alerts": "Telegram bot notifications, proxy settings, and event alert triggers.",
+      "branding": "Server-wide defaults for all users and the sign-in page (personal overrides live in Appearance).",
+      "security": "Password login, 2FA enforcement, session lifetimes, and WebAuthn passkeys.",
+      "ldap": "Directory synchronization and corporate LDAP / Active Directory login.",
+      "email": "Outgoing SMTP server used for verification codes and password resets.",
+      "retention": "Automatic cleanup windows for connection, transfer, alarm, and admin logs.",
+      "backup": "Export or restore panel configuration, users, devices, and address books."
     }
   },
   "security": {
@@ -2484,7 +2494,7 @@
   },
   "appearance": {
     "title": "Interface & motion",
-    "hint": "Customize surface layering and spring animations for this browser.",
+    "hint": "Personal look-and-feel for this browser only — overrides the server Branding colors without affecting other users.",
     "skinLabel": "Surface skin",
     "skinHint": "Choose how cards and inner layers are separated.",
     "skins": {
@@ -2493,7 +2503,7 @@
       "glass": "Glass"
     },
     "motionLabel": "Motion",
-    "motionHint": "Spring transitions on buttons, switches, and overlays.",
+    "motionHint": "Full: spring physics & page/tab transitions. Subtle: calm ease-out. Off: instant UI (spinners stay active).",
     "motions": {
       "full": "Full",
       "subtle": "Subtle",
@@ -2558,6 +2568,12 @@
     "security": "Security",
     "connections": "Connections",
     "tokens": "API & MCP",
-    "appearance": "Appearance"
+    "appearance": "Appearance",
+    "hints": {
+      "profile": "Your display name, e-mail address, and account role.",
+      "security": "Password, authenticator app (TOTP), e-mail 2FA, Telegram 2FA, and passkeys.",
+      "connections": "Linked OIDC identity providers and Telegram sign-in.",
+      "tokens": "Personal API tokens for scripts, CLI tools, and MCP agents."
+    }
   }
 }

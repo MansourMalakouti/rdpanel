@@ -501,8 +501,18 @@
 
   :root[data-backdrop]:not([data-backdrop="none"])[data-skin="glass"] .ui-card,
   :root[data-brand-bg="1"][data-skin="glass"] .ui-card {
-    background-color: color-mix(in srgb, hsl(var(--card)) calc(var(--rdp-card-alpha, 85%) * 0.68), transparent);
-    backdrop-filter: blur(20px) saturate(1.45);
+    background-color: color-mix(in srgb, hsl(var(--card)) calc(var(--rdp-card-alpha, 85%) * 0.62), transparent);
+    backdrop-filter: blur(34px) saturate(1.65);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.14), 0 8px 28px rgba(0, 0, 0, 0.14);
+  }
+
+  :root[data-backdrop]:not([data-backdrop="none"])[data-skin="glass"] .ui-header,
+  :root[data-backdrop]:not([data-backdrop="none"])[data-skin="glass"] aside,
+  :root[data-backdrop]:not([data-backdrop="none"])[data-skin="glass"] [role="tablist"],
+  :root[data-brand-bg="1"][data-skin="glass"] .ui-header,
+  :root[data-brand-bg="1"][data-skin="glass"] aside,
+  :root[data-brand-bg="1"][data-skin="glass"] [role="tablist"] {
+    backdrop-filter: blur(28px) saturate(1.55);
   }
 
   :root:not(.dark)[data-backdrop]:not([data-backdrop="none"]) .ui-card,

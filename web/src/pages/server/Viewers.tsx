@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Network, Radio, RefreshCw, ShieldBan, Trash2 } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -282,10 +282,10 @@ export function Viewers() {
   return (
     <Tabs value={tab} onValueChange={(v) => table.setSearch({ view: v === "relays" ? undefined : v })}>
       <TabsList>
-        <TabsTrigger value="relays">{t("server.viewers.relays")}</TabsTrigger>
-        <TabsTrigger value="ib">{t("server.viewers.ipBlocker")}</TabsTrigger>
-        <TabsTrigger value="ic">{t("server.viewers.ipChanges")}</TabsTrigger>
-        <TabsTrigger value="pr">{t("server.viewers.punch")}</TabsTrigger>
+        <TabsTrigger value="relays"><Network />{t("server.viewers.relays")}</TabsTrigger>
+        <TabsTrigger value="ib"><ShieldBan />{t("server.viewers.ipBlocker")}</TabsTrigger>
+        <TabsTrigger value="ic"><ArrowLeftRight />{t("server.viewers.ipChanges")}</TabsTrigger>
+        <TabsTrigger value="pr"><Radio />{t("server.viewers.punch")}</TabsTrigger>
       </TabsList>
       <TabsContent value="relays">{tab === "relays" && <RelayUsage />}</TabsContent>
       <TabsContent value="ib">{tab === "ib" && <IpBlocker />}</TabsContent>

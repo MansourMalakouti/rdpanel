@@ -1248,7 +1248,7 @@
     "ldapRunTest": "Test ausführen",
     "theme": {
       "title": "Farben",
-      "hint": "Die Farbpalette des Panels, seiner Anmeldeseite und der Freigabeseiten, für alle Benutzer.",
+      "hint": "Serverweite Standardpalette für Anmeldeseite, Freigaben und Nutzer ohne eigene Darstellung.",
       "preset": "Vorlage",
       "presets": {
         "rustdesk": "RustDesk",
@@ -1372,6 +1372,16 @@
       "confirmTitle": "Sicherung importieren?",
       "confirmDescription": "Dies überschreibt übereinstimmende Kontrollrollen, ACL-Regeln, Client-Strategien und Panel-Einstellungen.",
       "invalidFile": "Ungültige Sicherungs-JSON-Datei."
+    },
+    "tabHints": {
+      "general": "Öffentliche URLs, MCP-Agentenzugriff, API-Doku und Client-Standards.",
+      "alerts": "Telegram-Benachrichtigungen, Bot-Proxy und Ereignis-Auslöser.",
+      "branding": "Serverweite Standards für alle Nutzer und die Anmeldeseite (persönliche Anpassungen unter Darstellung).",
+      "security": "Passwort-Login, 2FA-Pflicht, Sitzungsdauer und Passkeys.",
+      "ldap": "Verzeichnissynchronisierung und Anmeldung über LDAP / Active Directory.",
+      "email": "Ausgehender SMTP-Server für Bestätigungscodes und Passwort-Resets.",
+      "retention": "Aufbewahrungsfristen für Verbindungs-, Datei-, Alarm- und Admin-Protokolle.",
+      "backup": "Sicherung und Wiederherstellung von Einstellungen, Nutzern, Geräten und Adressbüchern."
     }
   },
   "security": {
@@ -2484,7 +2494,7 @@
   },
   "appearance": {
     "title": "Oberfläche & Animation",
-    "hint": "Oberflächen-Ebenen und Federanimationen für diesen Browser anpassen.",
+    "hint": "Persönliche Darstellung nur für diesen Browser — überschreibt die Serverfarben ohne Wirkung auf andere.",
     "skinLabel": "Oberflächen-Skin",
     "skinHint": "Wie Karten und innere Bereiche getrennt werden.",
     "skins": {
@@ -2493,7 +2503,7 @@
       "glass": "Glas"
     },
     "motionLabel": "Bewegung",
-    "motionHint": "Federübergänge für Schaltflächen, Schalter und Dialoge.",
+    "motionHint": "Voll: Federphysik & Übergänge. Dezent: ruhiges Ease-out. Aus: sofortige UI (Ladekreise bleiben aktiv).",
     "motions": {
       "full": "Voll",
       "subtle": "Dezent",
@@ -2558,6 +2568,12 @@
     "security": "Sicherheit",
     "connections": "Verbindungen",
     "tokens": "API & MCP",
-    "appearance": "Darstellung"
+    "appearance": "Darstellung",
+    "hints": {
+      "profile": "Anzeigename, E-Mail-Adresse und Kontorolle.",
+      "security": "Passwort, Authenticator-App (TOTP), E-Mail-/Telegram-2FA und Passkeys.",
+      "connections": "Verknüpfte OIDC-Anbieter und Telegram-Anmeldung.",
+      "tokens": "Persönliche API-Tokens für Skripte, CLI und MCP-Agenten."
+    }
   }
 }
