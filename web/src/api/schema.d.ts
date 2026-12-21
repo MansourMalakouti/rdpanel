@@ -3709,7 +3709,7 @@ export interface components {
          * @description Mail and OIDC use the ISO 639-1 codes in internal/locale/locale.go. Adding a language there, here and in both translation folders is checked by the tests.
          * @enum {string}
          */
-        Locale: "en" | "ru" | "de" | "zh" | "ar" | "es";
+        Locale: "en" | "ru" | "de" | "zh" | "ar" | "es" | "hu";
         EmailSettings: {
             /**
              * @description `config`: RDPANEL_SMTP_* / smtp.* (read-only here); `settings`: managed in the panel; `none`: e-mail is off.

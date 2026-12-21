@@ -5186,7 +5186,7 @@ components:
       description: >-
         Mail and OIDC use the ISO 639-1 codes in internal/locale/locale.go. Adding a
         language there, here and in both translation folders is checked by the tests.
-      enum: [en, ru, de, zh, ar, es]
+      enum: [en, ru, de, zh, ar, es, hu]
     EmailSettings:
       type: object
       required: [source, enabled, host, port, username, password_set, from, encryption, insecure_skip_verify, default_locale, password_reset_available]
