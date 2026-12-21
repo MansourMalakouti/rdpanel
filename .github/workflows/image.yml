@@ -58,14 +58,8 @@ env:
   # The single pinned hbbs/hbbr source (push, tag and manual builds unless
   # server_ref overrides it); bump deliberately after testing a newer commit of
   # the bropines/rustdesk-server `rdpanel` branch.
-  # 10c1668: rdpanel branch head (35f675c WebSocket hardening; 98eb57c opt-in
-  # AUTHZ_URL hook, a controller's control_permissions never forwarded;
-  # f8f2fdc opt-in WS_KEY_EXCHANGE, the signed key exchange on WebSocket too;
-  # 0eff6c0 upstream's November 2026 hardening merged; 10c1668 opt-in
-  # KEY_EXCHANGE_V1 for RustDesk 1.5.x clients; 99ee4e3 warns when MUST_LOGIN
-  # runs without a JWT key; 2063e25 an oversized token no longer skips AUTHZ;
-  # 3bc9b96 bounded authorization calls in flight).
-  SERVER_REF: ${{ inputs.server_ref || '23b46a639f7bc0389e5208ae528b2a7f750ff4b6' }}
+  # 876a723 merges upstream 691a45e (rustls update and switch to crates.io reqwest).
+  SERVER_REF: ${{ inputs.server_ref || '876a72388011dd2d63edb68d3b92f4810385be89' }}
 
 jobs:
   hbb:

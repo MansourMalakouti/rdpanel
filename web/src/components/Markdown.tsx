@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 /** Substitutes `{{username}}`; the value is escaped by the markdown → sanitize pipeline. */
 export function substituteVars(md: string, vars: Record<string, string>): string {
   return md.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k: string) => {
+    if (!Object.hasOwn(vars, k)) return m;
     const v = vars[k];
     if (v === undefined) return m;
     // Escape markdown/HTML metacharacters so IdP-controlled names cannot inject markup.

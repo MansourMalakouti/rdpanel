@@ -23,5 +23,9 @@ RustDesk
   "RustDesk" is used only to describe that compatibility.
   The RustDesk Flutter web client (AGPL-3.0) is NOT bundled.
 
+rdweb
+  https://github.com/bropines/rdweb/tree/v0.14.0
+  The embedded browser client is distributed under AGPL-3.0-only.
+
 Third-party Go modules and npm packages are distributed under their own
 licenses; see go.mod / web/package.json and their respective LICENSE files.

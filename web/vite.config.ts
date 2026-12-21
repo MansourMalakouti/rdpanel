@@ -1,12 +1,12 @@
 /// <reference types="vitest/config" />
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Connect, type Plugin } from "vite";
 
 const outDir = fileURLToPath(new URL("./dist", import.meta.url));
 const mockOutDir = fileURLToPath(new URL("./dist-mock", import.meta.url));
-// Second entry: the Swagger UI page served by the backend at /api/v1/docs.
+// Second entry: the Scalar API Reference page served by the backend at /api/v1/docs.
 // Third: the public share page served by the backend at /s/<token>.
 const pages = {
   main: fileURLToPath(new URL("./index.html", import.meta.url)),
@@ -21,8 +21,34 @@ function keepGitkeep(): Plugin {
   return {
     name: "rdpanel-keep-gitkeep",
     apply: "build",
-    closeBundle() {
-      writeFileSync(`${outDir}/.gitkeep`, "");
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: ".gitkeep", source: "" });
+    },
+  };
+}
+
+// Check emitted static imports, including dependencies pulled in by shared
+// chunks. Dynamic imports are intentionally excluded from the initial load.
+function checkEntryBundles(): Plugin {
+  return {
+    name: "rdpanel-check-entry-bundles",
+    apply: "build",
+    generateBundle(_, bundle) {
+      for (const entry of Object.values(bundle)) {
+        if (entry.type !== "chunk" || !entry.isEntry) continue;
+        const files = new Set([entry.fileName]);
+        for (const file of files) {
+          const chunk = bundle[file];
+          if (chunk?.type !== "chunk") continue;
+          for (const dep of chunk.imports) files.add(dep);
+          for (const id of chunk.moduleIds) {
+            if (id.includes("/node_modules/rdweb/") ||
+                (entry.name !== "api-docs" && id.includes("/node_modules/@scalar/api-reference/"))) {
+              this.error(`${entry.name} loads ${id} on startup via ${file}`);
+            }
+          }
+        }
+      }
     },
   };
 }
@@ -67,7 +93,7 @@ export default defineConfig(({ mode }) => {
   // `--mode mock` (npm run dev:mock / build:mock) or VITE_MOCK=1 enables the MSW mock API.
   const mock = mode === "mock" || process.env.VITE_MOCK === "1";
   return {
-    plugins: [react(), sharePage(), ...(mock ? [mockServiceWorker()] : [keepGitkeep()])],
+    plugins: [react(), sharePage(), checkEntryBundles(), ...(mock ? [mockServiceWorker()] : [keepGitkeep()])],
     define: mock ? { "import.meta.env.VITE_MOCK": JSON.stringify("1") } : {},
     resolve: {
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
@@ -78,35 +104,11 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       assetsDir: "assets",
       sourcemap: false,
-      // The api-docs entry is one prebuilt Swagger UI bundle (~1.5 MB); the SPA chunks stay far below.
+      // The standalone Scalar reference and the on-demand terminal font are large.
       chunkSizeWarningLimit: 1600,
-      rollupOptions: {
-        input: pages,
-        output: {
-          // Stable vendor chunks: better long-term caching of /assets/*.
-          manualChunks(id) {
-            if (!id.includes("node_modules")) return undefined;
-            // Scalar API Reference: only the api-docs entry imports it; let Rollup keep it there
-            // (a manual chunk would also capture shared helpers or bloat the SPA vendor chunk).
-            if (/[\\/]node_modules[\\/](@scalar|vue|@vue)[\\/]/.test(id)) return undefined;
-            // xterm.js and its icon font (web client terminal) and the Opus fallback decoder load on demand.
-            if (/[\\/]node_modules[\\/](@xterm|opus-decoder|@wasm-audio-decoders)[\\/]/.test(id)) return undefined;
-            if (/[\\/]node_modules[\\/]rdweb[\\/]dist[\\/]react[\\/]fonts[\\/]/.test(id)) return undefined;
-            if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react";
-            if (id.includes("@tanstack")) return "tanstack";
-            // Radix with its own dependencies: "ui" must not import "vendor" (rdweb in
-            // "vendor" imports Radix, and a vendor <-> ui cycle breaks depending on
-            // which entry loads first).
-            if (id.includes("@radix-ui") || id.includes("lucide-react")) return "ui";
-            if (/[\\/]node_modules[\\/](@floating-ui|aria-hidden|react-remove-scroll|react-remove-scroll-bar|react-style-singleton|use-callback-ref|use-sidecar|get-nonce|detect-node-es|tslib)[\\/]/.test(id)) return "ui";
-            if (id.includes("i18next")) return "i18n";
-            if (/[\\/]node_modules[\\/](zod|react-hook-form|@hookform)[\\/]/.test(id)) return "forms";
-            if (/[\\/]node_modules[\\/](marked|dompurify)[\\/]/.test(id)) return "markdown";
-            if (mock && /[\\/]node_modules[\\/](msw|@mswjs|@bundled-es-modules|graphql|headers-polyfill|outvariant|strict-event-emitter|@open-draft)[\\/]/.test(id)) return "msw";
-            return "vendor";
-          },
-        },
-      },
+      // Let Rollup split by actual importers. A shared vendor chunk makes even
+      // the public share page fetch the web client, editor and docs dependencies.
+      rollupOptions: { input: pages },
     },
     server: {
       port: 5173,

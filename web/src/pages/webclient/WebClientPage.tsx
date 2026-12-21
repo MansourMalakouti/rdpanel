@@ -4,7 +4,7 @@ import { ArrowLeft, FolderOpen, Loader2, ShieldAlert, SlidersHorizontal, SquareT
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { decodeBase64, encodeBase64, isWebCodecsAvailable, RDWEB_VERSION, type ServerConfig } from "rdweb";
-import { ConnectionSettingsDialog, RemoteDesktop, RDPANEL_STORAGE_KEY, loadRecent, migrateStorage, resolveLang, type Messages, type RemoteDesktopCredentials, type ShellStore } from "rdweb/react";
+import { ConnectionSettingsDialog, RemoteDesktop, RDPANEL_STORAGE_KEY, loadRecent, migrateStorage, resolveLang, type RemoteDesktopCredentials, type ShellStore } from "rdweb/react";
 
 import { webClientApi, type WebClientConfig, type WebClientCredentials } from "@/api/system";
 import { QuickSwitch, useQuickSettings } from "@/components/QuickSetting";
@@ -13,15 +13,11 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { takeConnectIntent } from "./connectIntent";
-import zhMessages from "./rdweb.zh.json";
 import { ServerPicker } from "./ServerPicker";
 import { loadSelectedServer, relayUrlOf, saveSelectedServer, type OtherServer } from "./servers";
 
 type Search = { id?: string; mode?: Mode };
 type Mode = "files" | "terminal";
-
-// rdweb 0.12 supports custom messages but has no built-in Chinese locale.
-const chineseMessages: Messages = zhMessages;
 
 function wsUrl(configured: string, path: string): string {
   if (configured) return configured;
@@ -241,7 +237,6 @@ function Session({
         : undefined,
     [own, peerId],
   );
-  const messages = i18n.resolvedLanguage === "zh" ? chineseMessages : undefined;
   return (
     <RemoteDesktop
       peerId={peerId}
@@ -251,8 +246,7 @@ function Session({
       mode={mode}
       storageKey={RDPANEL_STORAGE_KEY}
       messages={{
-        ...messages,
-        toolbar: { ...messages?.toolbar, back: t("webclient.toolbar.back") },
+        toolbar: { back: t("webclient.toolbar.back") },
         rememberAccountFailed: t("webclient.rememberAccountFailed"),
       }}
       rememberLabel={own ? t("webclient.rememberPassword") : undefined}
@@ -356,7 +350,6 @@ function ConnectForm({
           onOpenChange={setSettingsOpen}
           storageKey={RDPANEL_STORAGE_KEY}
           lang={resolveLang(i18n.language)}
-          messages={i18n.resolvedLanguage === "zh" ? chineseMessages : undefined}
         />
         {(adminServers.length > 0 || allowCustom) && (
           <ServerPicker
