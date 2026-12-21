@@ -296,14 +296,16 @@ export function ShareDialog({ book, open, onOpenChange }: { book: AddressBook; o
               />
             )}
           </div>
-          {!personal && <PermissionSelect value={perm} onChange={setPerm} />}
-          {!personal && (
+        </div>
+        {!personal && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <PermissionSelect value={perm} onChange={setPerm} />
             <Button size="sm" className="h-8" disabled={grantee == null || add.isPending} onClick={() => add.mutate()}>
               <Plus />
               {t("books.addShare")}
             </Button>
-          )}
-        </div>
+          </div>
+        )}
         {personal && (
           <>
             <div className="flex flex-wrap items-center gap-2">

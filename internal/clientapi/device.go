@@ -21,7 +21,7 @@ const (
 )
 
 // heartbeatWriteInterval throttles heartbeat writes (clients beat every 3 s
-// while controlled, 15 s otherwise).
+// while controlled, 15 s by default when idle, configurable since 1.5.4).
 const heartbeatWriteInterval = 30 * time.Second
 
 const maxUUIDLen = 256

@@ -20,6 +20,17 @@ A citation `L:http/controller/api/ab.go:536-557` maps to
 
 A per-version compatibility audit (1.4.6, 1.5.0, master) with the exact email-code (`email_check`) contract is in [`client-compat-1.4.6.md`](client-compat-1.4.6.md).
 
+### Compatibility refresh (2026-12-20)
+
+Compared the baseline above with [1.5.5](https://github.com/rustdesk/rustdesk/releases/tag/1.5.5)
+(`c8fcee54`) and [master at 0d0ed8b3](https://github.com/rustdesk/rustdesk/commit/0d0ed8b3ebaffb79f996c24dd583f84fc1c8ce37).
+No additional panel HTTP routes or required payload fields were found. The
+[1.5.5 sync client](https://github.com/rustdesk/rustdesk/blob/1.5.5/src/hbbs_http/sync.rs)
+changes idle timing, omits the address-book password from sysinfo and filters
+strategy options (see [the 1.5.3 restrictions](../webrtc.md#rustdesk-153-and-later)).
+The [OIDC client on master](https://github.com/rustdesk/rustdesk/blob/0d0ed8b3ebaffb79f996c24dd583f84fc1c8ce37/src/hbbs_http/account.rs)
+requires an HTTP or HTTPS authorization URL.
+
 The latest client release on 2026-10-15 is **1.5.0** (2026-09-30). The 1.4.x line runs 1.4.0 (2025-05-11) to 1.4.9 (2026-07-06). Master is 1.5.1-dev.
 
 ---
@@ -111,7 +122,7 @@ The "Since" column gives the earliest client release where the call appears in t
 | 22 | `GET /api/users?current&pageSize&accessible&status=1` | Bearer | Flutter "Accessible devices" tab | ≤1.3.0 | yes (wrong page param) |
 | 23 | `GET /api/peers?current&pageSize&accessible&status=1` | Bearer | Flutter | ≤1.3.0 | yes (wrong page param) |
 | 24 | `GET /api/device-group/accessible?current&pageSize` | Bearer | Flutter | 1.4.0 | yes (admin only) |
-| 25 | `POST /api/heartbeat` | none | Rust service, every 3 s/15 s | ≤1.3.0 | yes (minimal) |
+| 25 | `POST /api/heartbeat` | none | Rust service, every 3 s active, 15 s idle by default | ≤1.3.0 | yes (minimal) |
 | 26 | `POST /api/sysinfo` | none | Rust service | ≤1.3.0 | yes |
 | 27 | `POST /api/sysinfo_ver` | none | Rust service (1.4.0 only for self-hosted; see §7.3) | 1.4.0 | yes |
 | 28 | `POST /api/audit/conn` | none | Rust (controlled side + controller note) | ≤1.3.0 | yes (bad success body) |
@@ -398,7 +409,8 @@ Source: `R:src/hbbs_http/sync.rs:18-290`. This runs in the background service on
 
 ### 7.1 Timing
 - The loop ticks every **3 s** (`TIME_CONN`).
-- The heartbeat is sent when there are active incoming connections (**every 3 s**), or when 15 s (`TIME_HEARTBEAT`) have passed since the last one. Size your server for one POST per 3 s per device that is being controlled.
+- Active incoming connections send a heartbeat **every 3 s**. Idle clients default to **15 s**. Since [1.5.4](https://github.com/rustdesk/rustdesk/pull/17256), `api-idle-heartbeat-interval-seconds` accepts 15–300 seconds, checked on the next tick. Changing the API URL bypasses this wait.
+- A strategy can send this key as a string in `config_options`. The admin API replaces the whole map when PATCH includes it. Preserve unrelated keys and empty strings (explicit resets). The device does not report its actual interval. Without hbbs, the panel uses a 45-second freshness window, so longer intervals can cause temporary offline status. Keep the default if relying on heartbeat presence.
 - Sysinfo is uploaded before the heartbeat in the same tick when needed. After a failed or unrecognised response it is retried no sooner than **120 s** later (`UPLOAD_SYSINFO_TIMEOUT`).
 
 ### 7.2 `POST /api/sysinfo`
@@ -415,7 +427,8 @@ Body (JSON, no auth), built from `get_sysinfo()` (`R:src/common.rs:928-973`) plu
   "uuid": "base64",
   // Optional, only when set (deployment presets):
   "preset-address-book-name": "…", "preset-address-book-tag": "…",
-  "preset-address-book-alias": "…", "preset-address-book-password": "…", "preset-address-book-note": "…",
+  "preset-address-book-alias": "…", "preset-address-book-note": "…",
+  "preset-address-book-password": "…", // legacy only, omitted since 1.5.4
   "preset-user-name": "…", "preset-strategy-name": "…", "preset-device-group-name": "…",
   "preset-note": "…"
 }

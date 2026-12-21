@@ -2,8 +2,10 @@ package clientapi
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"strings"
 	"testing"
 	"time"
@@ -209,6 +211,36 @@ func TestHeartbeat(t *testing.T) {
 	e.golden("invalid_request", e.do("POST", "/api/heartbeat", `{"uuid":"x"}`, ""), 400)
 }
 
+// New strategy keys travel as opaque strings. Clients can request the
+// same version again if they did not apply the previous response.
+func TestHeartbeatStrategyRoundTrip(t *testing.T) {
+	options := map[string]string{
+		"api-idle-heartbeat-interval-seconds": "300",
+		"allow-drm-capture":                   "N",
+		"future-option":                       "",
+		"another-option":                      "001",
+	}
+	strat := &Strategy{ModifiedAt: 42, ConfigOptions: options}
+	e := newEnv(t, func(d *Deps) { d.Strategies = fixedStrategy{strat} })
+	e.device("123456789", "dXVpZA==")
+	for _, interval := range []time.Duration{15 * time.Second, time.Minute, 5 * time.Minute} {
+		e.clk.advance(interval)
+		r := e.mustDo("POST", "/api/heartbeat", `{"id":"123456789","uuid":"dXVpZA==","ver":1005005,"modified_at":0}`, "", 200)
+		var got struct {
+			ModifiedAt int64 `json:"modified_at"`
+			Strategy   struct {
+				Options map[string]string `json:"config_options"`
+			} `json:"strategy"`
+		}
+		if err := json.Unmarshal([]byte(r.body), &got); err != nil {
+			t.Fatal(err)
+		}
+		if got.ModifiedAt != strat.ModifiedAt || !maps.Equal(got.Strategy.Options, options) {
+			t.Fatalf("after %v: unexpected strategy %s", interval, r.body)
+		}
+	}
+}
+
 func TestDeviceRateLimit(t *testing.T) {
 	e := newEnv(t, func(d *Deps) { d.DeviceRate = RateConfig{Rate: 1, Burst: 2} })
 	for i := 0; i < 2; i++ {
@@ -274,7 +306,7 @@ func TestSysinfoPresetsAreLimited(t *testing.T) {
 	// A new entry is still added.
 	e.mustDo("POST", "/api/sysinfo", `{"id":"434343","uuid":"Yg==","preset-address-book-name":"Servers",
 		"preset-address-book-alias":"New box"}`, "", 200)
-	if en, err := e.st.AddressBooks.GetEntry(ctx, book.ID, "434343"); err != nil || en.Alias != "New box" {
+	if en, err := e.st.AddressBooks.GetEntry(ctx, book.ID, "434343"); err != nil || en.Alias != "New box" || en.Password != "" {
 		t.Fatalf("new entry %+v %v", en, err)
 	}
 

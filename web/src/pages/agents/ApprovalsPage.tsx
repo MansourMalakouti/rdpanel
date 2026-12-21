@@ -287,7 +287,7 @@ export function ApprovalsPage() {
   const search = useSearch({ strict: false }) as { approval?: string };
   const focus = typeof search.approval === "string" ? search.approval : undefined;
   const [filter, setFilter] = useState<Filter>("pending");
-  const now = useNow(1000);
+  const tick = useNow(1000);
   // The live stream refreshes the list on every change; polling backs it up when the
   // stream is buffered by a proxy or reconnecting.
   const q = useQuery({
@@ -302,6 +302,9 @@ export function ApprovalsPage() {
     enabled: !!focus && !!q.data && !q.data.items.some((a) => a.id === focus),
     refetchInterval: 15_000,
   });
+  // A window can close between ticks. Evaluate fresh responses at least
+  // as late as their arrival so the close button disappears immediately.
+  const now = Math.max(tick, q.dataUpdatedAt, focused.dataUpdatedAt);
   const all = [...(focused.data ? [focused.data] : []), ...(q.data?.items ?? [])];
   // Requests that expired or were used since the last fetch leave the pending queue at once.
   const items = filter === "pending" ? all.filter((a) => a.id === focus || liveStatus(a, now) === "pending") : all;

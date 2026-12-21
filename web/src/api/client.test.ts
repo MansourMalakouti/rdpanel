@@ -92,16 +92,16 @@ describe("createClient", () => {
     await expect(client.request("/x")).rejects.toMatchObject({ status: 502, code: "http_502" });
   });
 
-  it("ignores step-up reauth 401s for onUnauthorized, but triggers on session 401", async () => {
+  it.each(["reauth_failed", "reauth_required", "passkey_failed", "totp_invalid", "telegram_invalid", "future_challenge_failed"])("keeps the session on %s but expires it on a subsequent session 401", async (code) => {
     const onUnauth = vi.fn();
     setUnauthorizedHandler(onUnauth);
     try {
       const fetch = vi
         .fn()
-        .mockResolvedValueOnce(jsonResponse(401, { error: { code: "reauth_failed", message: "bad" } }))
+        .mockResolvedValueOnce(jsonResponse(401, { error: { code, message: "bad" } }))
         .mockResolvedValueOnce(jsonResponse(401, { error: { code: "unauthorized", message: "expired" } }));
       const client = createClient({ fetch, getCookie: () => "t", base: "" });
-      await expect(client.request("/address-books/1/shares", { method: "POST" })).rejects.toMatchObject({ code: "reauth_failed" });
+      await expect(client.request("/address-books/1/shares", { method: "POST" })).rejects.toMatchObject({ code });
       expect(onUnauth).not.toHaveBeenCalled();
       await expect(client.request("/devices")).rejects.toMatchObject({ code: "unauthorized" });
       expect(onUnauth).toHaveBeenCalledTimes(1);

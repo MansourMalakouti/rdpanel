@@ -104,23 +104,14 @@ function StrategyDialog({
   const [note, setNote] = useState(strategy?.note ?? "");
   const [isDefault, setIsDefault] = useState(strategy?.is_default ?? false);
 
-  // Options state
-  const initialOpts = strategy?.config_options ?? TEMPLATES["standard"]!.options;
-  const [approveMode, setApproveMode] = useState(initialOpts["approve-mode"] ?? "both");
-  const [verifyMethod, setVerifyMethod] = useState(initialOpts["verification-method"] ?? "both");
-  const [whitelist, setWhitelist] = useState(initialOpts["whitelist"] ?? "");
-  const [directServer, setDirectServer] = useState(initialOpts["direct-server"] === "Y");
-
-  const [enableKeyboard, setEnableKeyboard] = useState(initialOpts["enable-keyboard"] !== "N");
-  const [enableClipboard, setEnableClipboard] = useState(initialOpts["enable-clipboard"] !== "N");
-  const [enableFileTransfer, setEnableFileTransfer] = useState(initialOpts["enable-file-transfer"] !== "N");
-  const [enableAudio, setEnableAudio] = useState(initialOpts["enable-audio"] !== "N");
-  const [enableTunnel, setEnableTunnel] = useState(initialOpts["enable-tunnel"] !== "N");
-  const [enableRestart, setEnableRestart] = useState(initialOpts["enable-remote-restart"] !== "N");
-  const [enableRecording, setEnableRecording] = useState(initialOpts["enable-record-session"] === "Y");
-
-  const [allowConfigMod, setAllowConfigMod] = useState(initialOpts["allow-remote-config-modification"] === "Y");
-  const [lockAfterSession, setLockAfterSession] = useState(initialOpts["lock-after-session-end"] === "Y");
+  // config_options is a replacement map. Only write controls the user
+  // changes, preserving unknown keys, explicit resets and absent defaults.
+  const [opts, setOpts] = useState(strategy?.config_options ?? TEMPLATES.standard!.options);
+  const setOption = (key: string, value: string) => setOpts((prev) => ({ ...prev, [key]: value }));
+  const toggle = (key: string, fallback = false) => ({
+    checked: fallback ? opts[key] !== "N" : opts[key] === "Y",
+    onCheckedChange: (enabled: boolean) => setOption(key, enabled ? "Y" : "N"),
+  });
 
   const applyTemplate = (key: string) => {
     const tmpl = TEMPLATES[key];
@@ -129,50 +120,19 @@ function StrategyDialog({
       setName(t(`strategies.templates.${key}`));
       setNote(t(`strategies.templateNotes.${key}`));
     }
-    setApproveMode(tmpl.options["approve-mode"] ?? "both");
-    setVerifyMethod(tmpl.options["verification-method"] ?? "both");
-    setEnableKeyboard(tmpl.options["enable-keyboard"] !== "N");
-    setEnableClipboard(tmpl.options["enable-clipboard"] !== "N");
-    setEnableFileTransfer(tmpl.options["enable-file-transfer"] !== "N");
-    setEnableAudio(tmpl.options["enable-audio"] !== "N");
-    setEnableTunnel(tmpl.options["enable-tunnel"] !== "N");
-    setEnableRestart(tmpl.options["enable-remote-restart"] !== "N");
-    setEnableRecording(tmpl.options["enable-record-session"] === "Y");
-    setAllowConfigMod(tmpl.options["allow-remote-config-modification"] === "Y");
-    setLockAfterSession(tmpl.options["lock-after-session-end"] === "Y");
-    setDirectServer(tmpl.options["direct-server"] === "Y");
+    setOpts(tmpl.options);
   };
 
   const save = useMutation({
     mutationFn: () => {
-      const opts: Record<string, string> = {
-        "approve-mode": approveMode,
-        "verification-method": verifyMethod,
-        "enable-keyboard": enableKeyboard ? "Y" : "N",
-        "enable-clipboard": enableClipboard ? "Y" : "N",
-        "enable-file-transfer": enableFileTransfer ? "Y" : "N",
-        "enable-audio": enableAudio ? "Y" : "N",
-        "enable-tunnel": enableTunnel ? "Y" : "N",
-        "enable-remote-restart": enableRestart ? "Y" : "N",
-        "enable-record-session": enableRecording ? "Y" : "N",
-        "allow-remote-config-modification": allowConfigMod ? "Y" : "N",
-        "lock-after-session-end": lockAfterSession ? "Y" : "N",
-        "direct-server": directServer ? "Y" : "N",
-      };
-      if (whitelist.trim()) {
-        opts["whitelist"] = whitelist.trim();
-      } else {
-        opts["whitelist"] = "";
-      }
-
       const body: ClientStrategyInput = {
         name: name.trim(),
         note: note.trim(),
-        config_options: opts,
+        config_options: opts.whitelist === undefined ? opts : { ...opts, whitelist: opts.whitelist.trim() },
         is_default: isDefault,
       };
 
-      return strategy ? strategiesApi.update(strategy.id, body) : strategiesApi.create(body);
+      return strategy?.id ? strategiesApi.update(strategy.id, body) : strategiesApi.create(body);
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: strategyKeys.all });
@@ -188,7 +148,7 @@ function StrategyDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" closeLabel={t("common.close")}>
         <DialogHeader>
-          <DialogTitle>{strategy ? t("strategies.editStrategy") : t("strategies.createStrategy")}</DialogTitle>
+          <DialogTitle>{strategy?.id ? t("strategies.editStrategy") : t("strategies.createStrategy")}</DialogTitle>
           <DialogDescription>{t("strategies.strategyDialogDesc")}</DialogDescription>
         </DialogHeader>
 
@@ -251,8 +211,8 @@ function StrategyDialog({
                 <Segmented
                   aria-label={t("strategies.approveMode.label")}
                   size="sm"
-                  value={approveMode}
-                  onChange={setApproveMode}
+                  value={opts["approve-mode"] ?? "both"}
+                  onChange={(v) => setOption("approve-mode", v)}
                   options={[
                     { value: "both", label: t("strategies.approveMode.both") },
                     { value: "password", label: t("strategies.approveMode.password") },
@@ -265,8 +225,8 @@ function StrategyDialog({
                 <Segmented
                   aria-label={t("strategies.verificationMethod.label")}
                   size="sm"
-                  value={verifyMethod}
-                  onChange={setVerifyMethod}
+                  value={opts["verification-method"] ?? "both"}
+                  onChange={(v) => setOption("verification-method", v)}
                   options={[
                     { value: "both", label: t("strategies.verificationMethod.both") },
                     { value: "use-temporary-password", label: t("strategies.verificationMethod.temporary") },
@@ -278,8 +238,8 @@ function StrategyDialog({
 
             <Field label={t("strategies.whitelist.label")} hint={t("strategies.whitelist.hint")}>
               <Input
-                value={whitelist}
-                onChange={(e) => setWhitelist(e.target.value)}
+                value={opts.whitelist ?? ""}
+                onChange={(e) => setOption("whitelist", e.target.value)}
                 placeholder={t("strategies.whitelist.placeholder")}
               />
             </Field>
@@ -289,7 +249,7 @@ function StrategyDialog({
                 <p className="text-sm font-medium">{t("strategies.directServer.title")}</p>
                 <p className="text-xs text-muted-foreground">{t("strategies.directServer.desc")}</p>
               </div>
-              <Switch aria-label={t("strategies.directServer.title")} checked={directServer} onCheckedChange={setDirectServer} />
+              <Switch aria-label={t("strategies.directServer.title")} {...toggle("direct-server")} />
             </div>
           </div>
 
@@ -303,34 +263,34 @@ function StrategyDialog({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
               <div className="flex items-center justify-between py-1">
                 <span className="text-sm">{t("strategies.features.keyboard")}</span>
-                <Switch aria-label={t("strategies.features.keyboard")} checked={enableKeyboard} onCheckedChange={setEnableKeyboard} />
+                <Switch aria-label={t("strategies.features.keyboard")} {...toggle("enable-keyboard", true)} />
               </div>
               <div className="flex items-center justify-between py-1">
                 <span className="text-sm">{t("strategies.features.clipboard")}</span>
-                <Switch aria-label={t("strategies.features.clipboard")} checked={enableClipboard} onCheckedChange={setEnableClipboard} />
+                <Switch aria-label={t("strategies.features.clipboard")} {...toggle("enable-clipboard", true)} />
               </div>
               <div className="flex items-center justify-between py-1">
                 <span className="text-sm">{t("strategies.features.fileTransfer")}</span>
-                <Switch aria-label={t("strategies.features.fileTransfer")} checked={enableFileTransfer} onCheckedChange={setEnableFileTransfer} />
+                <Switch aria-label={t("strategies.features.fileTransfer")} {...toggle("enable-file-transfer", true)} />
               </div>
               <div className="flex items-center justify-between py-1">
                 <span className="text-sm">{t("strategies.features.audio")}</span>
-                <Switch aria-label={t("strategies.features.audio")} checked={enableAudio} onCheckedChange={setEnableAudio} />
+                <Switch aria-label={t("strategies.features.audio")} {...toggle("enable-audio", true)} />
               </div>
               <div className="flex items-center justify-between py-1">
                 <span className="text-sm">{t("strategies.features.tunnel")}</span>
-                <Switch aria-label={t("strategies.features.tunnel")} checked={enableTunnel} onCheckedChange={setEnableTunnel} />
+                <Switch aria-label={t("strategies.features.tunnel")} {...toggle("enable-tunnel", true)} />
               </div>
               <div className="flex items-center justify-between py-1">
                 <span className="text-sm">{t("strategies.features.remoteRestart")}</span>
-                <Switch aria-label={t("strategies.features.remoteRestart")} checked={enableRestart} onCheckedChange={setEnableRestart} />
+                <Switch aria-label={t("strategies.features.remoteRestart")} {...toggle("enable-remote-restart", true)} />
               </div>
               <div className="flex items-center justify-between py-1 sm:col-span-2 border-t pt-2 mt-1">
                 <div>
                   <span className="text-sm font-medium">{t("strategies.features.recordSession")}</span>
                   <p className="text-xs text-muted-foreground">{t("strategies.features.recordSessionDesc")}</p>
                 </div>
-                <Switch aria-label={t("strategies.features.recordSession")} checked={enableRecording} onCheckedChange={setEnableRecording} />
+                <Switch aria-label={t("strategies.features.recordSession")} {...toggle("enable-record-session")} />
               </div>
             </div>
           </div>
@@ -348,7 +308,7 @@ function StrategyDialog({
                   <p className="text-sm font-medium">{t("strategies.security.allowConfigMod.title")}</p>
                   <p className="text-xs text-muted-foreground">{t("strategies.security.allowConfigMod.desc")}</p>
                 </div>
-                <Switch aria-label={t("strategies.security.allowConfigMod.title")} checked={allowConfigMod} onCheckedChange={setAllowConfigMod} />
+                <Switch aria-label={t("strategies.security.allowConfigMod.title")} {...toggle("allow-remote-config-modification")} />
               </div>
 
               <div className="flex items-center justify-between">
@@ -356,7 +316,7 @@ function StrategyDialog({
                   <p className="text-sm font-medium">{t("strategies.security.lockAfterSession.title")}</p>
                   <p className="text-xs text-muted-foreground">{t("strategies.security.lockAfterSession.desc")}</p>
                 </div>
-                <Switch aria-label={t("strategies.security.lockAfterSession.title")} checked={lockAfterSession} onCheckedChange={setLockAfterSession} />
+                <Switch aria-label={t("strategies.security.lockAfterSession.title")} {...toggle("lock-after-session-end")} />
               </div>
             </div>
           </div>

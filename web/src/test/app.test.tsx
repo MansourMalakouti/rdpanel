@@ -14,6 +14,7 @@ import { navigateExternal } from "@/api/auth";
 import { setUnauthorizedHandler } from "@/api/client";
 import { initI18n } from "@/i18n";
 import { loginRedirect } from "@/lib/guards";
+import * as hooks from "@/lib/hooks";
 import { createQueryClient } from "@/lib/query";
 import { ThemeProvider } from "@/lib/theme-provider";
 import * as db from "@/mocks/data";
@@ -181,11 +182,21 @@ describe("auth guard", () => {
   it("redirects to /login when the session expires mid-use", async () => {
     const router = renderApp("/devices");
     expect(await screen.findByRole("table", undefined, { timeout: 5000 })).toBeInTheDocument();
-    loginAs(null);
-    act(() => {
-      void router.navigate({ to: "/users" });
-    });
-    await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
+    // A redirect can succeed even if a component crashes during the transition.
+    const errors: ErrorEvent[] = [];
+    const record = (event: ErrorEvent) => errors.push(event);
+    window.addEventListener("error", record);
+    try {
+      loginAs(null);
+      act(() => {
+        void router.navigate({ to: "/users" });
+      });
+      await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
+      expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
+      expect(errors.map((event) => event.message)).toEqual([]);
+    } finally {
+      window.removeEventListener("error", record);
+    }
   });
 });
 
@@ -231,6 +242,45 @@ describe("devices page", () => {
     await waitFor(() => expect(router.state.location.search).toMatchObject({ q: "srv", online: false, page_size: 25 }));
     await waitFor(() => expect(seen.some((s) => s.includes("q=srv"))).toBe(true));
     server.events.removeAllListeners();
+  });
+});
+
+describe("client strategy options", () => {
+  it.each(["Edit", "Duplicate"])("%s preserves every option outside the edited control", async (action) => {
+    loginAs(1);
+    const user = userEvent.setup();
+    const options = {
+      "enable-clipboard": "Y",
+      "api-idle-heartbeat-interval-seconds": "120",
+      "future-key": "",
+      "unknown-mode": "custom",
+    };
+    const strategy = { id: 17, name: "Remote", note: "", is_default: true, device_count: 0, config_options: options };
+    const path = "/api/v1/admin/strategies";
+    const saved = vi.fn();
+    const record = async ({ request }: { request: Request }) => {
+      saved(request.method, new URL(request.url).pathname, await request.json());
+      return HttpResponse.json(strategy);
+    };
+    server.use(
+      http.get(path, () => HttpResponse.json({ items: [strategy] })),
+      http.patch(path + "/:id", record),
+      http.post(path, record),
+    );
+    renderApp("/server?tab=strategies");
+    await screen.findByText("Remote", undefined, { timeout: 5000 });
+    await user.click(screen.getByRole("button", { name: "More actions" }));
+    await user.click(await screen.findByRole("menuitem", { name: action }));
+    const dialog = within(await screen.findByRole("dialog"));
+    await user.click(dialog.getByRole("switch", { name: "Clipboard synchronization" }));
+    await user.click(dialog.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(saved).toHaveBeenCalledOnce());
+    const copy = action === "Duplicate";
+    expect(saved.mock.calls[0]).toEqual([
+      copy ? "POST" : "PATCH",
+      copy ? path : path + "/17",
+      expect.objectContaining({ config_options: { ...options, "enable-clipboard": "N" }, is_default: !copy }),
+    ]);
   });
 });
 
@@ -429,7 +479,9 @@ describe("approvals", () => {
     expect(rd).toHaveTextContent("office-pc");
   });
 
-  it("closes an open access window early", async () => {
+  it("closes an open access window before the next timer tick", async ({ onTestFinished }) => {
+    const clock = vi.spyOn(hooks, "useNow").mockReturnValue(Date.now());
+    onTestFinished(() => { clock.mockRestore(); });
     const user = userEvent.setup();
     renderApp("/approvals");
     // The pending queue may be empty after the previous test: switch to All first.
@@ -438,6 +490,7 @@ describe("approvals", () => {
     expect(card).toHaveTextContent("Window open, ends");
     await user.click(within(card).getByRole("button", { name: "Close window" }));
     await waitFor(() => expect(within(card).queryByRole("button", { name: "Close window" })).not.toBeInTheDocument());
+    expect(card).toBeInTheDocument();
     expect(card).not.toHaveTextContent("Window open, ends");
   });
 
