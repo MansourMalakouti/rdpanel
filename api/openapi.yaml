@@ -5184,7 +5184,7 @@ components:
     Locale:
       type: string
       description: >-
-        A language of the panel (ISO 639-1). The list is internal/locale/locale.go; adding a
+        Mail and OIDC use the ISO 639-1 codes in internal/locale/locale.go. Adding a
         language there, here and in both translation folders is checked by the tests.
       enum: [en, ru, de, zh, ar, es]
     EmailSettings:

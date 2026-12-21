@@ -77,9 +77,13 @@ func TestMigrateCreatesSchema(t *testing.T) {
 	if strings.Join(got, ",") != strings.Join(wantTables, ",") {
 		t.Fatalf("tables:\n got %v\nwant %v", got, wantTables)
 	}
+	latest, err := d.LatestSchemaVersion()
+	if err != nil {
+		t.Fatal(err)
+	}
 	v, err := d.SchemaVersion(context.Background())
-	if err != nil || v < 3 {
-		t.Fatalf("version %d err %v", v, err)
+	if err != nil || v != latest {
+		t.Fatalf("schema version %d, want latest embedded version %d (err %v)", v, latest, err)
 	}
 	// Idempotent.
 	res, err := d.Migrate(context.Background())
@@ -368,11 +372,14 @@ func TestMigrationsPG(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 32 {
-		t.Fatalf("expected 32 migrations in migrations_pg, got %d", len(entries))
+	// Anchor the released v0.35.15 history. Numbering alone would allow
+	// truncating both directories at the same point. New pairs may follow.
+	if _, err := fs.Stat(fsys, "00032_telegram_mfa.sql"); err != nil {
+		t.Fatalf("missing released migration: %v", err)
 	}
 
-	sqliteEntries, err := fs.ReadDir(Migrations(), ".")
+	sqlite := Migrations()
+	sqliteEntries, err := fs.ReadDir(sqlite, ".")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -391,16 +398,17 @@ func TestMigrationsPG(t *testing.T) {
 		if !strings.HasSuffix(entry.Name(), ".sql") {
 			t.Errorf("entry %q does not end with .sql", entry.Name())
 		}
-		content, err := fs.ReadFile(fsys, entry.Name())
-		if err != nil {
-			t.Errorf("failed to read %s: %v", entry.Name(), err)
-			continue
-		}
-		if len(content) == 0 {
-			t.Errorf("migration %s is empty", entry.Name())
-		}
-		if !strings.Contains(string(content), "-- +goose Up") {
-			t.Errorf("migration %s missing '-- +goose Up'", entry.Name())
+		for dialect, files := range map[string]fs.FS{"postgres": fsys, "sqlite": sqlite} {
+			content, err := fs.ReadFile(files, entry.Name())
+			if err != nil {
+				t.Errorf("%s: %v", dialect, err)
+				continue
+			}
+			_, up, hasUp := strings.Cut(string(content), "-- +goose Up")
+			up, down, hasDown := strings.Cut(up, "-- +goose Down")
+			if !hasUp || !hasDown || strings.TrimSpace(up) == "" || strings.TrimSpace(down) == "" {
+				t.Errorf("%s/%s must have nonempty goose Up and Down sections", dialect, entry.Name())
+			}
 		}
 	}
 }

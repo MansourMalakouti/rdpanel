@@ -30,8 +30,7 @@ go run "honnef.co/go/tools/cmd/staticcheck@${STATICCHECK_VER}" ./...
 
 STEP "5/7 web: openapi schema up to date"
 cd "$ROOT/web"
-npm run gen:api
-git diff --exit-code src/api/schema.d.ts
+./node_modules/.bin/openapi-typescript ../api/openapi.yaml | diff -u src/api/schema.d.ts -
 
 STEP "6/7 web: typecheck, lint, test, build"
 npm run typecheck
@@ -41,7 +40,6 @@ npm run build
 
 STEP "7/7 static binary build"
 cd "$ROOT"
-CGO_ENABLED=0 go build -trimpath -o /tmp/rdpanel ./cmd/rdpanel
-rm -f /tmp/rdpanel
+CGO_ENABLED=0 go build -trimpath -o /dev/null ./cmd/rdpanel
 
 printf "\n\033[1;32m✓ All local CI checks passed!\033[0m\n"

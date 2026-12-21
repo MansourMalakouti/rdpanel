@@ -29,6 +29,10 @@ export const test = base.extend<{ problems: string[] }>({
         localStorage.setItem("rdpanel-lang", "en");
         localStorage.setItem("rdpanel-theme", "light");
       });
+      // Each test has a fresh browser profile. Dismiss the first-login tour
+      // through its real button, including for accounts created by the suite.
+      const skipTour = page.getByRole("dialog").getByRole("button", { name: "Skip", exact: true });
+      await page.addLocatorHandler(skipTour, async () => { await skipTour.click(); });
       await use(problems);
       expect(problems, "console errors / 5xx responses").toEqual([]);
     },
@@ -43,7 +47,7 @@ export const toast = (page: Page, text: string | RegExp) =>
 export async function login(page: Page, username = ADMIN.username, password = ADMIN.password) {
   await page.goto("/login");
   await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 

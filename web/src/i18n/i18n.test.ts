@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import i18n, { initI18n } from "@/i18n";
-import { findLanguage, htmlDir, htmlLang, LANGUAGES, languageName, matchLanguage, SUPPORTED_LANGUAGES } from "@/i18n/languages";
+import { findLanguage, languageName, matchLanguage, SUPPORTED_LANGUAGES } from "@/i18n/languages";
 
 type Tree = { [k: string]: string | Tree };
 
@@ -22,7 +22,7 @@ function keys(tree: Tree, prefix = ""): string[] {
 
 /** Keys with plural suffixes collapsed for comparison across languages. */
 function baseKeys(tree: Tree): string[] {
-  return [...new Set(keys(tree).filter((k) => k !== "meta.dir").map((k) => k.replace(PLURAL, "")))].sort();
+  return [...new Set(keys(tree).filter((k) => k !== "meta.dir" && k !== "meta.htmlLang").map((k) => k.replace(PLURAL, "")))].sort();
 }
 
 describe("locales", () => {
@@ -61,46 +61,42 @@ describe("locales", () => {
 
 describe("language list", () => {
   it("is discovered from the locale files, English first", () => {
-    expect(SUPPORTED_LANGUAGES).toEqual(Object.keys(resources).sort((a, b) => (a === "en" ? -1 : b === "en" ? 1 : a.localeCompare(b))));
-    expect(SUPPORTED_LANGUAGES[0]).toBe("en");
-    expect(SUPPORTED_LANGUAGES).toEqual(expect.arrayContaining(["en", "ru", "de", "es", "zh"]));
+    const codes = Object.keys(resources);
+    expect(SUPPORTED_LANGUAGES).toEqual(["en", ...codes.filter((code) => code !== "en").sort((a, b) => a.localeCompare(b))]);
+    expect(new Set(codes.map((code) => code.toLowerCase())).size).toBe(codes.length);
   });
 
-  it.each(LANGUAGES.map((l) => l.code))("%s names itself and has a valid html lang", (code) => {
-    const meta = resources[code]!.translation.meta as Tree;
+  it("skips unknown preferences and defaults to English", () => {
+    expect(findLanguage("qaa-ZZ")).toBeUndefined();
+    expect(matchLanguage("qaa")).toBe("en");
+  });
+
+  it.each(Object.keys(resources))("detects and loads %s with its own translations and metadata", async (code) => {
+    const { translation } = resources[code]!;
+    const meta = translation.meta as Tree;
+    expect(new Intl.Locale(code).toString()).toBe(code);
     expect(meta.name).toBe(languageName(code));
     expect(languageName(code)).not.toBe(code);
-    expect(() => new Intl.Locale(htmlLang(code))).not.toThrow();
-  });
+    expect(["ltr", "rtl"]).toContain(meta.dir ?? "ltr");
+    expect(() => new Intl.Locale(String(meta.htmlLang ?? code))).not.toThrow();
+    expect(findLanguage(code.toUpperCase())).toBe(code);
+    expect(matchLanguage(null, "qaa-ZZ", code, "en")).toBe(code);
+    if (!code.includes("-")) {
+      expect(findLanguage(code.toUpperCase() + "-ZZ")).toBe(code);
+      expect(findLanguage(code + "_ZZ")).toBe(code);
+    }
 
-  it("maps browser tags to a file", () => {
-    expect(findLanguage("zh-CN")).toBe("zh");
-    expect(findLanguage("DE-at")).toBe("de");
-    expect(findLanguage("es-ES")).toBe("es");
-    expect(findLanguage("es-419")).toBe("es");
-    expect(findLanguage("fr")).toBeUndefined();
-    expect(matchLanguage(null, "fr-FR", "ru")).toBe("ru");
-    expect(matchLanguage("xx")).toBe("en");
-    expect(htmlLang("zh")).toBe("zh-Hans");
-    expect(htmlDir("ar")).toBe("rtl");
-    expect(htmlDir("en")).toBe("ltr");
-  });
-
-  it("loads another language on demand", async () => {
     await initI18n();
-    await i18n.changeLanguage("de");
-    expect(i18n.resolvedLanguage).toBe("de");
-    expect(i18n.t("nav.devices")).toBe((resources.de!.translation.nav as Tree).devices);
-    expect(document.documentElement.lang).toBe("de");
-    expect(document.documentElement.dir).toBe("ltr");
-    await i18n.changeLanguage("ar");
-    expect(document.documentElement.lang).toBe("ar");
-    expect(document.documentElement.dir).toBe("rtl");
-    await i18n.changeLanguage("zh");
-    expect(document.documentElement.lang).toBe("zh-Hans");
-    expect(document.documentElement.dir).toBe("ltr");
-    await i18n.changeLanguage("en");
-    expect(i18n.t("nav.devices")).toBe("Devices");
+    try {
+      await i18n.changeLanguage(code);
+      expect(i18n.resolvedLanguage).toBe(code);
+      expect(i18n.getResourceBundle(code, "translation")).toEqual(translation);
+      expect(i18n.t("nav.devices")).toBe((translation.nav as Tree).devices);
+      expect(document.documentElement.lang).toBe(meta.htmlLang ?? code);
+      expect(document.documentElement.dir).toBe(meta.dir ?? "ltr");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });
 
@@ -116,12 +112,14 @@ describe("translation keys used in the code", () => {
 
   it("every literal key exists in en", () => {
     const missing: string[] = [];
+    let checked = 0;
     for (const [file, src] of Object.entries(sources)) {
       for (const m of src.matchAll(/\bt\(\s*"([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)"/g)) {
+        checked++;
         if (m[1] && !known.has(m[1])) missing.push(`${m[1]} (${file})`);
       }
     }
-    expect(Object.keys(sources).length).toBeGreaterThan(50);
+    expect(checked).toBeGreaterThan(0);
     expect(missing).toEqual([]);
   });
 });

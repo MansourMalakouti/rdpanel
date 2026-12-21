@@ -122,6 +122,20 @@ export async function mountApiDocs(createRef: ApiReferenceFactory, doc: Document
   const isDark = doc.documentElement.classList.contains("dark");
   return createRef(root, {
     content: relaxCsrfParam(spec, s.csrfAuto),
+    localization: {
+      locale: lang === "zh" ? "zh-CN" : lang,
+      direction: htmlDir(lang),
+      // Use the panel's labels even for languages without a built-in Scalar dictionary.
+      translations: {
+        authentication: { title: s.controls.authorize, required: s.controls.authorize },
+        operation: { test: s.controls.tryOut, testRequest: s.controls.tryOut },
+        apiClient: {
+          addressBar: { send: s.controls.execute, sendRequest: s.controls.execute },
+          header: { closeClient: s.controls.cancel },
+          responseLoadingOverlay: { cancel: s.controls.cancel },
+        },
+      },
+    },
     theme: "default",
     darkMode: isDark,
     withDefaultFonts: false,

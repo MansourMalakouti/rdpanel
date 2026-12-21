@@ -19,11 +19,12 @@ func TestMatch(t *testing.T) {
 		"de-AT,de;q=0.9":               "de",
 		"en;q=0.8,de;q=0.9":            "de", // q decides, not the order
 		"en;q=0.8,zh;q=0.9":            "zh",
-		"fr-FR,fr;q=0.9,ru;q=0.5":      "ru", // unsupported ones are skipped
-		"fr,pt":                        "en",
+		"qaa-ZZ,qaa;q=0.9,ru;q=0.5":    "ru", // unsupported ones are skipped
+		"qaa,qab":                      "en",
 		"de;q=0,ru;q=0.1":              "ru", // q=0 means "not this one"
 		"ru;q=0.5, de;q=0.5":           "ru", // a tie goes to the first listed
 		"*":                            "en",
+		"ru;q=1.1,de":                  "de", // out-of-range weights are invalid
 		"ru;q=abc,de":                  "de", // a broken q drops that entry only
 		"  DE-de ":                     "de",
 		"dex":                          "en", // a prefix is not a language
@@ -38,15 +39,29 @@ func TestMatch(t *testing.T) {
 	}
 }
 
-func TestNormalizeValidFor(t *testing.T) {
-	if Normalize("RU-ru") != "ru" || Normalize("de_AT") != "de" || Normalize("zh-CN") != "zh" || Normalize("fr") != "" || Normalize("") != "" {
-		t.Fatal("Normalize")
+func TestServerLanguageContract(t *testing.T) {
+	for _, code := range Supported() {
+		t.Run(code, func(t *testing.T) {
+			if !Valid(code) || Valid(strings.ToUpper(code)) || Valid(code+"-ZZ") {
+				t.Fatal("API must accept only the exact code")
+			}
+			for _, tag := range []string{code, strings.ToUpper(code) + "-ZZ", code + "_ZZ"} {
+				if Normalize(tag) != code || For(tag) != catalog[code] {
+					t.Errorf("wrong catalogue for %q", tag)
+				}
+				if got := Match("qaa, " + tag + ";q=0.7"); got != code {
+					t.Errorf("Match(%q) = %q", tag, got)
+				}
+			}
+		})
 	}
-	if !Valid("de") || !Valid("zh") || Valid("DE") || Valid("de-DE") || Valid("") {
-		t.Fatal("Valid takes exact codes only")
-	}
-	if For("ru-RU").OIDC.Title != catalog["ru"].OIDC.Title || For("zh-CN").OIDC.Title != catalog["zh"].OIDC.Title || For("xx") != catalog[Default] {
-		t.Fatal("For")
+}
+
+func TestFallback(t *testing.T) {
+	for _, tag := range []string{"", "qaa", "qaa-ZZ"} {
+		if Valid(tag) || Normalize(tag) != "" || For(tag) != catalog[Default] {
+			t.Errorf("expected fallback for %q", tag)
+		}
 	}
 	if Supported()[0] != Default {
 		t.Fatal("Default must come first")
@@ -163,17 +178,15 @@ func TestOpenAPILocaleEnum(t *testing.T) {
 	sameSet(t, "the Locale enum of api/openapi.yaml", s.Enum)
 }
 
-// The web UI has a translation for every language and none extra.
+// Email settings display names from the UI catalogues. UI-only translations
+// are independent of mail and OIDC and need no server registration.
 func TestWebLocales(t *testing.T) {
-	paths, err := filepath.Glob(filepath.Join("..", "..", "web", "src", "i18n", "locales", "*.json"))
-	if err != nil {
-		t.Fatal(err)
+	for _, code := range Supported() {
+		path := filepath.Join("..", "..", "web", "src", "i18n", "locales", code+".json")
+		if _, err := os.Stat(path); err != nil {
+			t.Errorf("missing UI translation for server locale %q: %v", code, err)
+		}
 	}
-	var have []string
-	for _, p := range paths {
-		have = append(have, strings.TrimSuffix(filepath.Base(p), ".json"))
-	}
-	sameSet(t, "web/src/i18n/locales", have)
 }
 
 func sameSet(t *testing.T, where string, have []string) {

@@ -31,6 +31,7 @@ test("TOTP enrolment and MFA login", async ({ page }) => {
   await login(page, name, USER_PASSWORD);
   await expect(page).not.toHaveURL(/\/login/);
   await page.goto("/my/profile");
+  await page.getByRole("tab", { name: "Security", exact: true }).click();
   const enroll = page.waitForResponse((r) => r.url().endsWith("/me/security/totp/enroll") && r.ok());
   await page.getByRole("button", { name: "Set up 2FA" }).click();
   const { secret } = (await (await enroll).json()) as { secret: string };
@@ -116,10 +117,10 @@ test("users: create, reset password, delete", async ({ page }) => {
   const uname = `e2e.${RUN}`;
   await dialog.getByLabel("Username").fill(uname);
   await dialog.getByLabel("Display name").fill("E2E User");
-  await dialog.getByLabel("Password").fill("short");
+  await dialog.getByLabel("Password", { exact: true }).fill("short");
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(dialog.getByText("At least 8 characters")).toBeVisible();
-  await dialog.getByLabel("Password").fill("e2e-user-password");
+  await dialog.getByLabel("Password", { exact: true }).fill("e2e-user-password");
   await dialog.getByRole("button", { name: "Create" }).click();
   await toast(page, `User ${uname} created`);
   const drawer = page.getByRole("dialog");
@@ -212,7 +213,7 @@ test("settings: save and read-only configuration", async ({ page }) => {
   await page.goto("/settings");
   await expect(page.getByText("set via RDPANEL_PUBLIC_URL")).toBeVisible();
   await page.getByRole("tab", { name: "Branding" }).click();
-  await page.getByLabel("Title").fill(`E2E Panel ${RUN}`);
+  await page.getByLabel("Title", { exact: true }).fill(`E2E Panel ${RUN}`);
   await page.getByRole("tab", { name: "Security" }).click();
   await expect(page.getByText("3 free attempts", { exact: false })).toBeVisible();
   const idle = page.getByLabel("Panel session idle timeout");

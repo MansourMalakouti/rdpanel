@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from "node:fs";
+
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -206,6 +208,7 @@ test("audit, server, settings, profile", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Smoke Panel" }).first()).toBeVisible();
 
   await page.goto("/my/profile");
+  await page.getByRole("tab", { name: "Security", exact: true }).click();
   await page.getByRole("button", { name: "New recovery codes" }).click();
   await page.getByLabel("Authentication code or recovery code").fill("123456");
   await page.getByRole("dialog").getByRole("button", { name: "New recovery codes" }).click();
@@ -271,26 +274,51 @@ test("2FA enrolment, language and logout", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+// Exercise every shipped chunk through the real menu. Reading the JSON here
+// keeps expected labels independent of the application's fallback behaviour.
+const locales = new URL("../src/i18n/locales/", import.meta.url);
+for (const file of readdirSync(locales).filter((name) => name.endsWith(".json") && name !== "en.json")) {
+  const code = file.slice(0, -5);
+  const { meta, nav, language } = JSON.parse(readFileSync(new URL(file, locales), "utf8"));
+  test.describe("Language menu " + code, () => {
+    test.use({ locale: code });
+
+    test("detects the browser language and persists manual choices", async ({ page }) => {
+      const errors = watchErrors(page);
+      await start(page, "1", null);
+      await page.goto("/devices");
+      const heading = page.getByRole("heading", { name: nav.devices, exact: true });
+      await expect(heading).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("lang", meta.htmlLang ?? code);
+      await expect(page.locator("html")).toHaveAttribute("dir", meta.dir ?? "ltr");
+
+      await page.getByRole("button", { name: language.label, exact: true }).click();
+      await page.getByRole("menuitemradio", { name: "English", exact: true }).click();
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      await page.reload();
+      await expect(page.getByRole("heading", { name: "Devices", exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Language", exact: true }).click();
+      await page.getByRole("menuitemradio", { name: meta.name, exact: true }).click();
+      await expect(heading).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("dir", meta.dir ?? "ltr");
+      await page.reload();
+      await expect(heading).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("lang", meta.htmlLang ?? code);
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
 test.describe("Simplified Chinese", () => {
   test.use({ locale: "zh-CN" });
 
-  test("detects the browser language and keeps the selected language after reload", async ({ page }) => {
+  test("detects zh-CN and renders a selected row count", async ({ page }) => {
     await start(page, "1", null);
     await page.goto("/devices");
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
     await expect(page.getByRole("heading", { name: "设备", exact: true })).toBeVisible();
     await page.getByRole("checkbox", { name: "选择行" }).first().check();
     await expect(page.getByText("已选 1 项")).toBeVisible();
-
-    await page.getByRole("button", { name: "语言" }).click();
-    await page.getByRole("menuitemradio", { name: "English" }).click();
-    await page.reload();
-    await expect(page.getByRole("heading", { name: "Devices", exact: true })).toBeVisible();
-
-    await page.getByRole("button", { name: "Language" }).click();
-    await page.getByRole("menuitemradio", { name: "简体中文" }).click();
-    await page.reload();
-    await expect(page.getByRole("heading", { name: "设备", exact: true })).toBeVisible();
   });
 
   test("localizes client strategies and embedded connection settings", async ({ page }) => {
@@ -321,35 +349,25 @@ test.describe("Simplified Chinese", () => {
     );
     await page.goto("/api-docs.html");
     await expect(page.getByRole("button", { name: "授权", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "GET /status", exact: true }).click();
-    await page.getByRole("button", { name: "试用", exact: true }).click();
+    const tryRequest = page.getByRole("button", { name: /^试用 \(get \/status\)$/i });
+    await tryRequest.click();
     await expect(page.getByRole("button", { name: "执行", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "取消", exact: true }).click();
-    await expect(page.getByRole("button", { name: "试用", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "执行", exact: true })).toBeHidden();
+    await expect(tryRequest).toBeVisible();
   });
 });
 
 test.describe("Spanish", () => {
   test.use({ locale: "es-ES" });
 
-  test("detects es-ES, pluralises and keeps the selected language after reload", async ({ page }) => {
+  test("detects es-ES and pluralises the selection count", async ({ page }) => {
     await start(page, "1", null);
     await page.goto("/devices");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await expect(page.getByRole("heading", { name: "Dispositivos", exact: true })).toBeVisible();
     await page.getByRole("checkbox", { name: "Seleccionar fila" }).first().check();
     await expect(page.getByText("1 seleccionado", { exact: true })).toBeVisible();
-
-    await page.getByRole("button", { name: "Idioma" }).click();
-    await page.getByRole("menuitemradio", { name: "English" }).click();
-    await page.reload();
-    await expect(page.getByRole("heading", { name: "Devices", exact: true })).toBeVisible();
-
-    await page.getByRole("button", { name: "Language" }).click();
-    await page.getByRole("menuitemradio", { name: "Español" }).click();
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("lang", "es");
-    await expect(page.getByRole("heading", { name: "Dispositivos", exact: true })).toBeVisible();
   });
 });
 
@@ -364,6 +382,7 @@ test("passkeys: add on profile, usernameless sign-in, second factor, admin revok
   });
 
   await page.goto("/my/profile");
+  await page.getByRole("tab", { name: "Security", exact: true }).click();
   await expect(page.getByText("YubiKey 5C")).toBeVisible();
   await page.getByRole("button", { name: "Add a passkey" }).click();
   let dialog = page.getByRole("dialog");
@@ -394,7 +413,7 @@ test("passkeys: add on profile, usernameless sign-in, second factor, admin revok
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("menuitem", { name: "Log out" }).click();
   await page.getByLabel("Username").fill("admin");
-  await page.getByLabel("Password").fill("admin");
+  await page.getByLabel("Password", { exact: true }).fill("admin");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Two-factor authentication")).toBeVisible();
   await page.getByRole("button", { name: "Use a passkey instead" }).click();

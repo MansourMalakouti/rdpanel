@@ -87,7 +87,7 @@ func TestSendErrors(t *testing.T) {
 }
 
 func TestRenderTemplates(t *testing.T) {
-	for _, loc := range append(locale.Supported(), "", "fr", "ru-RU", "zh-CN") {
+	for _, loc := range append(locale.Supported(), "", "qaa", "ru-RU", "zh-CN") {
 		for _, k := range []mail.Kind{mail.KindTest, mail.KindVerifyEmail, mail.KindLoginCode, mail.KindPasswordReset} {
 			m, err := mail.Render(k, loc, mail.Data{Title: "T<x>", Username: "u", Code: "000111", Link: "https://p.example/reset-password?token=a&b", Minutes: 30})
 			if err != nil {

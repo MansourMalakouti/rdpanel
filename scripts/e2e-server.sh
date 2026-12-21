@@ -54,7 +54,11 @@ if [ -n "${HBB_BIN:-}" ]; then
 			docker run -d --rm --name "rdpanel-e2e-$d" --network host --user "$(id -u):$(id -g)" \
 				-v "$HBB_BIN:/hbb:ro" -v "$STATE/hbb:/data" -w /data "$HBB_IMAGE" "/hbb/$d" "${args[@]}" >/dev/null
 		else
-			(cd "$STATE/hbb" && nohup "$HBB_BIN/$d" "${args[@]}" >"$STATE/$d.log" 2>&1 & echo $! >"$STATE/$d.pid")
+			(
+				cd "$STATE/hbb"
+				nohup "$HBB_BIN/$d" "${args[@]}" >"$STATE/$d.log" 2>&1 &
+				echo $! >"$STATE/$d.pid"
+			)
 		fi
 	done
 	for _ in $(seq 1 50); do [ -s "$STATE/hbb/id_ed25519.pub" ] && break; sleep 0.2; done

@@ -3706,7 +3706,7 @@ export interface components {
         /** @enum {string} */
         EmailEncryption: "none" | "starttls" | "tls";
         /**
-         * @description A language of the panel (ISO 639-1). The list is internal/locale/locale.go; adding a language there, here and in both translation folders is checked by the tests.
+         * @description Mail and OIDC use the ISO 639-1 codes in internal/locale/locale.go. Adding a language there, here and in both translation folders is checked by the tests.
          * @enum {string}
          */
         Locale: "en" | "ru" | "de" | "zh" | "ar" | "es";

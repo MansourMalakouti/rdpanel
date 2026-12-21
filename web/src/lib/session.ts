@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { useRef } from "react";
+import { useRouteContext } from "@tanstack/react-router";
 
 import { auth, meQueryKey, type Me } from "@/api/auth";
 
@@ -13,12 +13,10 @@ export const meQuery = queryOptions({
 /** The authenticated user. Only call below the auth guard (the query is pre-loaded). */
 export function useMe(): Me {
   const { data } = useQuery(meQuery);
-  // Keep the last known user while the shell unmounts after logout/expiry
-  // (the cache is cleared before navigating to /login).
-  const last = useRef<Me | undefined>(data);
-  if (data) last.current = data;
-  if (!last.current) throw new Error("useMe used outside the authenticated area");
-  return last.current;
+  // A lazy child may mount after logout clears the cache but before the
+  // authenticated route unmounts. Its guard still owns the session snapshot.
+  const guarded = useRouteContext({ from: "/app", select: (context) => context.me });
+  return data ?? guarded;
 }
 
 export function useIsAdmin(): boolean {

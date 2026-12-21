@@ -81,10 +81,13 @@ Nothing else to register: the language menu, browser-language detection (`fr-CA`
 (same keys, plural forms, variables, no empty strings). Each language is its own chunk,
 loaded only when someone picks it.
 
-Server-side texts are separate and optional: e-mails (`internal/mail/templates.go`; also
-add the code to the e-mail locale enums in `api/openapi.yaml` and to `EMAIL_LANGUAGES` in
-`web/src/i18n/languages.ts`; tests catch a mismatch) and the client sign-in pages
-(`pageLangs` in `internal/oidc/page.go`). Without them those fall back to English.
+Server-side translations are optional. To also support e-mails and OIDC sign-in
+pages, add an `internal/locale/messages/<code>.json` catalogue, register the code
+in `internal/locale/locale.go`, the `Locale` enum in `api/openapi.yaml` and
+`EMAIL_LANGUAGES` in `web/src/i18n/languages.ts`, then run `make gen`.
+Each server language needs a UI file for the e-mail language menu. UI-only
+languages leave e-mail preferences unchanged. OIDC picks the first available
+language by browser preference, falling back to English.
 
 ## Commits and pull requests
 

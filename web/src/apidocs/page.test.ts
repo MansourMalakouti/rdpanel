@@ -18,7 +18,7 @@ afterEach(() => {
 
 describe("api docs page", () => {
   it("keeps Scalar out of the SPA bundle (only the api-docs entry imports it)", () => {
-    expect(Object.keys(sources).length).toBeGreaterThan(20);
+    expect(sources["/src/main.tsx"]).toBeDefined();
     const offenders = Object.entries(sources)
       .filter(([, src]) => src.includes("@scalar/api-reference") || src.includes("swagger-ui"))
       .map(([p]) => p);
@@ -89,11 +89,30 @@ describe("api docs page", () => {
     expect(docsLanguage(null, "de")).toBe("de");
     expect(docsLanguage(null, "de-DE")).toBe("de");
     expect(docsLanguage("de", "ru-RU")).toBe("de");
-    expect(docsLanguage(null, "fr-FR")).toBe("en");
+    expect(docsLanguage(null, "qaa-ZZ")).toBe("en");
   });
 
-  it("has strings for every panel language", () => {
-    for (const code of SUPPORTED_LANGUAGES) expect(docsStrings(code).title, code).toBeTruthy();
+  const files = import.meta.glob("../i18n/locales/*.json", { eager: true, import: "apiDocs" });
+  it.each(SUPPORTED_LANGUAGES)("passes the %s request controls to Scalar", async (code) => {
+    expect(docsLanguage(null, code)).toBe(code);
+    const strings = docsStrings(code);
+    expect(strings).toEqual(files["../i18n/locales/" + code + ".json"]);
+    document.body.innerHTML = '<main id="apidocs-root"></main>';
+    localStorage.setItem("rdpanel-lang", code);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}")));
+    const createRef = vi.fn();
+    await mountApiDocs(createRef);
+    expect(createRef.mock.calls[0]?.[1].localization).toMatchObject({
+      locale: code === "zh" ? "zh-CN" : code,
+      translations: {
+        authentication: { title: strings.controls.authorize },
+        operation: { testRequest: strings.controls.tryOut },
+        apiClient: { addressBar: { send: strings.controls.execute }, header: { closeClient: strings.controls.cancel } },
+      },
+    });
+  });
+
+  it("falls back to English only for unknown languages", () => {
     expect(docsStrings("ru").title).not.toBe(docsStrings("en").title);
     expect(docsStrings("xx")).toEqual(docsStrings("en"));
   });

@@ -31,7 +31,7 @@ func TestResultPage(t *testing.T) {
 			[]string{"登录失败", "登录链接已过期"}, []string{errExpired.Msg}},
 		{"failure de", "de", &flowError{"example", "nope"}, 400,
 			[]string{`lang="de"`, "Anmeldung fehlgeschlagen", "nope"}, nil},
-		{"unsupported language falls back to en", "fr-FR,fr;q=0.9", nil, 200,
+		{"unsupported language falls back to en", "qaa-ZZ,qaa;q=0.9", nil, 200,
 			[]string{`lang="en"`, "Signed in"}, nil},
 		{"failure escapes message", "en", &flowError{"example", `<img src=x onerror=alert(1)>`}, 400,
 			[]string{"Sign-in failed", "&lt;img src=x onerror=alert(1)&gt;"}, []string{"<img"}},

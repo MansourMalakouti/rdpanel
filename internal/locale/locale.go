@@ -1,16 +1,10 @@
-// Package locale is the one list of languages RD Panel speaks and the
-// server-side texts in each of them: e-mails and the OIDC result and
-// confirmation pages.
-//
-// Adding a language takes its code here, messages/<code>.json next to this
-// file, web/src/i18n/locales/<code>.json and the Locale enum in
-// api/openapi.yaml. The tests of this package fail until all four agree, so
-// nothing is half added.
+// Package locale handles server-side languages for mail and OIDC pages.
+// Each has a messages/<code>.json catalogue, a Locale entry in the OpenAPI
+// contract and a UI translation. The UI can also ship languages on its own.
 package locale
 
 import (
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 )
@@ -46,11 +40,7 @@ func Normalize(tag string) string {
 // Accept-Language header ("de-AT,de;q=0.9,en;q=0.8"), honouring the q values,
 // and returns Default when it lists none of them.
 func Match(acceptLanguage string) string {
-	type pref struct {
-		code string
-		q    float64
-	}
-	var prefs []pref
+	best, weight := Default, 0.0
 	for _, part := range strings.Split(acceptLanguage, ",") {
 		tag, params, _ := strings.Cut(part, ";")
 		q := 1.0
@@ -61,14 +51,12 @@ func Match(acceptLanguage string) string {
 			}
 			q = f
 		}
-		if code := Normalize(tag); code != "" && q > 0 {
-			prefs = append(prefs, pref{code, q})
+		// Strict comparison keeps the first choice on ties and skips q=0.
+		if q > weight && q <= 1 {
+			if code := Normalize(tag); code != "" {
+				best, weight = code, q
+			}
 		}
 	}
-	// Stable: of equal weight the one listed first wins, as browsers intend.
-	sort.SliceStable(prefs, func(i, j int) bool { return prefs[i].q > prefs[j].q })
-	if len(prefs) == 0 {
-		return Default
-	}
-	return prefs[0].code
+	return best
 }
