@@ -28,8 +28,9 @@ import (
 	"github.com/bropines/rdpanel/internal/web"
 )
 
-// shutdownTimeout bounds graceful shutdown of in-flight requests.
-const shutdownTimeout = 15 * time.Second
+// s6 kills the panel after 7s. Leave time to stop workers and close SQLite
+// even if a client stalls while sending its request body.
+const shutdownTimeout = 4 * time.Second
 
 // Handler builds the root HTTP handler:
 //
@@ -264,6 +265,10 @@ func (a *App) ServeListener(ctx context.Context, ln net.Listener) error {
 	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
 	defer cancel()
 	err := srv.Shutdown(shutdownCtx)
+	if errors.Is(err, context.DeadlineExceeded) {
+		a.Log.Warn("HTTP shutdown timed out, closing active connections")
+		err = srv.Close()
+	}
 	stopWorkers()
 	wg.Wait()
 	if err != nil {

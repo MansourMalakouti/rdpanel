@@ -110,7 +110,7 @@ func run(ctx context.Context, args []string, env config.LookupFunc, stdio Stdio)
 	}
 }
 
-func cmdServe(ctx context.Context, env config.LookupFunc, stdio Stdio) error {
+func cmdServe(ctx context.Context, env config.LookupFunc, stdio Stdio) (err error) {
 	cfg, err := config.Load(env)
 	if err != nil {
 		return err
@@ -123,7 +123,11 @@ func cmdServe(ctx context.Context, env config.LookupFunc, stdio Stdio) error {
 	if err != nil {
 		return err
 	}
-	defer a.Close()
+	defer func() {
+		if closeErr := a.Close(); closeErr != nil {
+			err = errors.Join(err, fmt.Errorf("closing database: %w", closeErr))
+		}
+	}()
 	return a.Serve(ctx)
 }
 

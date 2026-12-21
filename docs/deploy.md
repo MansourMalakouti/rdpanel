@@ -385,6 +385,31 @@ Back up the whole `/data`: stop the container, or use `sqlite3 .backup` for the 
 | `id_ed25519` | every client must be given the new public key |
 | `secret.key` | stored secrets (address-book passwords, OIDC client secrets, TOTP seeds) are unreadable |
 
+### SQLite WAL growth
+
+SQLite normally reuses `panel.db-wal`. Its default automatic checkpoint threshold
+is 1,000 pages (about 4 MiB with 4 KiB pages). Large transactions and active
+readers can temporarily increase the file size. The panel sets an 8 MiB
+retention limit when SQLite can reset the WAL. It never discards frames
+still needed by a reader. To check progress on the host,
+run the following as the database owner from the Compose directory:
+
+```sh
+sqlite3 data/panel/panel.db 'PRAGMA wal_checkpoint(PASSIVE);'
+```
+
+The last two numbers are WAL frames and checkpointed frames. If the first of
+these keeps growing while the second stays fixed across samples, check for
+long-running readers. Older builds using modernc.org/sqlite v1.39.0 can retain
+a read snapshot after a canceled request (see [#54](https://github.com/bropines/rdpanel/issues/54)).
+Upgrade and close other database clients. A clean last close normally removes the WAL.
+
+Never delete the WAL or SHM files manually. If an oversized WAL remains after
+stopping all processes using the database, back up the entire data directory,
+verify the database path and run `PRAGMA wal_checkpoint(TRUNCATE);` with
+`sqlite3` as the database owner. Check for `0|0|0` and run `PRAGMA quick_check;`
+before starting the panel again.
+
 ### PostgreSQL database (optional)
 
 By default RD Panel keeps its data in an embedded SQLite database
@@ -743,7 +768,9 @@ Background for troubleshooting and hardening; not needed for a normal install.
 <summary>Shutdown</summary>
 
 `docker stop` sends SIGTERM to s6, which stops the panel (graceful HTTP shutdown, SIGKILL
-after 7 s) and hbbs/hbbr (SIGKILL after 5 s). Shutdown usually completes in ~3 s; the
+after 7 s) and hbbs/hbbr (SIGKILL after 5 s). The panel gives HTTP requests 4 s
+to finish, then closes stalled connections so workers and the database can stop.
+Shutdown usually completes in ~3 s; the
 worst case with kill timeouts is about 8–10 s. That is well inside the compose example's
 `stop_grace_period: 20s` and Kubernetes' default `terminationGracePeriodSeconds: 30`.
 

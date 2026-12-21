@@ -93,6 +93,9 @@ func DSN(path string, busy time.Duration) string {
 	q := url.Values{}
 	q.Add("_pragma", "foreign_keys(1)")
 	q.Add("_pragma", "journal_mode(WAL)")
+	// Retain at most 8 MiB when SQLite can reset the WAL after a checkpoint.
+	// Active readers can still require more space until their snapshots end.
+	q.Add("_pragma", "journal_size_limit(8388608)")
 	q.Add("_pragma", fmt.Sprintf("busy_timeout(%d)", busy.Milliseconds()))
 	q.Add("_pragma", "synchronous(NORMAL)")
 	q.Add("_pragma", "temp_store(MEMORY)")
