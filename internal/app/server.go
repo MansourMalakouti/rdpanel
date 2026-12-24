@@ -62,6 +62,7 @@ func (a *App) Handler() http.Handler {
 		Handle("/metrics", promhttp.HandlerFor(a.Registry, promhttp.HandlerOpts{}))
 
 	var shareDeps adminapi.Deps // filled in by the /api route below
+	registerArinaNotice(r, a.Store)
 	r.Route("/api", func(api chi.Router) {
 		api.NotFound(httpx.NotFound)
 		api.MethodNotAllowed(httpx.MethodNotAllowed)

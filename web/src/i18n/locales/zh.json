@@ -31,7 +31,8 @@
     "about": "关于",
     "installClient": "安装客户端",
     "approvals": "审批",
-    "ratings": "Ratings"
+    "ratings": "Ratings",
+    "announcements": "Announcements"
   },
   "theme": {
     "toggle": "切换主题",
@@ -2553,5 +2554,20 @@
       "stars": "Score",
       "comment": "Comment"
     }
+  },
+  "announcements": {
+    "title": "Announcements",
+    "description": "Banners shown in the ArinaDesk client (3:1, e.g. 720×240, up to 2 MB). The client shows at most two and checks every minute.",
+    "image": "Picture (GIF, PNG, JPEG)",
+    "name": "Title",
+    "starts": "Show from (optional)",
+    "ends": "Show until (optional)",
+    "add": "Add banner",
+    "tooBig": "The file is larger than 2 MB",
+    "empty": "No banners yet",
+    "show": "Show",
+    "hide": "Hide",
+    "hidden": "Hidden",
+    "delete": "Delete"
   }
 }

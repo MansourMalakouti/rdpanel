@@ -3081,6 +3081,40 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/FileTransferAuditPage" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+  /arina/banners:
+    get:
+      tags: [audit]
+      operationId: listArinaBanners
+      summary: ArinaDesk banners (admin).
+      responses:
+        "200":
+          description: OK.
+    post:
+      tags: [audit]
+      operationId: createArinaBanner
+      summary: Upload a banner (admin).
+      responses:
+        "201":
+          description: OK.
+  /arina/banners/{id}:
+    patch:
+      tags: [audit]
+      operationId: updateArinaBanner
+      summary: Show or hide a banner (admin).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: OK.
+    delete:
+      tags: [audit]
+      operationId: deleteArinaBanner
+      summary: Delete a banner (admin).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: OK.
   /arina/ratings:
     get:
       tags: [audit]

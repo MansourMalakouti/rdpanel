@@ -81,6 +81,7 @@ func registerB2b(r chi.Router, d Deps, sessLoad func(http.Handler) http.Handler,
 	}
 	c.registerBooks(r)
 	c.registerAudit(r)
+	c.registerArinaBanners(r)
 	c.registerServer(r)
 	c.registerRelays(r)
 	c.registerFederation(r)
