@@ -104,6 +104,7 @@ const approvalsRoute = createRoute({ getParentRoute: admin, path: "/approvals", 
 const auditRoute = createRoute({ getParentRoute: admin, path: "/audit", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/AuditPage"), "AuditPage") });
 const ratingsRoute = createRoute({ getParentRoute: admin, path: "/ratings", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/RatingsPage"), "RatingsPage") });
 const announcementsRoute = createRoute({ getParentRoute: admin, path: "/announcements", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/AnnouncementsPage"), "AnnouncementsPage") });
+const timeReportRoute = createRoute({ getParentRoute: admin, path: "/time-report", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/TimeReportPage"), "TimeReportPage") });
 const idpRoute = createRoute({ getParentRoute: admin, path: "/identity-providers", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/IdentityProvidersPage"), "IdentityProvidersPage") });
 const serverRoute = createRoute({ getParentRoute: admin, path: "/server", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/server/ServerPage"), "ServerPage") });
 const settingsRoute = createRoute({ getParentRoute: admin, path: "/settings", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/SettingsPage"), "SettingsPage") });
@@ -133,7 +134,7 @@ const routeTree = rootRoute.addChildren([
     installRoute,
     aboutRoute,
     forbiddenRoute,
-    adminRoute.addChildren([devicesRoute, usersRoute, groupsRoute, booksRoute, aclRoute, approvalsRoute, auditRoute, ratingsRoute, announcementsRoute, idpRoute, serverRoute, settingsRoute]),
+    adminRoute.addChildren([devicesRoute, usersRoute, groupsRoute, booksRoute, aclRoute, approvalsRoute, auditRoute, ratingsRoute, announcementsRoute, timeReportRoute, idpRoute, serverRoute, settingsRoute]),
   ]),
 ]);
 

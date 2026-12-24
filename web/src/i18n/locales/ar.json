@@ -33,7 +33,8 @@
     "installClient": "تثبيت العميل",
     "approvals": "الموافقات",
     "ratings": "Ratings",
-    "announcements": "Announcements"
+    "announcements": "Announcements",
+    "timeReport": "Time report"
   },
   "theme": {
     "toggle": "تبديل السمة",
@@ -2770,5 +2771,18 @@
     "hide": "Hide",
     "hidden": "Hidden",
     "delete": "Delete"
+  },
+  "timeReport": {
+    "title": "Time report",
+    "description": "Support time of finished connections. A company is a device group.",
+    "from": "From",
+    "to": "To",
+    "csv": "Download CSV",
+    "company": "Company",
+    "technician": "Technician",
+    "sessions": "Connections",
+    "hours": "Time (h:mm)",
+    "none": "No group / unknown",
+    "empty": "No connections in this period"
   }
 }
