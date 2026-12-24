@@ -33,7 +33,8 @@
     "approvals": "Jóváhagyások",
     "ratings": "Ratings",
     "announcements": "Announcements",
-    "timeReport": "Time report"
+    "timeReport": "Time report",
+    "inventory": "Inventory"
   },
   "theme": {
     "toggle": "Téma váltása",
@@ -2623,5 +2624,19 @@
     "hours": "Time (h:mm)",
     "none": "No group / unknown",
     "empty": "No connections in this period"
+  },
+  "inventory": {
+    "title": "Inventory and health",
+    "description": "Latest report of each customer device. Devices send it every six hours.",
+    "search": "Search name, device, company or value",
+    "attention": "Needs attention only",
+    "empty": "No reports yet",
+    "columns": {
+      "host": "Computer",
+      "device": "Device",
+      "company": "Company",
+      "status": "Status",
+      "updated": "Updated"
+    }
   }
 }

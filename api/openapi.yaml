@@ -3126,6 +3126,14 @@ paths:
       responses:
         "200":
           description: OK.
+  /arina/inventory:
+    get:
+      tags: [audit]
+      operationId: listArinaInventory
+      summary: Latest health report of each device (admin).
+      responses:
+        "200":
+          description: OK.
   /arina/ratings:
     get:
       tags: [audit]

@@ -29,6 +29,7 @@ func (c *b2bCore) registerAudit(r chi.Router) {
 		r.Get("/audit/admin", c.handleAuditAdmin)
 		r.Get("/arina/ratings", c.handleArinaRatings)
 		r.Get("/arina/report", c.handleArinaReport)
+		r.Get("/arina/inventory", c.handleArinaInventory)
 	})
 }
 
