@@ -27,7 +27,17 @@ func (c *b2bCore) registerAudit(r chi.Router) {
 		r.Use(RequireAdmin)
 		r.Get("/audit/alarms", c.handleAuditAlarms)
 		r.Get("/audit/admin", c.handleAuditAdmin)
+		r.Get("/arina/ratings", c.handleArinaRatings)
 	})
+}
+
+func (c *b2bCore) handleArinaRatings(w http.ResponseWriter, r *http.Request) {
+	rows, err := c.d.Store.ArinaRatings.List(r.Context(), 500)
+	if err != nil {
+		c.fail(w, r, "list ratings", err)
+		return
+	}
+	httpx.WriteJSON(w, http.StatusOK, map[string]any{"data": rows})
 }
 
 // deviceScope returns the device restriction of the caller.

@@ -3081,6 +3081,17 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/FileTransferAuditPage" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+  /arina/ratings:
+    get:
+      tags: [audit]
+      operationId: listArinaRatings
+      summary: Newest ArinaDesk customer ratings (admin).
+      responses:
+        "200":
+          description: Up to 500 ratings.
+          content:
+            application/json:
+              schema: { type: object }
   /audit/alarms:
     get:
       tags: [audit]

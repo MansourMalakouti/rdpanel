@@ -67,6 +67,7 @@ type Store struct {
 	ServerShareLinks *ServerShareLinks
 	// Approvals are agents' requests that a person approves in the panel.
 	Approvals *Approvals
+	ArinaRatings *ArinaRatings
 	// AgentAudits is the journal agents send to the panel.
 	AgentAudits *AgentAudits
 }
@@ -120,6 +121,7 @@ func build(d *db.DB, q db.Querier, o options) *Store {
 	s.ConnectionAudits = &ConnectionAudits{q: q, now: now, newID: o.newID}
 	s.FileTransferAudits = &FileTransferAudits{q: q, now: now}
 	s.AlarmAudits = &AlarmAudits{q: q, now: now}
+	s.ArinaRatings = &ArinaRatings{q: q, now: now}
 	s.AuditNonces = &AuditNonces{q: q, now: now}
 	s.LoginEvents = &LoginEvents{q: q, now: now}
 	s.IdentityProviders = &IdentityProviders{q: q, now: now}

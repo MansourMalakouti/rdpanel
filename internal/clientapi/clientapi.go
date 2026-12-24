@@ -214,6 +214,7 @@ func Register(r chi.Router, d Deps) {
 	r.Post("/audit/alarm", h.deviceGate(h.auditAlarm))
 	r.Post("/record", h.deviceGate(h.record))
 	r.Post("/switch-grant", h.deviceGate(h.switchGrant))
+	r.Post("/arinadesk/rating", h.deviceGate(h.arinaRating))
 
 	// Controller side audit (Bearer).
 	r.Get("/audit/conn/active", h.requireUser(h.auditConnActive))
