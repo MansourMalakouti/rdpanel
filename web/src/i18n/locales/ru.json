@@ -30,7 +30,8 @@
     "closeMenu": "Закрыть меню",
     "about": "О панели",
     "installClient": "Установка клиента",
-    "approvals": "Одобрения"
+    "approvals": "Одобрения",
+    "ratings": "Ratings"
   },
   "theme": {
     "toggle": "Сменить тему",
@@ -2654,6 +2655,23 @@
       "security": "Пароль, приложение 2FA (TOTP), 2FA по почте/Telegram и passkey.",
       "connections": "Привязанные OIDC-провайдеры и вход через Telegram.",
       "tokens": "Персональные API-токены для скриптов, CLI и MCP-агентов."
+    }
+  },
+  "ratings": {
+    "title": "Ratings",
+    "description": "Customer ratings of support sessions (newest 500).",
+    "average": "Average score",
+    "total": "Ratings",
+    "low": "Low ratings (1–2)",
+    "lowOnly": "Low ratings only",
+    "search": "Search device, technician or comment",
+    "empty": "No ratings yet",
+    "columns": {
+      "time": "Time",
+      "device": "Device",
+      "technician": "Technician",
+      "stars": "Score",
+      "comment": "Comment"
     }
   }
 }

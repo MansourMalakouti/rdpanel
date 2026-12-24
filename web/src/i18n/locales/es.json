@@ -30,7 +30,8 @@
     "closeMenu": "Cerrar navegación",
     "about": "Acerca de",
     "installClient": "Instalar cliente",
-    "approvals": "Aprobaciones"
+    "approvals": "Aprobaciones",
+    "ratings": "Ratings"
   },
   "theme": {
     "toggle": "Cambiar tema",
@@ -2614,6 +2615,23 @@
       "security": "Contraseña, app TOTP, 2FA por correo o Telegram y passkeys.",
       "connections": "Proveedores OIDC vinculados e inicio de sesión con Telegram.",
       "tokens": "Tokens personales de API para scripts, CLI y agentes MCP."
+    }
+  },
+  "ratings": {
+    "title": "Ratings",
+    "description": "Customer ratings of support sessions (newest 500).",
+    "average": "Average score",
+    "total": "Ratings",
+    "low": "Low ratings (1–2)",
+    "lowOnly": "Low ratings only",
+    "search": "Search device, technician or comment",
+    "empty": "No ratings yet",
+    "columns": {
+      "time": "Time",
+      "device": "Device",
+      "technician": "Technician",
+      "stars": "Score",
+      "comment": "Comment"
     }
   }
 }

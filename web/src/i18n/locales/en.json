@@ -30,7 +30,8 @@
     "closeMenu": "Close navigation",
     "about": "About",
     "installClient": "Install client",
-    "approvals": "Approvals"
+    "approvals": "Approvals",
+    "ratings": "Ratings"
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -2574,6 +2575,23 @@
       "security": "Password, authenticator app (TOTP), e-mail 2FA, Telegram 2FA, and passkeys.",
       "connections": "Linked OIDC identity providers and Telegram sign-in.",
       "tokens": "Personal API tokens for scripts, CLI tools, and MCP agents."
+    }
+  },
+  "ratings": {
+    "title": "Ratings",
+    "description": "Customer ratings of support sessions (newest 500).",
+    "average": "Average score",
+    "total": "Ratings",
+    "low": "Low ratings (1–2)",
+    "lowOnly": "Low ratings only",
+    "search": "Search device, technician or comment",
+    "empty": "No ratings yet",
+    "columns": {
+      "time": "Time",
+      "device": "Device",
+      "technician": "Technician",
+      "stars": "Score",
+      "comment": "Comment"
     }
   }
 }

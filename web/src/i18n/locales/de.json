@@ -30,7 +30,8 @@
     "closeMenu": "Navigation schließen",
     "about": "Info",
     "installClient": "Client installieren",
-    "approvals": "Freigaben"
+    "approvals": "Freigaben",
+    "ratings": "Ratings"
   },
   "theme": {
     "toggle": "Design wechseln",
@@ -2574,6 +2575,23 @@
       "security": "Passwort, Authenticator-App (TOTP), E-Mail-/Telegram-2FA und Passkeys.",
       "connections": "Verknüpfte OIDC-Anbieter und Telegram-Anmeldung.",
       "tokens": "Persönliche API-Tokens für Skripte, CLI und MCP-Agenten."
+    }
+  },
+  "ratings": {
+    "title": "Ratings",
+    "description": "Customer ratings of support sessions (newest 500).",
+    "average": "Average score",
+    "total": "Ratings",
+    "low": "Low ratings (1–2)",
+    "lowOnly": "Low ratings only",
+    "search": "Search device, technician or comment",
+    "empty": "No ratings yet",
+    "columns": {
+      "time": "Time",
+      "device": "Device",
+      "technician": "Technician",
+      "stars": "Score",
+      "comment": "Comment"
     }
   }
 }

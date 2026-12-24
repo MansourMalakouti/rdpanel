@@ -31,7 +31,8 @@
     "closeMenu": "إغلاق التنقل",
     "about": "حول",
     "installClient": "تثبيت العميل",
-    "approvals": "الموافقات"
+    "approvals": "الموافقات",
+    "ratings": "Ratings"
   },
   "theme": {
     "toggle": "تبديل السمة",
@@ -2735,6 +2736,23 @@
       "security": "كلمة المرور، تطبيق المصادقة (TOTP)، التحقق عبر البريد أو تيليغرام، ومفاتيح المرور.",
       "connections": "مزودو OIDC المرتبطون وتسجيل الدخول عبر تيليغرام.",
       "tokens": "رموز API شخصية للسكربتات وأدوات CLI ووكلاء MCP."
+    }
+  },
+  "ratings": {
+    "title": "Ratings",
+    "description": "Customer ratings of support sessions (newest 500).",
+    "average": "Average score",
+    "total": "Ratings",
+    "low": "Low ratings (1–2)",
+    "lowOnly": "Low ratings only",
+    "search": "Search device, technician or comment",
+    "empty": "No ratings yet",
+    "columns": {
+      "time": "Time",
+      "device": "Device",
+      "technician": "Technician",
+      "stars": "Score",
+      "comment": "Comment"
     }
   }
 }
