@@ -3169,6 +3169,14 @@ paths:
       responses:
         "204":
           description: OK.
+  /arina/software:
+    get:
+      tags: [audit]
+      operationId: listArinaSoftware
+      summary: Installed software and recent changes (admin).
+      responses:
+        "200":
+          description: OK.
   /arina/ratings:
     get:
       tags: [audit]

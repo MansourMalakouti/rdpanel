@@ -36,7 +36,8 @@
     "timeReport": "Time report",
     "inventory": "Inventory",
     "monthlyReport": "Monthly report",
-    "updates": "Client updates"
+    "updates": "Client updates",
+    "software": "Software"
   },
   "theme": {
     "toggle": "切换主题",
@@ -2617,5 +2618,27 @@
     "metadata": "rustdesk-update.json",
     "signature": "rustdesk-update.json.sig",
     "publish": "Publish"
+  },
+  "software": {
+    "title": "Software",
+    "description": "Programs installed on customer devices, reported daily.",
+    "empty": "No reports yet",
+    "search": "Search software, publisher or version",
+    "allCompanies": "All companies",
+    "remote": "Remote-control tools only",
+    "showChanges": "Recent changes",
+    "showAll": "All software",
+    "csv": "Download CSV",
+    "installed": "Installed",
+    "removed": "Removed",
+    "columns": {
+      "name": "Software",
+      "publisher": "Publisher",
+      "versions": "Versions",
+      "devices": "Devices",
+      "time": "Time",
+      "computer": "Computer",
+      "change": "Change"
+    }
   }
 }
