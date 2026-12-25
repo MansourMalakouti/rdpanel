@@ -3141,7 +3141,7 @@ paths:
       summary: Newest ArinaDesk customer ratings (admin).
       responses:
         "200":
-          description: Up to 500 ratings.
+          description: Up to 5000 ratings.
           content:
             application/json:
               schema: { type: object }

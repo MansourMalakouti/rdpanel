@@ -15,6 +15,7 @@ type ArinaRatings struct {
 
 // ArinaRating is a rating joined with its connection.
 type ArinaRating struct {
+	Company        string    `json:"company"`
 	DeviceID       string    `json:"device_id"`
 	ControllerID   string    `json:"technician_id"`
 	ControllerName string    `json:"technician_name"`
@@ -44,8 +45,10 @@ func (r *ArinaRatings) Rate(ctx context.Context, deviceID, peerID string, minDur
 // List returns the newest ratings.
 func (r *ArinaRatings) List(ctx context.Context, limit int) ([]ArinaRating, error) {
 	rows, err := r.q.QueryContext(ctx, `SELECT c.device_rustdesk_id, c.controller_rustdesk_id, c.controller_name,
-		x.stars, x.reasons, x.comment, x.created_at
+		x.stars, x.reasons, x.comment, x.created_at, COALESCE(g.name, '')
 		FROM arina_ratings x JOIN connection_audits c ON c.id = x.audit_id
+		LEFT JOIN devices d ON d.rustdesk_id = c.device_rustdesk_id
+		LEFT JOIN device_groups g ON g.id = d.device_group_id
 		ORDER BY x.created_at DESC LIMIT ?`, limit)
 	if err != nil {
 		return nil, mapErr(err)
@@ -56,7 +59,7 @@ func (r *ArinaRatings) List(ctx context.Context, limit int) ([]ArinaRating, erro
 		var a ArinaRating
 		var at int64
 		if err := rows.Scan(&a.DeviceID, &a.ControllerID, &a.ControllerName, &a.Stars, &a.Reasons,
-			&a.Comment, &at); err != nil {
+			&a.Comment, &at, &a.Company); err != nil {
 			return nil, mapErr(err)
 		}
 		a.CreatedAt = fromMs(at)

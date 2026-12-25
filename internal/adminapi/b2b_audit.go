@@ -34,7 +34,7 @@ func (c *b2bCore) registerAudit(r chi.Router) {
 }
 
 func (c *b2bCore) handleArinaRatings(w http.ResponseWriter, r *http.Request) {
-	rows, err := c.d.Store.ArinaRatings.List(r.Context(), 500)
+	rows, err := c.d.Store.ArinaRatings.List(r.Context(), 5000)
 	if err != nil {
 		c.fail(w, r, "list ratings", err)
 		return

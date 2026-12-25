@@ -34,7 +34,8 @@
     "ratings": "Ratings",
     "announcements": "Announcements",
     "timeReport": "Time report",
-    "inventory": "Inventory"
+    "inventory": "Inventory",
+    "monthlyReport": "Monthly report"
   },
   "theme": {
     "toggle": "Cambiar tema",
@@ -2678,5 +2679,12 @@
       "status": "Status",
       "updated": "Updated"
     }
+  },
+  "monthlyReport": {
+    "title": "Monthly report",
+    "description": "Persian report for a company manager. Print it or save it as PDF.",
+    "company": "Company",
+    "month": "Month",
+    "print": "Print / save PDF"
   }
 }

@@ -15,7 +15,7 @@ import {
   ShieldCheck,
   UserCog,
   Users,
-  type LucideIcon, Star, Megaphone, HeartPulse, Clock
+  type LucideIcon, Star, Megaphone, FileText, HeartPulse, Clock
 } from "lucide-react";
 
 /** One sidebar entry. `labelKey` is an i18n key; `path` doubles as the route path. */
@@ -67,6 +67,7 @@ export const NAV: NavSection[] = [
       { path: "/announcements", labelKey: "nav.announcements", icon: Megaphone },
       { path: "/time-report", labelKey: "nav.timeReport", icon: Clock },
       { path: "/inventory", labelKey: "nav.inventory", icon: HeartPulse },
+      { path: "/monthly-report", labelKey: "nav.monthlyReport", icon: FileText },
       { path: "/identity-providers", labelKey: "nav.identityProviders", icon: KeyRound },
       { path: "/server", labelKey: "nav.server", icon: Server },
       { path: "/settings", labelKey: "nav.settings", icon: Settings },

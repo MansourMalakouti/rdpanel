@@ -535,3 +535,21 @@
     backdrop-filter: blur(10px);
   }
 }
+
+/* ArinaDesk monthly report: only the report goes to the printer. */
+.arina-print {
+  display: none;
+}
+@media print {
+  body:has(> .arina-print) > :not(.arina-print) {
+    display: none !important;
+  }
+  body:has(> .arina-print) {
+    background: white;
+    color: black;
+  }
+  .arina-print {
+    display: block;
+    padding: 12mm;
+  }
+}
