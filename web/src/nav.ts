@@ -70,6 +70,7 @@ export const NAV: NavSection[] = [
       { path: "/monthly-report", labelKey: "nav.monthlyReport", icon: FileText },
       { path: "/updates", labelKey: "nav.updates", icon: Upload },
       { path: "/software", labelKey: "nav.software", icon: Package },
+      { path: "/access-grants", labelKey: "nav.access", icon: KeyRound },
       { path: "/identity-providers", labelKey: "nav.identityProviders", icon: KeyRound },
       { path: "/server", labelKey: "nav.server", icon: Server },
       { path: "/settings", labelKey: "nav.settings", icon: Settings },

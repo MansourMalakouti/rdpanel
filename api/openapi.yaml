@@ -3177,6 +3177,14 @@ paths:
       responses:
         "200":
           description: OK.
+  /arina/access:
+    get:
+      tags: [audit]
+      operationId: listArinaAccess
+      summary: Time limited access grants (admin).
+      responses:
+        "200":
+          description: OK.
   /arina/ratings:
     get:
       tags: [audit]

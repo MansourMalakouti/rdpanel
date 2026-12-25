@@ -109,6 +109,7 @@ const inventoryRoute = createRoute({ getParentRoute: admin, path: "/inventory", 
 const monthlyReportRoute = createRoute({ getParentRoute: admin, path: "/monthly-report", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/MonthlyReportPage"), "MonthlyReportPage") });
 const updatesRoute = createRoute({ getParentRoute: admin, path: "/updates", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/UpdatesPage"), "UpdatesPage") });
 const softwareRoute = createRoute({ getParentRoute: admin, path: "/software", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/SoftwarePage"), "SoftwarePage") });
+const accessRoute = createRoute({ getParentRoute: admin, path: "/access-grants", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/AccessPage"), "AccessPage") });
 const idpRoute = createRoute({ getParentRoute: admin, path: "/identity-providers", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/IdentityProvidersPage"), "IdentityProvidersPage") });
 const serverRoute = createRoute({ getParentRoute: admin, path: "/server", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/server/ServerPage"), "ServerPage") });
 const settingsRoute = createRoute({ getParentRoute: admin, path: "/settings", validateSearch: S, component: lazyRouteComponent(() => import("@/pages/SettingsPage"), "SettingsPage") });
@@ -138,7 +139,7 @@ const routeTree = rootRoute.addChildren([
     installRoute,
     aboutRoute,
     forbiddenRoute,
-    adminRoute.addChildren([devicesRoute, usersRoute, groupsRoute, booksRoute, aclRoute, approvalsRoute, auditRoute, ratingsRoute, announcementsRoute, timeReportRoute, inventoryRoute, monthlyReportRoute, updatesRoute, softwareRoute, idpRoute, serverRoute, settingsRoute]),
+    adminRoute.addChildren([devicesRoute, usersRoute, groupsRoute, booksRoute, aclRoute, approvalsRoute, auditRoute, ratingsRoute, announcementsRoute, timeReportRoute, inventoryRoute, monthlyReportRoute, updatesRoute, softwareRoute, accessRoute, idpRoute, serverRoute, settingsRoute]),
   ]),
 ]);
 

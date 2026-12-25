@@ -218,6 +218,7 @@ func Register(r chi.Router, d Deps) {
 	r.Post("/arinadesk/rating", h.deviceGate(h.arinaRating))
 	r.Post("/arinadesk/health", h.deviceGate(h.arinaHealth))
 	r.Post("/arinadesk/software", h.deviceGate(h.arinaSoftware))
+	r.Post("/arinadesk/access", h.deviceGate(h.arinaAccess))
 	r.Post("/version/latest", arinaupdate.Latest)
 
 	// Controller side audit (Bearer).

@@ -37,7 +37,8 @@
     "inventory": "Inventory",
     "monthlyReport": "Monthly report",
     "updates": "Client updates",
-    "software": "Software"
+    "software": "Software",
+    "access": "Access grants"
   },
   "theme": {
     "toggle": "切换主题",
@@ -2639,6 +2640,21 @@
       "time": "Time",
       "computer": "Computer",
       "change": "Change"
+    }
+  },
+  "access": {
+    "title": "Access grants",
+    "description": "Customers who allowed access without accept. Copy the password and connect to the device ID.",
+    "empty": "No grants yet",
+    "copy": "Copy password",
+    "revoked": "Revoked",
+    "expired": "Expired",
+    "columns": {
+      "computer": "Computer",
+      "device": "Device",
+      "granted": "Granted",
+      "until": "Until",
+      "password": "Password"
     }
   }
 }
