@@ -3185,6 +3185,14 @@ paths:
       responses:
         "200":
           description: OK.
+  /arina/notes:
+    get:
+      tags: [audit]
+      operationId: listArinaNotes
+      summary: Technician session notes (admin).
+      responses:
+        "200":
+          description: OK.
   /arina/ratings:
     get:
       tags: [audit]

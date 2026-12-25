@@ -38,7 +38,8 @@
     "monthlyReport": "Monthly report",
     "updates": "Client updates",
     "software": "Software",
-    "access": "Access grants"
+    "access": "Access grants",
+    "notes": "Session notes"
   },
   "theme": {
     "toggle": "切换主题",
@@ -2658,6 +2659,26 @@
       "granted": "Granted",
       "until": "Until",
       "password": "Password"
+    }
+  },
+  "notes": {
+    "title": "Session notes",
+    "description": "What technicians did in their connections.",
+    "empty": "No notes yet",
+    "search": "Search computer, company, technician or text",
+    "results": {
+      "done": "Solved",
+      "follow_up": "Follow up",
+      "onsite": "On-site visit"
+    },
+    "columns": {
+      "time": "Time",
+      "computer": "Computer",
+      "company": "Company",
+      "technician": "Technician",
+      "result": "Result",
+      "note": "Note",
+      "ticket": "Ticket"
     }
   }
 }

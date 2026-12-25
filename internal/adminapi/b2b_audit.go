@@ -32,6 +32,7 @@ func (c *b2bCore) registerAudit(r chi.Router) {
 		r.Get("/arina/inventory", c.handleArinaInventory)
 		r.Get("/arina/software", c.handleArinaSoftware)
 		r.Get("/arina/access", c.handleArinaAccess)
+		r.Get("/arina/notes", c.handleArinaNotes)
 		r.Get("/arina/tickets", c.handleArinaTickets)
 	})
 }
