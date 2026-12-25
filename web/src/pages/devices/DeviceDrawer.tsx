@@ -29,6 +29,7 @@ import { Skeleton, Textarea } from "@/components/ui/misc";
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { formatDuration, formatRustdeskId, userLabel } from "@/lib/format";
 import { DeviceBulkDialog } from "@/pages/devices/dialogs";
+import { DeviceSoftware } from "@/pages/devices/DeviceSoftware";
 import { DEVICE_IP_FRESHNESS_MS, formatElapsed, peerAddress, RelayPeer } from "@/pages/server/RelayPeer";
 import { markConnectIntent } from "@/pages/webclient/connectIntent";
 
@@ -340,6 +341,9 @@ export function DeviceDrawer({
   });
   const [confirm, setConfirm] = useState<"delete" | "kick" | null>(null);
   const [bookOpen, setBookOpen] = useState(false);
+  // remembered per device, so another device opens on the overview
+  const [softwareOf, setSoftwareOf] = useState<number>();
+  const software = isAdmin && softwareOf !== undefined && softwareOf === deviceId;
   const d = q.data;
 
   const del = useMutation({
@@ -400,6 +404,20 @@ export function DeviceDrawer({
             </div>
           ) : (
             <>
+              {isAdmin && (
+                <div className="flex gap-1.5">
+                  <Button size="sm" variant={software ? "outline" : "secondary"} aria-pressed={!software} onClick={() => setSoftwareOf(undefined)}>
+                    {t("software.overview")}
+                  </Button>
+                  <Button size="sm" variant={software ? "secondary" : "outline"} aria-pressed={software} onClick={() => setSoftwareOf(deviceId)}>
+                    {t("software.title")}
+                  </Button>
+                </div>
+              )}
+              {software ? (
+                <DeviceSoftware rustdeskId={d.rustdesk_id} />
+              ) : (
+                <>
               {d.not_registered && (
                 <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">
                   <div className="font-medium">{t("devices.notRegistered")}</div>
@@ -519,6 +537,8 @@ export function DeviceDrawer({
                     ))}
                   </div>
                 </section>
+              )}
+                </>
               )}
             </>
           )}

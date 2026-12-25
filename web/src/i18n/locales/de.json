@@ -2680,7 +2680,10 @@
       "time": "Time",
       "computer": "Computer",
       "change": "Change"
-    }
+    },
+    "overview": "Overview",
+    "allDevices": "All devices",
+    "none": "No software report from this device yet"
   },
   "access": {
     "title": "Access grants",

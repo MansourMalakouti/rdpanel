@@ -31,12 +31,14 @@ export function SoftwarePage() {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [company, setCompany] = useState("");
+  const [device, setDevice] = useState("");
   const [remote, setRemote] = useState(false);
   const [changesView, setChangesView] = useState(false);
   const [open, setOpen] = useState("");
   const query = useQuery({ queryKey: ["arina-software"], queryFn: () => api.request<{ data: Device[]; changes: Change[] }>("/arina/software") });
 
-  const devices = useMemo(() => (query.data?.data ?? []).filter((d) => !company || d.company === company), [query.data, company]);
+  const inCompany = useMemo(() => (query.data?.data ?? []).filter((d) => !company || d.company === company), [query.data, company]);
+  const devices = useMemo(() => inCompany.filter((d) => !device || d.device_id === device), [inCompany, device]);
   const companies = [...new Set((query.data?.data ?? []).map((d) => d.company).filter(Boolean))].sort();
   const q = search.trim().toLowerCase();
   const matches = (...values: string[]) => (!q || values.some((v) => v.toLowerCase().includes(q))) && (!remote || REMOTE_TOOLS.test(values[0] ?? ""));
@@ -92,11 +94,22 @@ export function SoftwarePage() {
         <>
           <div className="flex flex-wrap items-center gap-3">
             <Input className="max-w-xs" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("software.search")} aria-label={t("software.search")} />
-            <select className="h-9 rounded-md border bg-background px-2 text-sm" value={company} onChange={(e) => setCompany(e.target.value)} aria-label={t("software.allCompanies")}>
+            <select className="h-9 rounded-md border bg-background px-2 text-sm" value={company} onChange={(e) => {
+              setCompany(e.target.value);
+              setDevice("");
+            }} aria-label={t("software.allCompanies")}>
               <option value="">{t("software.allCompanies")}</option>
               {companies.map((c) => (
                 <option key={c} value={c}>
                   {c}
+                </option>
+              ))}
+            </select>
+            <select className="h-9 rounded-md border bg-background px-2 text-sm" value={device} onChange={(e) => setDevice(e.target.value)} aria-label={t("software.allDevices")}>
+              <option value="">{t("software.allDevices")}</option>
+              {inCompany.map((d) => (
+                <option key={d.device_id} value={d.device_id}>
+                  {d.host || d.device_id} ({d.device_id})
                 </option>
               ))}
             </select>
