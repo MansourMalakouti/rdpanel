@@ -18,6 +18,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
 	"github.com/bropines/rdpanel/internal/adminapi"
+	"github.com/bropines/rdpanel/internal/arinaupdate"
 	"github.com/bropines/rdpanel/internal/authz"
 	"github.com/bropines/rdpanel/internal/clientapi"
 	"github.com/bropines/rdpanel/internal/config"
@@ -63,6 +64,14 @@ func (a *App) Handler() http.Handler {
 
 	var shareDeps adminapi.Deps // filled in by the /api route below
 	registerArinaNotice(r, a.Store)
+	r.Get("/download", arinaupdate.Page)
+	r.Get("/download/arinadesk.exe", arinaupdate.Download)
+	r.Get("/rustdesk/rustdesk/releases/tag/{release}", func(w http.ResponseWriter, req *http.Request) {
+		http.Redirect(w, req, "/download", http.StatusFound)
+	})
+	r.Get("/rustdesk/rustdesk/releases/download/{release}/{file}", func(w http.ResponseWriter, req *http.Request) {
+		arinaupdate.File(chi.URLParam(req, "release"), chi.URLParam(req, "file"), w, req)
+	})
 	r.Route("/api", func(api chi.Router) {
 		api.NotFound(httpx.NotFound)
 		api.MethodNotAllowed(httpx.MethodNotAllowed)

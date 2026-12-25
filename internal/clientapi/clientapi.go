@@ -20,6 +20,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/prometheus/client_golang/prometheus"
 
+	"github.com/bropines/rdpanel/internal/arinaupdate"
 	"github.com/bropines/rdpanel/internal/auth"
 	"github.com/bropines/rdpanel/internal/authz"
 	"github.com/bropines/rdpanel/internal/config"
@@ -216,6 +217,7 @@ func Register(r chi.Router, d Deps) {
 	r.Post("/switch-grant", h.deviceGate(h.switchGrant))
 	r.Post("/arinadesk/rating", h.deviceGate(h.arinaRating))
 	r.Post("/arinadesk/health", h.deviceGate(h.arinaHealth))
+	r.Post("/version/latest", arinaupdate.Latest)
 
 	// Controller side audit (Bearer).
 	r.Get("/audit/conn/active", h.requireUser(h.auditConnActive))

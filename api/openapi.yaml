@@ -3134,6 +3134,41 @@ paths:
       responses:
         "200":
           description: OK.
+  /arina/tickets:
+    get:
+      tags: [audit]
+      operationId: listArinaTickets
+      summary: Zammad tickets of a company (admin).
+      parameters:
+        - { name: company, in: query, required: true, schema: { type: string } }
+        - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: OK.
+  /arina/update:
+    get:
+      tags: [audit]
+      operationId: getArinaUpdate
+      summary: Published ArinaDesk release (admin).
+      responses:
+        "200":
+          description: OK.
+    post:
+      tags: [audit]
+      operationId: publishArinaUpdate
+      summary: Publish the uploaded release (admin).
+      responses:
+        "204":
+          description: OK.
+  /arina/update/installer:
+    put:
+      tags: [audit]
+      operationId: uploadArinaInstaller
+      summary: Upload an installer (admin).
+      responses:
+        "204":
+          description: OK.
   /arina/ratings:
     get:
       tags: [audit]

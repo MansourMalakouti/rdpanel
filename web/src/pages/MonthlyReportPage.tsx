@@ -31,6 +31,15 @@ interface Check {
   level: string;
 }
 
+interface Ticket {
+  number: string;
+  title: string;
+  state: string;
+  close_at: string | null;
+}
+
+const STATES: Record<string, string> = { new: "جدید", open: "باز", closed: "بسته‌شده", "pending reminder": "در انتظار", "pending close": "در انتظار بستن" };
+
 const persian = new Intl.DateTimeFormat("en-US-u-ca-persian", { day: "numeric" });
 const monthName = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { month: "long", year: "numeric" });
 const fa = (n: number) => n.toLocaleString("fa-IR");
@@ -79,13 +88,20 @@ export function MonthlyReportPage() {
   const ratings = useQuery({ queryKey: ["arina-ratings"], queryFn: () => api.request<{ data: Rating[] }>("/arina/ratings") });
   const inventory = useQuery({ queryKey: ["arina-inventory"], queryFn: () => api.request<{ data: Device[] }>("/arina/inventory") });
 
+  const tickets = useQuery({
+    queryKey: ["arina-tickets", company, from.toISOString(), to.toISOString()],
+    enabled: !!company,
+    queryFn: () => api.request<{ configured: boolean; data: Ticket[] }>(`/arina/tickets?${new URLSearchParams({ company, from: from.toISOString(), to: to.toISOString() }).toString()}`),
+  });
+  const ticketRows = tickets.data?.data ?? [];
+
   const companies = [...new Set([...(time.data?.data ?? []), ...(inventory.data?.data ?? [])].map((r) => r.company).filter(Boolean))].sort();
   const rows = (time.data?.data ?? []).filter((r) => r.company === company);
   const scores = (ratings.data?.data ?? []).filter((r) => r.company === company && new Date(r.created_at) >= from && new Date(r.created_at) < to);
   const devices = (inventory.data?.data ?? []).filter((d) => d.company === company);
   const attention = devices.map((d) => ({ ...d, issues: issues(d.checks) })).filter((d) => d.issues.length > 0);
-  const failed = [time, ratings, inventory].find((q) => q.isError);
-  const ready = !!company && [time, ratings, inventory].every((q) => q.isSuccess);
+  const failed = [time, ratings, inventory, tickets].find((q) => q.isError);
+  const ready = !!company && [time, ratings, inventory].every((q) => q.isSuccess) && !tickets.isPending;
 
   const report = (
     <div dir="rtl" lang="fa" className="space-y-4 text-sm" style={{ fontFamily: "Vazirmatn, Tahoma, sans-serif" }}>
@@ -125,6 +141,37 @@ export function MonthlyReportPage() {
             ))}
           </tbody>
         </table>
+      )}
+      {tickets.data?.configured && (
+        <section className="space-y-2">
+          <h3 className="font-bold">
+            تیکت‌های ثبت‌شده در این ماه: {fa(ticketRows.length)}، بسته‌شده: {fa(ticketRows.filter((k) => k.close_at).length)}
+          </h3>
+          {ticketRows.length > 0 && (
+            <table className="w-full border-collapse">
+              <thead>
+                <tr>
+                  {["شماره", "عنوان", "وضعیت"].map((h) => (
+                    <th key={h} className="border px-2 py-1 text-start">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {ticketRows.map((k) => (
+                  <tr key={k.number}>
+                    <td className="border px-2 py-1">{k.number}</td>
+                    <td className="border px-2 py-1">
+                      <bdi>{k.title}</bdi>
+                    </td>
+                    <td className="border px-2 py-1">{STATES[k.state] ?? k.state}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
       )}
       <section className="space-y-2">
         <h3 className="font-bold">

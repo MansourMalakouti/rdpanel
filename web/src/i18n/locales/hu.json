@@ -35,7 +35,8 @@
     "announcements": "Announcements",
     "timeReport": "Time report",
     "inventory": "Inventory",
-    "monthlyReport": "Monthly report"
+    "monthlyReport": "Monthly report",
+    "updates": "Client updates"
   },
   "theme": {
     "toggle": "Téma váltása",
@@ -2646,5 +2647,15 @@
     "company": "Company",
     "month": "Month",
     "print": "Print / save PDF"
+  },
+  "updates": {
+    "title": "Client updates",
+    "description": "Publish a signed ArinaDesk release. Installed customer clients install it automatically.",
+    "current": "Published version",
+    "link": "Public download page",
+    "installer": "Installer (.exe)",
+    "metadata": "rustdesk-update.json",
+    "signature": "rustdesk-update.json.sig",
+    "publish": "Publish"
   }
 }

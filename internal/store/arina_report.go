@@ -38,3 +38,22 @@ func (r *ArinaRatings) TimeReport(ctx context.Context, from, to time.Time) ([]Ar
 	}
 	return out, mapErr(rows.Err())
 }
+
+// GroupDevices returns the RustDesk ids of the devices in a group.
+func (r *ArinaRatings) GroupDevices(ctx context.Context, group string) (map[string]bool, error) {
+	rows, err := r.q.QueryContext(ctx, `SELECT d.rustdesk_id FROM devices d
+		JOIN device_groups g ON g.id = d.device_group_id WHERE g.name = ?`, group)
+	if err != nil {
+		return nil, mapErr(err)
+	}
+	defer rows.Close()
+	out := map[string]bool{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, mapErr(err)
+		}
+		out[id] = true
+	}
+	return out, mapErr(rows.Err())
+}
