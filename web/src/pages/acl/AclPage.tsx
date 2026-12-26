@@ -82,7 +82,7 @@ export function AclPage() {
         actions={
           <>
             <Button variant="outline" onClick={() => setTestOpen(true)}>
-              <FlaskConical className="mr-2 h-4 w-4 text-primary" />
+              <FlaskConical className="me-2 h-4 w-4 text-primary" />
               {t("acl.testAccess")}
             </Button>
             {activeTab === "rules" && (
@@ -92,7 +92,7 @@ export function AclPage() {
                   setRuleModalOpen(true);
                 }}
               >
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="me-2 h-4 w-4" />
                 {t("acl.addRule")}
               </Button>
             )}
@@ -103,7 +103,7 @@ export function AclPage() {
                   setRoleModalOpen(true);
                 }}
               >
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="me-2 h-4 w-4" />
                 {t("acl.addRole")}
               </Button>
             )}
@@ -243,7 +243,7 @@ function RulesTab({
         description={t("acl.noRulesDescription")}
         action={
           <Button onClick={onAdd}>
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="me-2 h-4 w-4" />
             {t("acl.addRule")}
           </Button>
         }
@@ -255,7 +255,7 @@ function RulesTab({
     <div className="space-y-4">
       <div className="ui-card rounded-md border bg-card">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead className="border-b bg-muted/50 text-xs font-medium uppercase text-muted-foreground">
               <tr>
                 <th className="hidden md:table-cell px-4 py-3 text-center">{t("acl.priority")}</th>
@@ -265,7 +265,7 @@ function RulesTab({
                 <th className="px-4 py-3">{t("acl.action")}</th>
                 <th className="hidden md:table-cell px-4 py-3">{t("acl.controlRole")}</th>
                 <th className="hidden sm:table-cell px-4 py-3 text-center">{t("acl.status")}</th>
-                <th className="px-4 py-3 text-right">{t("common.actions")}</th>
+                <th className="px-4 py-3 text-end">{t("common.actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -320,12 +320,12 @@ function RulesTab({
                     <td className="hidden md:table-cell px-4 py-3">
                       {r.action === "allow" ? (
                         <Badge className="bg-emerald-600 hover:bg-emerald-700 font-semibold tracking-wide uppercase text-[10px]">
-                          <Unlock className="mr-1 h-3 w-3" />
+                          <Unlock className="me-1 h-3 w-3" />
                           {t("acl.actionAllow")}
                         </Badge>
                       ) : (
                         <Badge variant="destructive" className="font-semibold tracking-wide uppercase text-[10px]">
-                          <Lock className="mr-1 h-3 w-3" />
+                          <Lock className="me-1 h-3 w-3" />
                           {t("acl.actionDeny")}
                         </Badge>
                       )}
@@ -346,7 +346,7 @@ function RulesTab({
                         onCheckedChange={(checked) => toggleMutation.mutate({ id: r.id, enabled: checked })}
                       />
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-end">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t("common.more")}>
@@ -355,7 +355,7 @@ function RulesTab({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => onEdit(r)}>
-                            <Pencil className="mr-2 h-4 w-4" />
+                            <Pencil className="me-2 h-4 w-4" />
                             {t("common.edit")}
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
@@ -363,7 +363,7 @@ function RulesTab({
                             className="text-destructive focus:text-destructive"
                             onClick={() => setDeleteTarget(r)}
                           >
-                            <Trash2 className="mr-2 h-4 w-4" />
+                            <Trash2 className="me-2 h-4 w-4" />
                             {t("common.delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -454,7 +454,7 @@ function RolesTab({
         <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         <div className="space-y-1">
           <p className="font-medium text-foreground">{t("acl.rolesEnforcement.title")}</p>
-          <ul className="list-disc space-y-0.5 pl-4">
+          <ul className="list-disc space-y-0.5 ps-4">
             <li>{t("acl.rolesEnforcement.blocking")}</li>
             <li>{t("acl.rolesEnforcement.connTypes")}</li>
             <li>{t("acl.rolesEnforcement.version", { version: CONTROL_PERMISSIONS_MIN_VERSION })}</li>
@@ -472,7 +472,7 @@ function RolesTab({
                     {role.name}
                     {role.is_default && (
                       <Badge variant="default" className="text-[10px] uppercase font-semibold tracking-wider">
-                        <Star className="mr-1 h-3 w-3 fill-current" />
+                        <Star className="me-1 h-3 w-3 fill-current" />
                         {t("acl.default")}
                       </Badge>
                     )}
@@ -484,18 +484,18 @@ function RolesTab({
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 -mr-2 -mt-2" aria-label={t("common.more")}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 -me-2 -mt-2" aria-label={t("common.more")}>
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => onEdit(role)}>
-                      <Pencil className="mr-2 h-4 w-4" />
+                      <Pencil className="me-2 h-4 w-4" />
                       {t("common.edit")}
                     </DropdownMenuItem>
                     {!role.is_default && (
                       <DropdownMenuItem onClick={() => setDefaultMutation.mutate(role.id)}>
-                        <Star className="mr-2 h-4 w-4" />
+                        <Star className="me-2 h-4 w-4" />
                         {t("acl.makeDefault")}
                       </DropdownMenuItem>
                     )}
@@ -505,7 +505,7 @@ function RolesTab({
                       className="text-destructive focus:text-destructive"
                       onClick={() => setDeleteTarget(role)}
                     >
-                      <Trash2 className="mr-2 h-4 w-4" />
+                      <Trash2 className="me-2 h-4 w-4" />
                       {t("common.delete")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -679,7 +679,7 @@ function PolicyTab() {
               onClick={handleReset}
               disabled={!isDirty || saveMutation.isPending}
             >
-              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+              <RotateCcw className="me-1.5 h-3.5 w-3.5" />
               {t("acl.policy.resetBtn")}
             </Button>
             <Button
@@ -688,7 +688,7 @@ function PolicyTab() {
               onClick={() => testMutation.mutate()}
               disabled={testMutation.isPending || saveMutation.isPending}
             >
-              <FlaskConical className={cn("mr-1.5 h-3.5 w-3.5 text-primary", testMutation.isPending && "animate-spin")} />
+              <FlaskConical className={cn("me-1.5 h-3.5 w-3.5 text-primary", testMutation.isPending && "animate-spin")} />
               {t("acl.policy.runTestsBtn")}
             </Button>
             <Button
@@ -696,7 +696,7 @@ function PolicyTab() {
               onClick={() => saveMutation.mutate()}
               disabled={saveMutation.isPending || testMutation.isPending}
             >
-              <ShieldCheck className={cn("mr-1.5 h-3.5 w-3.5", saveMutation.isPending && "animate-spin")} />
+              <ShieldCheck className={cn("me-1.5 h-3.5 w-3.5", saveMutation.isPending && "animate-spin")} />
               {t("acl.policy.saveBtn")}
             </Button>
           </div>
@@ -812,9 +812,9 @@ function PolicyTab() {
                             )}
                           >
                             {tr.passed ? (
-                              <Check className="mr-1 h-3 w-3" />
+                              <Check className="me-1 h-3 w-3" />
                             ) : (
-                              <X className="mr-1 h-3 w-3" />
+                              <X className="me-1 h-3 w-3" />
                             )}
                             {tr.passed ? t("acl.policy.assertionPassed") : t("acl.policy.assertionFailed")}
                           </Badge>
@@ -865,9 +865,9 @@ function CapabilityBadge({
       <span className="truncate">{label}</span>
       <span className="sr-only">{allowed ? t("common.yes") : t("common.no")}</span>
       {allowed ? (
-        <Check className="ml-auto h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+        <Check className="ms-auto h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
       ) : (
-        <X className="ml-auto h-3 w-3 shrink-0" aria-hidden="true" />
+        <X className="ms-auto h-3 w-3 shrink-0" aria-hidden="true" />
       )}
     </div>
   );

@@ -110,7 +110,7 @@ export function UsersPage() {
         id: "devices",
         header: t("users.devices"),
         enableSorting: false,
-        meta: { label: t("users.devices"), className: "hidden md:table-cell text-right" } satisfies ColumnMeta,
+        meta: { label: t("users.devices"), className: "hidden md:table-cell text-end" } satisfies ColumnMeta,
         cell: ({ row: { original: u } }) => <span className="tabular-nums">{u.device_count}</span>,
       },
       {

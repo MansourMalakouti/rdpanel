@@ -368,7 +368,7 @@ export function ShareDialog({ book, open, onOpenChange }: { book: AddressBook; o
                 )}
                 <Button
                   size="sm"
-                  className="h-8 sm:ml-auto"
+                  className="h-8 sm:ms-auto"
                   disabled={grantee == null || add.isPending || (confirmBy !== "passkey" && !secret)}
                   onClick={() => add.mutate()}
                 >
@@ -486,7 +486,7 @@ function TagRow({ book, tag, canEdit }: { book: AddressBook; tag: Tag; canEdit: 
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          className="flex min-w-0 flex-1 items-center gap-2 text-start"
           onClick={() => canEdit && setExpanded((x) => !x)}
           disabled={!canEdit}
         >
@@ -673,7 +673,7 @@ export function AddFromDevicesDialog({
           <BookTagInput id="afd-tags" bookId={book.id} value={tags} onChange={setTags} />
         </Field>
         <DialogFooter className="items-center gap-2">
-          <span className="mr-auto text-sm text-muted-foreground">{t("table.selected", { count: picked.size })}</span>
+          <span className="me-auto text-sm text-muted-foreground">{t("table.selected", { count: picked.size })}</span>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>

@@ -26,15 +26,15 @@ export function ThemeToggle() {
       <DropdownMenuContent align="end">
         <DropdownMenuRadioGroup value={theme} onValueChange={(v) => setTheme(v as Theme)}>
           <DropdownMenuRadioItem value="light">
-            <Sun className="mr-2 h-4 w-4" />
+            <Sun className="me-2 h-4 w-4" />
             {t("theme.light")}
           </DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="dark">
-            <Moon className="mr-2 h-4 w-4" />
+            <Moon className="me-2 h-4 w-4" />
             {t("theme.dark")}
           </DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="system">
-            <Laptop className="mr-2 h-4 w-4" />
+            <Laptop className="me-2 h-4 w-4" />
             {t("theme.system")}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>

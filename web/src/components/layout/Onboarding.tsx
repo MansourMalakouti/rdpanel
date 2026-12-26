@@ -91,7 +91,7 @@ export function Onboarding() {
               <span key={s.id} className={cn("h-1.5 rounded-full transition-all", n === i ? "w-5 bg-primary" : "w-1.5 bg-muted-foreground/30")} />
             ))}
           </div>
-          <div className="ml-auto flex gap-2">
+          <div className="ms-auto flex gap-2">
             {i === 0 ? (
               <Button type="button" variant="ghost" size="sm" onClick={close}>
                 {t("onboarding.skip")}

@@ -187,7 +187,7 @@ export function ClientOptionsCard() {
           </div>
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5 pb-1">
-              <span className="text-xs text-muted-foreground mr-0.5">{t("server.clientOptions.presets.label")}:</span>
+              <span className="text-xs text-muted-foreground me-0.5">{t("server.clientOptions.presets.label")}:</span>
               {PRESETS.map((p) => (
                 <Button
                   key={p.id}
@@ -225,7 +225,7 @@ export function ClientOptionsCard() {
                   disabled={!iceEntries(draft.ice_servers).length || !!error || probe.isPending}
                   onClick={() => probe.mutate(draft.ice_servers)}
                 >
-                  <Activity className="size-3.5 mr-1" />
+                  <Activity className="size-3.5 me-1" />
                   {probe.isPending ? t("server.clientOptions.probe.testing") : t("server.clientOptions.probe.button")}
                 </Button>
                 <Button
@@ -236,7 +236,7 @@ export function ClientOptionsCard() {
                   disabled={fetchStun.isPending}
                   onClick={() => fetchStun.mutate()}
                 >
-                  <Sparkles className="size-3.5 mr-1 text-primary" />
+                  <Sparkles className="size-3.5 me-1 text-primary" />
                   {fetchStun.isPending ? t("server.clientOptions.fetchStun.fetching") : t("server.clientOptions.fetchStun.button")}
                 </Button>
               </div>

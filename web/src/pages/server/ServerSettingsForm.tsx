@@ -237,7 +237,7 @@ export function ServerSettingsForm() {
             · {t("server.checked")} <RelativeTime iso={state.checked_at} />
           </span>
         )}
-        <div className="ml-auto flex flex-wrap gap-2">
+        <div className="ms-auto flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => reapply.mutate()} disabled={reapply.isPending}>
             <RefreshCw className={cn(reapply.isPending && "animate-spin")} />
             {t("server.reapply")}
@@ -292,7 +292,7 @@ export function ServerSettingsForm() {
       {dirtyKeys.size > 0 && (
         <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-lg border bg-background/95 px-4 py-3 shadow-lg backdrop-blur">
           <span className="text-sm">{t("server.pendingChanges", { count: dirtyKeys.size })}</span>
-          <div className="ml-auto flex gap-2">
+          <div className="ms-auto flex gap-2">
             <Button
               variant="ghost"
               size="sm"

@@ -311,7 +311,7 @@ function ProviderCard({ p, onEdit, onDelete }: { p: IdentityProvider; onEdit: ()
           {p.callback_url ? (
             <>
               <Mono className="min-w-0 truncate text-xs">{p.callback_url}</Mono>
-              <CopyButton value={p.callback_url} className="ml-auto" />
+              <CopyButton value={p.callback_url} className="ms-auto" />
             </>
           ) : (
             <span className="text-amber-700 dark:text-amber-300">{t("idp.noPublicUrl")}</span>

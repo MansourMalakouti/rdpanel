@@ -553,3 +553,20 @@
     padding: 12mm;
   }
 }
+
+/* Persian: self-hosted Vazirmatn; technical values stay left-to-right. */
+html[lang="fa"] body {
+  font-family: "Vazirmatn Variable", ui-sans-serif, system-ui, sans-serif;
+}
+[dir="rtl"] :is(code, pre, kbd, .font-mono, input[type="password"], input[type="email"], input[type="url"]) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+[dir="rtl"] .ui-mobile-drawer {
+  left: auto;
+  right: 0;
+  animation-name: rdp-drawer-right-in;
+}
+@keyframes rdp-drawer-right-in {
+  from { transform: translateX(100%); }
+}

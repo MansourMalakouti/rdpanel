@@ -159,7 +159,7 @@ function Warning({ children }: { children: ReactNode }) {
 
 function Steps({ items }: { items: ReactNode[] }) {
   return (
-    <ol className="list-decimal space-y-1.5 pl-5 text-sm">
+    <ol className="list-decimal space-y-1.5 ps-5 text-sm">
       {items.map((s, i) => (
         <li key={i}>{s}</li>
       ))}
@@ -389,8 +389,8 @@ function ManualCard({ d }: { d: ClientDownloads }) {
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="relative">
-          <pre className="max-h-28 overflow-auto whitespace-pre-wrap break-all rounded-md border bg-muted/50 p-2.5 pr-10 font-mono text-xs">{d.config_string}</pre>
-          <CopyButton value={d.config_string} label={t("install.manual.copyConfig")} className="absolute right-2 top-2" />
+          <pre className="max-h-28 overflow-auto whitespace-pre-wrap break-all rounded-md border bg-muted/50 p-2.5 pe-10 font-mono text-xs">{d.config_string}</pre>
+          <CopyButton value={d.config_string} label={t("install.manual.copyConfig")} className="absolute end-2 top-2" />
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {rows.map(([label, value]) => (

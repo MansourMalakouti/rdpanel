@@ -154,7 +154,7 @@ function AddPeerDialog({
               {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={create.isPending || !name || !apiUrl || authToken.trim().length < MIN_TOKEN_LEN}>
-              {create.isPending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+              {create.isPending && <Loader2 className="me-1.5 h-4 w-4 animate-spin" />}
               {t("federation.addDialog.submit")}
             </Button>
           </DialogFooter>
@@ -271,7 +271,7 @@ export function FederationTab() {
                     <TableHead>{t("federation.peers.status")}</TableHead>
                     <TableHead>{t("federation.peers.syncRelays")}</TableHead>
                     <TableHead>{t("federation.peers.lastSync")}</TableHead>
-                    <TableHead className="w-[120px] text-right">{t("common.actions")}</TableHead>
+                    <TableHead className="w-[120px] text-end">{t("common.actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -299,7 +299,7 @@ export function FederationTab() {
                         <TableCell className="text-xs text-muted-foreground">
                           {p.last_sync_at ? <RelativeTime iso={p.last_sync_at} /> : "—"}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           <div className="flex items-center justify-end gap-1">
                             <Button
                               variant="ghost"
@@ -367,7 +367,7 @@ export function FederationTab() {
                     <TableHead>{t("federation.relays.peer")}</TableHead>
                     <TableHead>{t("federation.relays.region")}</TableHead>
                     <TableHead>{t("federation.relays.health")}</TableHead>
-                    <TableHead className="text-right">{t("federation.relays.lastSync")}</TableHead>
+                    <TableHead className="text-end">{t("federation.relays.lastSync")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -389,7 +389,7 @@ export function FederationTab() {
                           {t(`relays.health.${r.health}`, { defaultValue: r.health })}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right text-xs text-muted-foreground">
+                      <TableCell className="text-end text-xs text-muted-foreground">
                         <RelativeTime iso={r.last_sync_at} />
                       </TableCell>
                     </TableRow>

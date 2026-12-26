@@ -454,7 +454,7 @@ export function StrategiesTab() {
 
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 -mr-2" aria-label={t("common.more")}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 -me-2" aria-label={t("common.more")}>
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -465,7 +465,7 @@ export function StrategiesTab() {
                             setDialogOpen(true);
                           }}
                         >
-                          <Pencil className="h-4 w-4 mr-2" />
+                          <Pencil className="h-4 w-4 me-2" />
                           {t("common.edit")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
@@ -479,12 +479,12 @@ export function StrategiesTab() {
                             setDialogOpen(true);
                           }}
                         >
-                          <Copy className="h-4 w-4 mr-2" />
+                          <Copy className="h-4 w-4 me-2" />
                           {t("strategies.actions.duplicate")}
                         </DropdownMenuItem>
                         {!strat.is_default && (
                           <DropdownMenuItem onClick={() => setDefault.mutate(strat.id)}>
-                            <Check className="h-4 w-4 mr-2" />
+                            <Check className="h-4 w-4 me-2" />
                             {t("strategies.actions.makeDefault")}
                           </DropdownMenuItem>
                         )}
@@ -494,7 +494,7 @@ export function StrategiesTab() {
                           className="text-destructive focus:text-destructive"
                           onClick={() => setDeleteTarget(strat)}
                         >
-                          <Trash2 className="h-4 w-4 mr-2" />
+                          <Trash2 className="h-4 w-4 me-2" />
                           {t("common.delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>

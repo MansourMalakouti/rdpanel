@@ -48,7 +48,7 @@ const BACKDROP_PREVIEWS_LIGHT: Record<BackdropKind, string> = {
 
 const tileCls = (active: boolean) =>
   cn(
-    "flex min-h-[44px] flex-col items-start gap-1.5 rounded-lg border p-2.5 text-left transition-all",
+    "flex min-h-[44px] flex-col items-start gap-1.5 rounded-lg border p-2.5 text-start transition-all",
     active
       ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary"
       : "border-border/60 bg-background/50 text-muted-foreground hover:border-border hover:text-foreground",
@@ -333,7 +333,7 @@ export function AppearanceSection() {
               onChange={(e) => updateUserTheme({ glass: Number(e.target.value) })}
               className="h-6 flex-1 cursor-pointer accent-primary"
             />
-            <span className="w-10 text-right font-mono text-xs">{userTheme.glass}%</span>
+            <span className="w-10 text-end font-mono text-xs">{userTheme.glass}%</span>
           </div>
         )}
       </div>

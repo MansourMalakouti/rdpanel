@@ -171,7 +171,7 @@ function LogRow({ e }: { e: LogEntry }) {
       <span className="order-last min-w-0 basis-full whitespace-pre-wrap break-all sm:order-none sm:basis-auto sm:flex-1" title={e.raw}>
         {e.message || e.raw}
       </span>
-      <CopyButton value={e.raw} className="-my-1 ml-auto h-6 w-6 shrink-0 opacity-60 sm:ml-0 group-hover:opacity-100 sm:opacity-0 [&_svg]:h-3.5 [&_svg]:w-3.5" />
+      <CopyButton value={e.raw} className="-my-1 ms-auto h-6 w-6 shrink-0 opacity-60 sm:ms-0 group-hover:opacity-100 sm:opacity-0 [&_svg]:h-3.5 [&_svg]:w-3.5" />
     </div>
   );
 }
@@ -343,9 +343,9 @@ export function LogsTab() {
             </SelectContent>
           </Select>
           <div className="relative min-w-[12rem] flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-muted-foreground" />
+            <Search className="pointer-events-none absolute start-2.5 top-2 h-4 w-4 text-muted-foreground" />
             <Input
-              className="h-8 pl-8"
+              className="h-8 ps-8"
               value={qInput}
               onChange={(e) => setQInput(e.target.value)}
               placeholder={t("server.logs.search")}
@@ -383,7 +383,7 @@ export function LogsTab() {
               )}
             </div>
             {!follow && entries.length > 0 && (
-              <Button size="sm" className="absolute bottom-3 right-4 h-7 shadow" onClick={() => setFollow(true)}>
+              <Button size="sm" className="absolute bottom-3 end-4 h-7 shadow" onClick={() => setFollow(true)}>
                 <ArrowDown />
                 {t("server.logs.jumpLatest")}
               </Button>

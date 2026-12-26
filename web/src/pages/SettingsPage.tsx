@@ -1112,7 +1112,7 @@ export function SettingsPage() {
                       form.setValue("theme_accent", p.accent, { shouldDirty: true });
                       form.setValue(p.dark ? "theme_background_dark" : "theme_background_light", p.bg, { shouldDirty: true });
                     }}
-                    className="flex flex-col items-start gap-1.5 rounded-lg border border-border/60 bg-background/50 p-2 text-left text-muted-foreground transition-all hover:border-primary hover:text-foreground"
+                    className="flex flex-col items-start gap-1.5 rounded-lg border border-border/60 bg-background/50 p-2 text-start text-muted-foreground transition-all hover:border-primary hover:text-foreground"
                   >
                     <span className="flex h-7 w-full overflow-hidden rounded border border-border/70">
                       <span className="h-full w-2/5" style={{ backgroundColor: p.bg }} />
@@ -1285,9 +1285,9 @@ export function SettingsPage() {
       </Tabs>
 
       {form.formState.isDirty && (
-        <div className="fixed inset-x-3 bottom-3 z-20 mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-lg border bg-background/95 px-4 py-3 shadow-lg backdrop-blur md:left-64">
+        <div className="fixed inset-x-3 bottom-3 z-20 mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-lg border bg-background/95 px-4 py-3 shadow-lg backdrop-blur md:start-64">
           <span className="text-sm">{t("settings.unsaved")}</span>
-          <div className="ml-auto flex gap-2">
+          <div className="ms-auto flex gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={() => form.reset(toValues(q.data))}>
               <RotateCcw />
               {t("common.discard")}

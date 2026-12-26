@@ -309,7 +309,7 @@ function SecurityTab({ user }: { user: UserDetail }) {
                 <Badge variant="secondary">{i.provider_name}</Badge>
                 <span className="min-w-0 flex-1 truncate">
                   {i.email ?? i.username ?? <Mono>{i.subject}</Mono>}
-                  {i.email && !i.email_verified && <span className="ml-1 text-xs text-amber-600">({t("identities.unverified")})</span>}
+                  {i.email && !i.email_verified && <span className="ms-1 text-xs text-amber-600">({t("identities.unverified")})</span>}
                 </span>
                 <span className="hidden text-xs text-muted-foreground sm:inline">
                   <RelativeTime iso={i.last_login_at ?? i.created_at} />
@@ -460,7 +460,7 @@ function BooksTab({ userId }: { userId: number }) {
           <Link to="/address-books" search={{ book: b.id }} className="flex items-center gap-3 px-3 py-2 hover:bg-muted/50">
             <span className="min-w-0 flex-1 truncate font-medium">{b.name}</span>
             <Badge variant={b.is_personal ? "secondary" : "outline"}>{b.is_personal ? t("books.personal") : t("books.shared")}</Badge>
-            <span className="w-16 text-right text-xs text-muted-foreground">{t("books.entriesCount", { count: b.entry_count })}</span>
+            <span className="w-16 text-end text-xs text-muted-foreground">{t("books.entriesCount", { count: b.entry_count })}</span>
           </Link>
         </li>
       ))}

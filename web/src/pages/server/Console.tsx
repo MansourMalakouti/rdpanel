@@ -106,7 +106,7 @@ export function Console() {
                           <SelectItem key={c.cmd} value={`${c.target}:${c.cmd}`}>
                             <span className="font-mono">{c.cmd}</span>
                             {c.mutating && (
-                              <span className="ml-1 text-amber-600" title={t("server.console.mutating")}>
+                              <span className="ms-1 text-amber-600" title={t("server.console.mutating")}>
                                 <span aria-hidden="true">•</span>
                                 <span className="sr-only">{t("server.console.mutating")}</span>
                               </span>
@@ -139,7 +139,7 @@ export function Console() {
           {cmd && (
             <p className="text-xs text-muted-foreground">
               {cmd.description}
-              {cmd.mutating && <Badge variant="outline" className="ml-2 border-amber-500/50 font-normal text-amber-700 dark:text-amber-400">{t("server.console.mutating")}</Badge>}
+              {cmd.mutating && <Badge variant="outline" className="ms-2 border-amber-500/50 font-normal text-amber-700 dark:text-amber-400">{t("server.console.mutating")}</Badge>}
             </p>
           )}
           {parsed.error && <p className="text-xs text-destructive">{t(`server.console.errors.${parsed.error}`, { max: cmd?.max_args ?? 0 })}</p>}
@@ -182,7 +182,7 @@ export function Console() {
                 <li key={h.id} className="py-2">
                   <button
                     type="button"
-                    className="w-full text-left hover:text-primary"
+                    className="w-full text-start hover:text-primary"
                     onClick={() => {
                       setKey(`${h.target}:${h.cmd}`);
                       setArgText(h.args.join(" "));

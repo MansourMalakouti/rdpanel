@@ -41,7 +41,7 @@ function PendingApprovalsBadge() {
   });
   if (!data?.total) return null;
   return (
-    <span className="ml-auto rounded-full bg-amber-600 px-1.5 text-[11px] font-semibold leading-5 text-white" aria-label={t("approvals.pendingCount", { count: data.total })}>
+    <span className="ms-auto rounded-full bg-amber-600 px-1.5 text-[11px] font-semibold leading-5 text-white" aria-label={t("approvals.pendingCount", { count: data.total })}>
       {data.total}
     </span>
   );
@@ -99,7 +99,7 @@ function VersionFooter({ onNavigate }: { onNavigate?: () => void }) {
           {data ? t("about.sidebarVersion", { version: data.version.panel }) : t("nav.about")}
         </span>
         {update && (
-          <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-primary" role="img" aria-label={t("about.updates.badge")} />
+          <span className="ms-auto h-2 w-2 shrink-0 rounded-full bg-primary" role="img" aria-label={t("about.updates.badge")} />
         )}
       </Link>
     </div>
@@ -226,12 +226,12 @@ export function AppShell() {
       <div className="ui-shell flex min-h-screen bg-background">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-background focus:p-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded focus:bg-background focus:p-2"
         >
           {t("app.skipToContent")}
         </a>
 
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar md:flex">
+        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-y-auto border-e border-sidebar-border bg-sidebar md:flex">
           <div className="flex h-14 shrink-0 items-center border-b border-sidebar-border px-4">
             <Brand />
           </div>
@@ -269,7 +269,7 @@ export function AppShell() {
             <div className="min-w-0 md:hidden">
               <Brand />
             </div>
-            <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+            <div className="ms-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
               <LiveIndicator />
               <Button
                 variant="ghost"

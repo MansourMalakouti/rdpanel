@@ -100,10 +100,10 @@ export function ClientConfigCard() {
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-muted-foreground">{t("server.clientConfig.configStringLabel")}</label>
           <div className="relative">
-            <pre className="max-h-28 overflow-auto whitespace-pre-wrap break-all rounded-md border bg-muted/50 p-2.5 pr-10 font-mono text-xs leading-relaxed">
+            <pre className="max-h-28 overflow-auto whitespace-pre-wrap break-all rounded-md border bg-muted/50 p-2.5 pe-10 font-mono text-xs leading-relaxed">
               {activeConfigString}
             </pre>
-            <CopyButton value={activeConfigString} label={t("server.clientConfig.copyString")} className="absolute right-2 top-2" />
+            <CopyButton value={activeConfigString} label={t("server.clientConfig.copyString")} className="absolute end-2 top-2" />
           </div>
           <p className="text-xs text-muted-foreground">{t("server.clientConfig.instructions")}</p>
         </div>

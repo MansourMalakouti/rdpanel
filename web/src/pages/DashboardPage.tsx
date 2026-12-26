@@ -259,7 +259,7 @@ function ActiveConnections() {
                   <span className="font-medium">{c.device_alias || c.device_rustdesk_id}</span>
                 </span>
                 <ConnTypeBadge type={c.conn_type} />
-                <span className="w-28 text-right text-xs text-muted-foreground">
+                <span className="w-28 text-end text-xs text-muted-foreground">
                   <RelativeTime iso={c.started_at} />
                 </span>
               </li>
@@ -305,7 +305,7 @@ function RecentConnections({ isAdmin }: { isAdmin: boolean }) {
                   <span className="font-medium">{c.device_alias || c.device_rustdesk_id}</span>
                 </span>
                 <ConnTypeBadge type={c.conn_type} />
-                <span className="w-28 text-right text-xs text-muted-foreground">
+                <span className="w-28 text-end text-xs text-muted-foreground">
                   {c.ended_at ? <RelativeTime iso={c.started_at} /> : <Badge variant="success">{t("audit.active")}</Badge>}
                 </span>
               </li>

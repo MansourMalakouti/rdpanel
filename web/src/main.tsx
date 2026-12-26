@@ -1,3 +1,4 @@
+import "@fontsource-variable/vazirmatn";
 import "@/index.css";
 
 import { QueryClientProvider } from "@tanstack/react-query";

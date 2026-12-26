@@ -32,7 +32,7 @@ export function ApiTokenList({
               <Badge variant={tok.scope === "write" ? "default" : "secondary"}>{t(`apiTokens.scope_${tok.scope}`)}</Badge>
               {tok.expired && <Badge variant="destructive">{t("apiTokens.expired")}</Badge>}
             </div>
-            <div className="flex flex-col gap-0.5 text-xs text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-1.5 sm:[&>span+span]:before:mr-1.5 sm:[&>span+span]:before:content-['·']">
+            <div className="flex flex-col gap-0.5 text-xs text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-1.5 sm:[&>span+span]:before:me-1.5 sm:[&>span+span]:before:content-['·']">
               <span>
                 {t("apiTokens.created")} <RelativeTime iso={tok.created_at} />
               </span>

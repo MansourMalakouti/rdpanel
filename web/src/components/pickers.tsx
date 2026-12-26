@@ -101,7 +101,7 @@ export function AsyncCombobox({
             <li>
               <button
                 type="button"
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm text-muted-foreground hover:bg-accent"
+                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-sm text-muted-foreground hover:bg-accent"
                 onClick={() => pick(null)}
               >
                 <Check className={cn("h-4 w-4", value == null ? "opacity-100" : "opacity-0")} />
@@ -123,12 +123,12 @@ export function AsyncCombobox({
                 type="button"
                 role="option"
                 aria-selected={o.id === value}
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent focus:bg-accent focus:outline-none"
+                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-sm hover:bg-accent focus:bg-accent focus:outline-none"
                 onClick={() => pick(o)}
               >
                 <Check className={cn("h-4 w-4 shrink-0", o.id === value ? "opacity-100" : "opacity-0")} />
                 <span className="truncate">{o.label}</span>
-                {o.hint && <span className="ml-auto truncate text-xs text-muted-foreground">{o.hint}</span>}
+                {o.hint && <span className="ms-auto truncate text-xs text-muted-foreground">{o.hint}</span>}
               </button>
             </li>
           ))}

@@ -153,7 +153,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
             <X />
             {t("table.clearSelection")}
           </Button>
-          <div className="ml-auto flex flex-wrap items-center gap-2">
+          <div className="ms-auto flex flex-wrap items-center gap-2">
             {props.bulkActions(selectedIds, () => onRowSelectionChange?.({}))}
           </div>
         </div>
@@ -178,7 +178,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                     {h.isPlaceholder ? null : canSort ? (
                       <button
                         type="button"
-                        className="-ml-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        className="-ms-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                         onClick={toggleSort}
                       >
                         {flexRender(h.column.columnDef.header, h.getContext())}
@@ -351,14 +351,14 @@ export function SearchInput({
   const ref = useSlashFocus<HTMLInputElement>();
   return (
     <div className={cn("relative w-full sm:w-64", className)}>
-      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         ref={ref}
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder ?? t("common.search")}
-        className="h-9 pl-8 pr-8"
+        className="h-9 ps-8 pe-8"
         aria-label={placeholder ?? t("common.search")}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
@@ -367,7 +367,7 @@ export function SearchInput({
           }
         }}
       />
-      <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border bg-muted px-1.5 text-[10px] text-muted-foreground sm:block">
+      <kbd className="pointer-events-none absolute end-2 top-1/2 hidden -translate-y-1/2 rounded border bg-muted px-1.5 text-[10px] text-muted-foreground sm:block">
         /
       </kbd>
     </div>

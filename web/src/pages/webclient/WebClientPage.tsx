@@ -42,7 +42,7 @@ function WebClientAdmin() {
   const wc = settings?.web_client;
   if (!wc) return null;
   return (
-    <div className="space-y-3 rounded-md border p-3 text-left" data-testid="webclient-admin">
+    <div className="space-y-3 rounded-md border p-3 text-start" data-testid="webclient-admin">
       <QuickSwitch
         label={t("settings.rt.webClient")}
         hint={t("settings.rt.webClientHint")}
@@ -409,7 +409,7 @@ function ConnectForm({
           </div>
         )}
         <p className="text-xs text-muted-foreground">{t("webclient.formHint")}</p>
-        <p className="text-right font-mono text-[11px] text-muted-foreground/70">rdweb {RDWEB_VERSION}</p>
+        <p className="text-end font-mono text-[11px] text-muted-foreground/70">rdweb {RDWEB_VERSION}</p>
         </form>
       </Card>
     </div>

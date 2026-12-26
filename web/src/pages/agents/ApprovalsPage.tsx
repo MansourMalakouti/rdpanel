@@ -203,7 +203,7 @@ function ApprovalCard({ a, highlight, now }: { a: Approval; highlight: boolean; 
               </div>
               <ul className="space-y-1 text-sm">
                 {a.why.map((w, i) => (
-                  <li key={i} className="border-l-2 border-amber-500/60 pl-2">
+                  <li key={i} className="border-l-2 border-amber-500/60 ps-2">
                     {w}
                   </li>
                 ))}

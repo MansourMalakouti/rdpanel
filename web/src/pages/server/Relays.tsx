@@ -289,7 +289,7 @@ function PrefixRulesCard({ relays }: { relays: Relay[] }) {
             className="h-7 w-48 font-mono text-xs"
           />
           <Button size="sm" variant="secondary" type="submit" className="h-7 text-xs px-2.5" disabled={lookingUp || !testIp.trim()}>
-            {lookingUp && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
+            {lookingUp && <Loader2 className="me-1 h-3 w-3 animate-spin" />}
             {t("relays.prefixRules.testBtn")}
           </Button>
           {lookupResult && (
@@ -319,7 +319,7 @@ function PrefixRulesCard({ relays }: { relays: Relay[] }) {
               description={t("relays.prefixRules.emptyHint")}
               action={
                 <Button size="sm" variant="outline" onClick={() => setAdding(true)}>
-                  <Plus className="mr-1 h-3.5 w-3.5" />
+                  <Plus className="me-1 h-3.5 w-3.5" />
                   {t("relays.prefixRules.add")}
                 </Button>
               }
@@ -591,7 +591,7 @@ function AddPrefixRuleDialog({
               {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={!canSubmit || pending}>
-              {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {pending && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
               {mode === "country" ? t("relays.prefixRules.importCountryBtn") : t("common.add")}
             </Button>
           </DialogFooter>
@@ -721,8 +721,8 @@ function AddRelayDialog({
 function Snippet({ value }: { value: string }) {
   return (
     <div className="relative">
-      <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-md border bg-muted/50 p-3 pr-10 font-mono text-xs leading-relaxed">{value}</pre>
-      <CopyButton value={value} className="absolute right-2 top-2" />
+      <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-md border bg-muted/50 p-3 pe-10 font-mono text-xs leading-relaxed">{value}</pre>
+      <CopyButton value={value} className="absolute end-2 top-2" />
     </div>
   );
 }
@@ -917,7 +917,7 @@ function OverridesSection({ r }: { r: Relay }) {
       <label className="flex items-center justify-between gap-2 text-sm">
         <span>
           {t(`server.keys.${k}`)}
-          <span className="ml-2 text-xs text-muted-foreground">
+          <span className="ms-2 text-xs text-muted-foreground">
             {t("relays.overrides.global")}: {fmtGlobal(g[k])}
           </span>
         </span>
@@ -977,8 +977,8 @@ function UsageSection({ r }: { r: Relay }) {
             <TableHeader>
               <TableRow>
                 <TableHead>{t("relays.drawer.peer")}</TableHead>
-                <TableHead className="text-right">MB</TableHead>
-                <TableHead className="text-right">kb/s</TableHead>
+                <TableHead className="text-end">MB</TableHead>
+                <TableHead className="text-end">kb/s</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -987,8 +987,8 @@ function UsageSection({ r }: { r: Relay }) {
                   <TableCell>
                     <RelayPeer peer={u.peer} devices={u.devices} total={u.devices_total} />
                   </TableCell>
-                  <TableCell className="text-right">{formatNumber(u.total_mb, i18n.language, 1)}</TableCell>
-                  <TableCell className="text-right">{u.current_kbps}</TableCell>
+                  <TableCell className="text-end">{formatNumber(u.total_mb, i18n.language, 1)}</TableCell>
+                  <TableCell className="text-end">{u.current_kbps}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -1040,8 +1040,8 @@ function LiveSessionsCard() {
                   <TableHead>{t("relays.live.peer")}</TableHead>
                   <TableHead>{t("relays.live.relay")}</TableHead>
                   <TableHead className="hidden sm:table-cell">{t("server.elapsed")}</TableHead>
-                  <TableHead className="hidden text-right md:table-cell">{t("server.total")}</TableHead>
-                  <TableHead className="text-right">{t("server.current")}</TableHead>
+                  <TableHead className="hidden text-end md:table-cell">{t("server.total")}</TableHead>
+                  <TableHead className="text-end">{t("server.current")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -1055,8 +1055,8 @@ function LiveSessionsCard() {
                       <Mono className="text-xs text-muted-foreground">{s.relay_host}</Mono>
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">{formatElapsed(s.elapsed_s)}</TableCell>
-                    <TableCell className="hidden text-right md:table-cell">{`${formatNumber(s.total_mb, i18n.language, 1)} MB`}</TableCell>
-                    <TableCell className="text-right">{`${formatNumber(s.current_kbps, i18n.language)} kb/s`}</TableCell>
+                    <TableCell className="hidden text-end md:table-cell">{`${formatNumber(s.total_mb, i18n.language, 1)} MB`}</TableCell>
+                    <TableCell className="text-end">{`${formatNumber(s.current_kbps, i18n.language)} kb/s`}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -1359,8 +1359,8 @@ export function RelaysTab() {
                 <TableHead>{t("relays.name")}</TableHead>
                 <TableHead>{t("relays.healthCol")}</TableHead>
                 <TableHead className="hidden md:table-cell">{t("relays.agentCol")}</TableHead>
-                <TableHead className="hidden sm:table-cell text-right">{t("relays.sessions")}</TableHead>
-                <TableHead className="text-right">{t("relays.rotationCol")}</TableHead>
+                <TableHead className="hidden sm:table-cell text-end">{t("relays.sessions")}</TableHead>
+                <TableHead className="text-end">{t("relays.rotationCol")}</TableHead>
                 <TableHead className="w-12">
                   <span className="sr-only">{t("common.actions")}</span>
                 </TableHead>
@@ -1406,8 +1406,8 @@ export function RelaysTab() {
                   <TableCell className="hidden text-sm md:table-cell">
                     <AgentState r={r} />
                   </TableCell>
-                  <TableCell className="hidden text-right sm:table-cell">{r.agent?.status ? r.agent.status.relays_active : "—"}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="hidden text-end sm:table-cell">{r.agent?.status ? r.agent.status.relays_active : "—"}</TableCell>
+                  <TableCell className="text-end">
                     {r.rotation_weight ? <span>×{r.rotation_weight}</span> : <span className="text-muted-foreground">—</span>}
                     <div className="text-xs text-muted-foreground">{t("relays.weightShort", { w: r.weight })}</div>
                   </TableCell>

@@ -70,7 +70,7 @@ function IpBlocker() {
         header: () => <span className="sr-only">{t("common.actions")}</span>,
         enableSorting: false,
         enableHiding: false,
-        meta: { className: "w-24 text-right" } satisfies ColumnMeta,
+        meta: { className: "w-24 text-end" } satisfies ColumnMeta,
         cell: ({ row }) => (
           <Button variant="ghost" size="sm" onClick={() => unblock.mutate(row.original.ip)} disabled={unblock.isPending}>
             {t("server.unblock")}
@@ -235,10 +235,10 @@ function RelayUsage() {
         meta: { label: t("server.elapsed") } satisfies ColumnMeta,
         cell: ({ row }) => `${Math.floor(row.original.elapsed_s / 60)}m ${row.original.elapsed_s % 60}s`,
       },
-      { id: "total", header: t("server.total"), enableSorting: false, meta: { label: t("server.total"), className: "text-right" } satisfies ColumnMeta, cell: ({ row }) => `${formatNumber(row.original.total_mb, i18n.language, 2)} MB` },
-      { id: "cur", header: t("server.current"), enableSorting: false, meta: { label: t("server.current"), className: "text-right" } satisfies ColumnMeta, cell: ({ row }) => `${formatNumber(row.original.current_kbps, i18n.language)} kb/s` },
-      { id: "avg", header: t("server.avg"), enableSorting: false, meta: { label: t("server.avg"), className: "text-right" } satisfies ColumnMeta, cell: ({ row }) => `${formatNumber(row.original.avg_kbps, i18n.language)} kb/s` },
-      { id: "max", header: t("server.peak"), enableSorting: false, meta: { label: t("server.peak"), className: "text-right" } satisfies ColumnMeta, cell: ({ row }) => `${formatNumber(row.original.highest_kbps, i18n.language)} kb/s` },
+      { id: "total", header: t("server.total"), enableSorting: false, meta: { label: t("server.total"), className: "text-end" } satisfies ColumnMeta, cell: ({ row }) => `${formatNumber(row.original.total_mb, i18n.language, 2)} MB` },
+      { id: "cur", header: t("server.current"), enableSorting: false, meta: { label: t("server.current"), className: "text-end" } satisfies ColumnMeta, cell: ({ row }) => `${formatNumber(row.original.current_kbps, i18n.language)} kb/s` },
+      { id: "avg", header: t("server.avg"), enableSorting: false, meta: { label: t("server.avg"), className: "text-end" } satisfies ColumnMeta, cell: ({ row }) => `${formatNumber(row.original.avg_kbps, i18n.language)} kb/s` },
+      { id: "max", header: t("server.peak"), enableSorting: false, meta: { label: t("server.peak"), className: "text-end" } satisfies ColumnMeta, cell: ({ row }) => `${formatNumber(row.original.highest_kbps, i18n.language)} kb/s` },
     ],
     [t, i18n.language],
   );

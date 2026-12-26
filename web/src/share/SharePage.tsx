@@ -142,7 +142,7 @@ function ShareContent({ info, token, title }: { info: SharePublicInfo; token: st
         <ManualSettings info={info} />
       </div>
 
-      <p className="text-center text-xs text-muted-foreground sm:text-left">
+      <p className="text-center text-xs text-muted-foreground sm:text-start">
         {info.version ? t("share.public.official", { version: info.version }) : t("share.public.officialNoVersion")}{" "}
         {info.release_url && (
           <a className="underline-offset-4 hover:underline" href={info.release_url} target="_blank" rel="noreferrer noopener">
@@ -156,7 +156,7 @@ function ShareContent({ info, token, title }: { info: SharePublicInfo; token: st
 
 function Steps({ items }: { items: ReactNode[] }) {
   return (
-    <ol className="list-decimal space-y-1.5 pl-5 text-sm">
+    <ol className="list-decimal space-y-1.5 ps-5 text-sm">
       {items.map((s, i) => (
         <li key={i}>{s}</li>
       ))}
@@ -248,7 +248,7 @@ function CopySettingsButton({ value }: { value: string }) {
       type="button"
       size="sm"
       variant="secondary"
-      className="ml-1 h-7 align-middle"
+      className="ms-1 h-7 align-middle"
       onClick={async () => {
         if (await copyText(value)) {
           setDone(true);

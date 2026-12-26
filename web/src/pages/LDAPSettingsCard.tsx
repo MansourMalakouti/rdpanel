@@ -235,9 +235,9 @@ export function LDAPSettingsCard() {
                 onClick={() => sync.mutate()}
               >
                 {sync.isPending ? (
-                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="me-1.5 h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                  <RefreshCw className="me-1.5 h-3.5 w-3.5" />
                 )}
                 {t("settings.ldapSyncNow")}
               </Button>
@@ -542,7 +542,7 @@ export function LDAPSettingsCard() {
                 disabled={!newLdapGroup.trim() || !newLocalGroupId}
                 onClick={handleAddMapping}
               >
-                <Plus className="mr-1.5 h-3.5 w-3.5" />
+                <Plus className="me-1.5 h-3.5 w-3.5" />
                 {t("settings.ldapAddMapping")}
               </Button>
             </div>
@@ -552,9 +552,9 @@ export function LDAPSettingsCard() {
 
       {/* Floating Save Toolbar */}
       {isDirty && (
-        <div className="fixed inset-x-3 bottom-3 z-20 mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-lg border bg-background/95 px-4 py-3 shadow-lg backdrop-blur md:left-64">
+        <div className="fixed inset-x-3 bottom-3 z-20 mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-lg border bg-background/95 px-4 py-3 shadow-lg backdrop-blur md:start-64">
           <span className="text-sm font-medium">{t("settings.unsaved")}</span>
-          <div className="ml-auto flex gap-2">
+          <div className="ms-auto flex gap-2">
             <Button
               type="button"
               variant="ghost"
@@ -564,7 +564,7 @@ export function LDAPSettingsCard() {
                 setIsDirty(false);
               }}
             >
-              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+              <RotateCcw className="me-1.5 h-3.5 w-3.5" />
               {t("common.discard")}
             </Button>
             <Button
@@ -574,9 +574,9 @@ export function LDAPSettingsCard() {
               onClick={() => save.mutate(ldapInput(d))}
             >
               {save.isPending ? (
-                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="me-1.5 h-3.5 w-3.5 animate-spin" />
               ) : (
-                <Save className="mr-1.5 h-3.5 w-3.5" />
+                <Save className="me-1.5 h-3.5 w-3.5" />
               )}
               {t("common.save")}
             </Button>
@@ -773,7 +773,7 @@ function LDAPTestDialog({
             onClick={handleRunTest}
           >
             {testMutation.isPending ? (
-              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="me-1.5 h-3.5 w-3.5 animate-spin" />
             ) : null}
             {t("settings.ldapRunTest")}
           </Button>

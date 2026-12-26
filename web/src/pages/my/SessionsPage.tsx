@@ -94,7 +94,7 @@ export function MySessionsPage() {
                     {l.platform && ` · ${l.platform}`}
                   </span>
                   {l.ip && <Mono className="text-muted-foreground">{l.ip}</Mono>}
-                  <span className="ml-auto text-xs text-muted-foreground">
+                  <span className="ms-auto text-xs text-muted-foreground">
                     <RelativeTime iso={l.created_at} />
                   </span>
                 </li>

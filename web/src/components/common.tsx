@@ -278,7 +278,7 @@ export function TagChip({
       <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: hex }} aria-hidden />
       <span className="truncate">{name}</span>
       {onRemove && (
-        <button type="button" onClick={onRemove} className="-mr-0.5 rounded-full px-0.5 opacity-70 hover:opacity-100" aria-label={t("common.removeTag", { name })}>
+        <button type="button" onClick={onRemove} className="-me-0.5 rounded-full px-0.5 opacity-70 hover:opacity-100" aria-label={t("common.removeTag", { name })}>
           ×
         </button>
       )}

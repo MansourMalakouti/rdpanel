@@ -226,7 +226,7 @@ function LinkRow({ link, showOwner, onShow }: { link: ShareLink; showOwner: bool
           {t(`share.card.status.${link.status}`)}
         </Badge>
         {showOwner && <span className="text-xs text-muted-foreground">{t("share.card.ownedBy", { name: link.owner.display_name || link.owner.username })}</span>}
-        <div className="ml-auto flex items-center gap-0.5">
+        <div className="ms-auto flex items-center gap-0.5">
           {link.url && (
             <>
               <CopyButton value={link.url} label={t("share.card.copy")} />

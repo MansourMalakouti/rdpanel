@@ -310,7 +310,7 @@ function RelaySessionsSection({ device }: { device: Pick<DeviceDetail, "id" | "l
                 <span className="font-medium">{s.relay_name}</span>
                 <Mono className="text-xs text-muted-foreground">{s.relay_host}</Mono>
                 <RelayPeer peer={s.peer} devices={s.devices} total={s.devices_total} />
-                <span className="ml-auto text-xs text-muted-foreground">{formatElapsed(s.elapsed_s)}</span>
+                <span className="ms-auto text-xs text-muted-foreground">{formatElapsed(s.elapsed_s)}</span>
               </li>
             ))}
           </ul>
@@ -449,7 +449,7 @@ export function DeviceDrawer({
                       <SquareTerminal className="h-4 w-4" />
                     ) : (
                       <>
-                        <Cast className="mr-2 h-4 w-4" />
+                        <Cast className="me-2 h-4 w-4" />
                         {t("devices.webConnect")}
                       </>
                     )}
@@ -517,7 +517,7 @@ export function DeviceDrawer({
                         <span className="font-medium">{c.controller_name || c.controller_rustdesk_id || "—"}</span>
                         {c.controller_ip && <Mono className="text-muted-foreground">{c.controller_ip}</Mono>}
                         <ConnTypeBadge type={c.conn_type} />
-                        <span className="ml-auto text-xs text-muted-foreground">
+                        <span className="ms-auto text-xs text-muted-foreground">
                           <RelativeTime iso={c.started_at} /> · {c.ended_at ? formatDuration(c.started_at, c.ended_at) : t("audit.active")}
                         </span>
                       </li>
