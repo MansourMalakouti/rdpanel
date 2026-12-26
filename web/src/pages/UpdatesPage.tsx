@@ -15,7 +15,7 @@ export function UpdatesPage() {
   const [meta, setMeta] = useState<File | null>(null);
   const [sig, setSig] = useState<File | null>(null);
   const [round, setRound] = useState(0);
-  const status = useQuery({ queryKey: ["arina-update"], queryFn: () => api.request<{ published: boolean; version: string }>("/arina/update") });
+  const status = useQuery({ queryKey: ["arina-update"], queryFn: () => api.request<{ published: boolean; version: string; notes: string }>("/arina/update") });
   const publish = useMutation({
     mutationFn: async (files: { exe: File; meta: File; sig: File }) => {
       await api.request("/arina/update/installer", { method: "PUT", rawBody: files.exe, contentType: "application/octet-stream" });
@@ -44,6 +44,11 @@ export function UpdatesPage() {
         <div>
           {t("updates.current")}: <strong>{status.data?.published ? status.data.version : "—"}</strong>
         </div>
+        {status.data?.notes && (
+          <div className="whitespace-pre-line text-muted-foreground">
+            {t("updates.notes")}: {status.data.notes}
+          </div>
+        )}
         <div>
           {t("updates.link")}:{" "}
           <a className="underline" href={link} target="_blank" rel="noreferrer">

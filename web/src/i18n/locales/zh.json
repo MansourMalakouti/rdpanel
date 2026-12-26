@@ -2619,7 +2619,8 @@
     "installer": "Installer (.exe)",
     "metadata": "rustdesk-update.json",
     "signature": "rustdesk-update.json.sig",
-    "publish": "Publish"
+    "publish": "Publish",
+    "notes": "Release notes"
   },
   "software": {
     "title": "Software",

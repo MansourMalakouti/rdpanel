@@ -2,7 +2,7 @@
 """Sign ArinaDesk releases. Keep arina-update.key offline and backed up.
 
   arina-release.py keygen
-  arina-release.py sign ArinaDesk.exe 1.5.3+1 https://desk.arinet.ir
+  arina-release.py sign ArinaDesk.exe 1.5.3+1 https://desk.arinet.ir [notes.txt]
 """
 import base64, datetime, hashlib, json, os, re, sys
 from pathlib import Path
@@ -26,7 +26,7 @@ def keygen():
     print("public key for rdgen:", base64.b64encode(public).decode())
 
 
-def sign(exe, version, base):
+def sign(exe, version, base, notes_file=None):
     if not re.fullmatch(r"\d+\.\d+\.\d+(\+\d+)?", version):
         sys.exit("version must look like 1.5.3+1")
     name = Path(exe).name
@@ -34,11 +34,13 @@ def sign(exe, version, base):
         sys.exit("file name: latin letters, digits, . _ - only")
     data = Path(exe).read_bytes()
     release = "v" + version
+    notes = Path(notes_file).read_text(encoding="utf-8").strip() if notes_file else ""
     meta = json.dumps({
         "schema_version": 1, "app": "rustdesk", "package_id": "rustdesk",
         "version": version, "release_id": release,
         "published_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "signature_key_id": "custom-update",
+        "notes": notes,
         "artifacts": [{
             "platform": "windows", "arch": "x86_64", "format": "exe",
             "url": f"{base.rstrip('/')}/rustdesk/rustdesk/releases/download/{release}/{name}",
@@ -58,7 +60,7 @@ def sign(exe, version, base):
 if __name__ == "__main__":
     if sys.argv[1:] == ["keygen"]:
         keygen()
-    elif len(sys.argv) == 5 and sys.argv[1] == "sign":
+    elif len(sys.argv) in (5, 6) and sys.argv[1] == "sign":
         sign(*sys.argv[2:])
     else:
         sys.exit(__doc__)
