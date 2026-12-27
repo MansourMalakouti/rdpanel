@@ -194,9 +194,10 @@ main{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:56px 20px
 .hero{text-align:center;padding:28px 16px 8px}
 .eyebrow{display:inline-block;padding:5px 14px;border-radius:999px;background:color-mix(in srgb,var(--brand) 12%,transparent);
   color:var(--brand);font-size:13px;font-weight:600;margin:0 0 16px}
-h1{font-size:clamp(32px,6vw,48px);margin:0 0 12px;font-weight:800;
-  background:linear-gradient(90deg,var(--text),var(--brand));-webkit-background-clip:text;
-  background-clip:text;-webkit-text-fill-color:transparent}
+h1{font-size:clamp(32px,6vw,48px);margin:0 0 12px;font-weight:800;color:var(--text)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+h1{background:linear-gradient(90deg,var(--text),var(--brand));-webkit-background-clip:text;
+  background-clip:text;-webkit-text-fill-color:transparent;color:transparent}}
 .lead{color:var(--muted);font-size:17px;max-width:460px;margin:0 auto 28px;line-height:1.9}
 .cta{display:inline-flex;align-items:center;gap:10px;padding:16px 36px;border-radius:16px;
   background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;text-decoration:none;
