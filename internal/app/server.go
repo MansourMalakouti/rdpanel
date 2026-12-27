@@ -66,6 +66,7 @@ func (a *App) Handler() http.Handler {
 	registerArinaNotice(r, a.Store)
 	r.Get("/download", arinaupdate.Page)
 	r.Get("/download/app.js", arinaupdate.AppJS)
+	arinaupdate.RegisterFonts(r)
 	r.Get("/download/arinadesk.exe", arinaupdate.Download)
 	r.Get("/rustdesk/rustdesk/releases/tag/{release}", func(w http.ResponseWriter, req *http.Request) {
 		http.Redirect(w, req, "/download", http.StatusFound)
