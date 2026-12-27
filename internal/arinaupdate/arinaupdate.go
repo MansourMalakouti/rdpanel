@@ -171,8 +171,17 @@ func arinaDownloadHTML(rel release, ok bool) string {
 		notes +
 		`<footer class="reveal">پشتیبانی آرینت · ساخته‌شده بر پایه RustDesk</footer>` +
 		`</main>` +
-		`<script>` + arinaDownloadJS + `</script>` +
+		`<script src="/download/app.js" defer></script>` +
 		`</body></html>`
+}
+
+// AppJS serves the download page's small reveal-on-scroll script as a regular
+// same-origin file, so it runs under a strict script-src 'self' CSP (no
+// inline <script>, no nonce needed).
+func AppJS(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	_, _ = io.WriteString(w, arinaDownloadJS)
 }
 
 const arinaDownloadCSS = `
