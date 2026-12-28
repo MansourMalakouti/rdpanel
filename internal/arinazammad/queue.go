@@ -8,6 +8,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -41,32 +42,122 @@ type QueueTicket struct {
 	Phone     FieldText `json:"phone"`
 	DeviceID  FieldText `json:"arinadesk"`
 	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	StateID   int64     `json:"state_id"`
 	URL       string    `json:"url"`
 }
 
+const (
+	queueFresh = 20 * time.Second // served without asking Zammad again
+	queueStale = 10 * time.Minute // served while a new list is being read
+)
+
+// Reading every ticket takes many seconds, so one read at a time is shared by
+// all callers and its result is kept.
+var cache struct {
+	sync.Mutex
+	base    string
+	tickets []QueueTicket
+	err     error
+	at      time.Time
+	reading chan struct{} // closed when the running read ends
+}
+
 // Queue lists the open tickets, the longest waiting first. configured is false
-// when Zammad is not set up.
+// when Zammad is not set up. The list may be a little old.
 func Queue(ctx context.Context) (tickets []QueueTicket, configured bool, err error) {
 	base := strings.TrimRight(os.Getenv("ARINA_ZAMMAD_URL"), "/")
 	if base == "" || os.Getenv("ARINA_ZAMMAD_TOKEN") == "" {
 		return []QueueTicket{}, false, nil
 	}
-	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	cache.Lock()
+	if cache.base != base {
+		cache.base, cache.tickets, cache.err, cache.at, cache.reading = base, nil, nil, time.Time{}, nil
+	}
+	age := time.Since(cache.at)
+	if cache.tickets != nil && age < queueFresh {
+		defer cache.Unlock()
+		return cache.tickets, true, nil
+	}
+	if cache.reading == nil {
+		cache.reading = make(chan struct{})
+		// not tied to this request: others wait for the same result
+		go refresh(context.WithoutCancel(ctx), base, cache.reading)
+	}
+	done := cache.reading
+	if cache.tickets != nil && age < queueStale {
+		defer cache.Unlock()
+		return cache.tickets, true, nil
+	}
+	cache.Unlock()
+	select {
+	case <-done:
+	case <-ctx.Done():
+		return nil, true, ctx.Err()
+	}
+	cache.Lock()
+	defer cache.Unlock()
+	if cache.err != nil {
+		return nil, true, cache.err
+	}
+	return cache.tickets, true, nil
+}
+
+func refresh(ctx context.Context, base string, done chan struct{}) {
+	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
+	tickets, err := readOpen(ctx, base)
+	cache.Lock()
+	defer cache.Unlock()
+	defer close(done)
+	if cache.base != base {
+		return
+	}
+	cache.err, cache.reading = err, nil
+	if err == nil {
+		cache.tickets, cache.at = tickets, time.Now()
+	}
+}
+
+// closedStates returns the ids of the states that end a ticket. State names are
+// translated by the administrator, so only the type of a state is reliable.
+func closedStates(ctx context.Context, base string) (map[int64]bool, error) {
+	var states []struct {
+		ID   int64 `json:"id"`
+		Type int64 `json:"state_type_id"`
+	}
+	if err := call(ctx, http.MethodGet, base+"/api/v1/ticket_states", nil, &states); err != nil {
+		return nil, err
+	}
+	closed := map[int64]bool{}
+	for _, s := range states {
+		// Zammad's fixed types: 5 closed, 6 merged, 7 removed
+		if s.Type >= 5 && s.Type <= 7 {
+			closed[s.ID] = true
+		}
+	}
+	return closed, nil
+}
+
+func readOpen(ctx context.Context, base string) ([]QueueTicket, error) {
+	closed, err := closedStates(ctx, base)
+	if err != nil {
+		return nil, err
+	}
 	open := []QueueTicket{}
 	// Zammad may return fewer than asked, so read until an empty page.
 	for page := 1; page <= 200; page++ {
 		var batch []QueueTicket
 		url := fmt.Sprintf("%s/api/v1/tickets?expand=true&per_page=100&page=%d", base, page)
 		if err := call(ctx, http.MethodGet, url, nil, &batch); err != nil {
-			return nil, true, err
+			return nil, err
 		}
 		if len(batch) == 0 {
 			slices.SortFunc(open, func(a, b QueueTicket) int { return a.CreatedAt.Compare(b.CreatedAt) })
-			return open, true, nil
+			return open, nil
 		}
 		for _, t := range batch {
-			if t.State == "closed" || t.State == "merged" {
+			if closed[t.StateID] {
 				continue
 			}
 			t.DeviceID = FieldText(strings.ReplaceAll(string(t.DeviceID), " ", ""))
@@ -74,5 +165,5 @@ func Queue(ctx context.Context) (tickets []QueueTicket, configured bool, err err
 			open = append(open, t)
 		}
 	}
-	return nil, true, fmt.Errorf("too many tickets")
+	return nil, fmt.Errorf("too many tickets")
 }

@@ -9,14 +9,18 @@ import (
 
 func TestQueueKeepsOpenTicketsOldestFirst(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/ticket_states" {
+			_, _ = w.Write([]byte(`[{"id":1,"state_type_id":1},{"id":2,"state_type_id":2},{"id":4,"state_type_id":5}]`))
+			return
+		}
 		if r.URL.Query().Get("page") != "1" {
 			_, _ = w.Write([]byte(`[]`))
 			return
 		}
 		_, _ = w.Write([]byte(`[
-			{"id":2,"state":"open","created_at":"2026-12-02T10:00:00Z","arinadesk":"12 34","organization":null},
-			{"id":3,"state":"closed","created_at":"2026-12-01T09:00:00Z"},
-			{"id":1,"state":"new","created_at":"2026-12-01T10:00:00Z","arinadesk":123456789,"phone":null}]`))
+			{"id":2,"state_id":2,"created_at":"2026-12-02T10:00:00Z","arinadesk":"12 34","organization":null},
+			{"id":3,"state":"بسته شده","state_id":4,"created_at":"2026-12-01T09:00:00Z"},
+			{"id":1,"state_id":1,"created_at":"2026-12-01T10:00:00Z","arinadesk":123456789,"phone":null}]`))
 	}))
 	defer srv.Close()
 	t.Setenv("ARINA_ZAMMAD_URL", srv.URL+"/")
