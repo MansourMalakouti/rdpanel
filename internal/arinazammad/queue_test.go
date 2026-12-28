@@ -16,13 +16,13 @@ func TestQueueKeepsOpenTicketsOldestFirst(t *testing.T) {
 		_, _ = w.Write([]byte(`[
 			{"id":2,"state":"open","created_at":"2026-12-02T10:00:00Z","arinadesk":"12 34","organization":null},
 			{"id":3,"state":"closed","created_at":"2026-12-01T09:00:00Z"},
-			{"id":1,"state":"new","created_at":"2026-12-01T10:00:00Z"}]`))
+			{"id":1,"state":"new","created_at":"2026-12-01T10:00:00Z","arinadesk":123456789,"phone":null}]`))
 	}))
 	defer srv.Close()
 	t.Setenv("ARINA_ZAMMAD_URL", srv.URL+"/")
 	t.Setenv("ARINA_ZAMMAD_TOKEN", "x")
 	got, ok, err := Queue(context.Background())
-	if err != nil || !ok || len(got) != 2 || got[0].ID != 1 || got[1].DeviceID != "1234" {
+	if err != nil || !ok || len(got) != 2 || got[0].ID != 1 || got[0].DeviceID != "123456789" || got[1].DeviceID != "1234" {
 		t.Fatalf("%v %v %+v", ok, err, got)
 	}
 }

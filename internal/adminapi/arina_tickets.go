@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bropines/rdpanel/internal/arinazammad"
 	"github.com/bropines/rdpanel/internal/httpx"
 )
 
@@ -19,8 +20,8 @@ type arinaTicket struct {
 	CreatedAt time.Time  `json:"created_at"`
 	ClosedAt  *time.Time `json:"close_at"`
 	// used for matching only
-	Organization string `json:"organization,omitempty"`
-	DeviceID     string `json:"arinadesk,omitempty"`
+	Organization string                `json:"organization,omitempty"`
+	DeviceID     arinazammad.FieldText `json:"arinadesk,omitempty"`
 }
 
 // handleArinaTickets lists the Zammad tickets a company opened in [from, to).
@@ -52,7 +53,7 @@ func (c *b2bCore) handleArinaTickets(w http.ResponseWriter, r *http.Request) {
 	}
 	out := []arinaTicket{}
 	for _, t := range all {
-		mine := ids[strings.ReplaceAll(t.DeviceID, " ", "")] || strings.EqualFold(t.Organization, company)
+		mine := ids[strings.ReplaceAll(string(t.DeviceID), " ", "")] || strings.EqualFold(t.Organization, company)
 		if mine && !t.CreatedAt.Before(from) && t.CreatedAt.Before(to) {
 			t.Organization, t.DeviceID = "", ""
 			out = append(out, t)

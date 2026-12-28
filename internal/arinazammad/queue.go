@@ -2,6 +2,7 @@ package arinazammad
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
@@ -10,6 +11,25 @@ import (
 	"time"
 )
 
+// FieldText reads a custom field that Zammad sends as text, a number or null,
+// depending on how the field was created.
+type FieldText string
+
+// UnmarshalJSON implements json.Unmarshaler.
+func (f *FieldText) UnmarshalJSON(b []byte) error {
+	var s string
+	if err := json.Unmarshal(b, &s); err == nil {
+		*f = FieldText(s)
+		return nil
+	}
+	var n json.Number
+	if err := json.Unmarshal(b, &n); err != nil {
+		return err
+	}
+	*f = FieldText(n)
+	return nil
+}
+
 // QueueTicket is an open ticket as a technician sees it.
 type QueueTicket struct {
 	ID        int64     `json:"id"`
@@ -17,9 +37,9 @@ type QueueTicket struct {
 	Title     string    `json:"title"`
 	State     string    `json:"state"`
 	Company   string    `json:"organization"`
-	Requester string    `json:"name"`
-	Phone     string    `json:"phone"`
-	DeviceID  string    `json:"arinadesk"`
+	Requester FieldText `json:"name"`
+	Phone     FieldText `json:"phone"`
+	DeviceID  FieldText `json:"arinadesk"`
 	CreatedAt time.Time `json:"created_at"`
 	URL       string    `json:"url"`
 }
@@ -49,7 +69,7 @@ func Queue(ctx context.Context) (tickets []QueueTicket, configured bool, err err
 			if t.State == "closed" || t.State == "merged" {
 				continue
 			}
-			t.DeviceID = strings.ReplaceAll(t.DeviceID, " ", "")
+			t.DeviceID = FieldText(strings.ReplaceAll(string(t.DeviceID), " ", ""))
 			t.URL = fmt.Sprintf("%s/#ticket/zoom/%d", base, t.ID)
 			open = append(open, t)
 		}

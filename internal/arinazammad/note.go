@@ -16,7 +16,7 @@ type ticket struct {
 	ID        int64     `json:"id"`
 	Number    string    `json:"number"`
 	State     string    `json:"state"`
-	DeviceID  string    `json:"arinadesk"`
+	DeviceID  FieldText `json:"arinadesk"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
@@ -69,7 +69,7 @@ func AddNote(ctx context.Context, deviceID, text string) (string, error) {
 		}
 		for _, t := range batch {
 			open := t.State != "closed" && t.State != "merged"
-			if open && strings.ReplaceAll(t.DeviceID, " ", "") == deviceID && t.UpdatedAt.After(best.UpdatedAt) {
+			if open && strings.ReplaceAll(string(t.DeviceID), " ", "") == deviceID && t.UpdatedAt.After(best.UpdatedAt) {
 				best = t
 			}
 		}
