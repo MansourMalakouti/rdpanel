@@ -1,0 +1,28 @@
+package arinazammad
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+)
+
+func TestQueueKeepsOpenTicketsOldestFirst(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("page") != "1" {
+			_, _ = w.Write([]byte(`[]`))
+			return
+		}
+		_, _ = w.Write([]byte(`[
+			{"id":2,"state":"open","created_at":"2026-12-02T10:00:00Z","arinadesk":"12 34","organization":null},
+			{"id":3,"state":"closed","created_at":"2026-12-01T09:00:00Z"},
+			{"id":1,"state":"new","created_at":"2026-12-01T10:00:00Z"}]`))
+	}))
+	defer srv.Close()
+	t.Setenv("ARINA_ZAMMAD_URL", srv.URL+"/")
+	t.Setenv("ARINA_ZAMMAD_TOKEN", "x")
+	got, ok, err := Queue(context.Background())
+	if err != nil || !ok || len(got) != 2 || got[0].ID != 1 || got[1].DeviceID != "1234" {
+		t.Fatalf("%v %v %+v", ok, err, got)
+	}
+}
