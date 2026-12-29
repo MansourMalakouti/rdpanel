@@ -11,6 +11,10 @@ import (
 // arinaOnline is how recent a heartbeat must be for a device to count as on.
 const arinaOnline = 2 * time.Minute
 
+// arinaSessionMax bounds how long a session without an end still counts: a
+// client that lost power never reports the end.
+const arinaSessionMax = 12 * time.Hour
+
 // ArinaCustomer is one customer device in the technician's list.
 type ArinaCustomer struct {
 	DeviceID string `json:"device_id"`
@@ -21,6 +25,8 @@ type ArinaCustomer struct {
 	Online   bool   `json:"online"`
 	Problems int    `json:"problems"`
 	Warnings int    `json:"warnings"`
+	// Technician names who is connected to the device right now.
+	Technician string `json:"technician"`
 }
 
 // ArinaDossier is what a technician reads before connecting.
@@ -32,6 +38,11 @@ type ArinaDossier struct {
 
 // Customers lists the devices that sent a health report, by company and name.
 func (r *ArinaRatings) Customers(ctx context.Context) ([]ArinaCustomer, error) {
+	// read first: the database may allow only one open query at a time
+	busy, err := r.connected(ctx)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := r.q.QueryContext(ctx, `SELECT h.device_rustdesk_id, COALESCE(g.name, ''), h.host,
 		COALESCE(d.os_username, ''), COALESCE(d.os, ''), COALESCE(d.last_seen_at, 0), h.problems, h.warnings
 		FROM arina_health h
@@ -52,7 +63,42 @@ func (r *ArinaRatings) Customers(ctx context.Context) ([]ArinaCustomer, error) {
 			return nil, mapErr(err)
 		}
 		c.Online = seen >= since
+		if c.Online && busy[c.DeviceID] != "" {
+			c.Technician = busy[c.DeviceID]
+			// shown in the user line, so that older clients show it too
+			c.User = "🟠 " + c.Technician + " متصل است · " + c.User
+		}
 		out = append(out, c)
+	}
+	return out, mapErr(rows.Err())
+}
+
+// connected maps each device in a session to the names of who is connected.
+func (r *ArinaRatings) connected(ctx context.Context) (map[string]string, error) {
+	rows, err := r.q.QueryContext(ctx, `SELECT device_rustdesk_id,
+		COALESCE(NULLIF(controller_name, ''), controller_rustdesk_id)
+		FROM connection_audits
+		WHERE ended_at IS NULL AND started_at >= ?
+		ORDER BY id`, toMs(r.now().Add(-arinaSessionMax)))
+	if err != nil {
+		return nil, mapErr(err)
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	seen := map[[2]string]bool{}
+	for rows.Next() {
+		var device, name string
+		if err := rows.Scan(&device, &name); err != nil {
+			return nil, mapErr(err)
+		}
+		if name == "" || seen[[2]string{device, name}] {
+			continue
+		}
+		seen[[2]string{device, name}] = true
+		if out[device] != "" {
+			name = out[device] + "، " + name
+		}
+		out[device] = name
 	}
 	return out, mapErr(rows.Err())
 }
