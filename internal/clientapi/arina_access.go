@@ -15,6 +15,7 @@ func (h *handler) arinaAccess(w http.ResponseWriter, r *http.Request) {
 		UUID     string `json:"uuid"`
 		Password string `json:"password"`
 		Seconds  int    `json:"seconds"`
+		Handover bool   `json:"handover"`
 	}
 	if err := decodeBody(w, r, &req, maxBody); err != nil || !validID(req.ID) || req.UUID == "" ||
 		req.Seconds < 0 || req.Seconds > 8*3600 || len(req.Password) > 64 ||
@@ -25,6 +26,14 @@ func (h *handler) arinaAccess(w http.ResponseWriter, r *http.Request) {
 	dev, err := h.st.Devices.GetByRustdeskID(r.Context(), req.ID)
 	if errors.Is(err, store.ErrNotFound) || (err == nil && dev.UUID != req.UUID) {
 		writeError(w, http.StatusForbidden, "Unknown device")
+		return
+	}
+	if err == nil && req.Handover {
+		if req.Password != "" && len(req.Password) < 8 {
+			writeError(w, http.StatusBadRequest, "Invalid request")
+			return
+		}
+		arinaDeviceHandover(w, req.ID, req.Password)
 		return
 	}
 	if err == nil {

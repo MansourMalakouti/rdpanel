@@ -56,10 +56,17 @@ func (h *handler) arinaSaveNote(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Device string `json:"device"`
 		Note   string `json:"note"`
+		Action string `json:"action"`
+		To     int64  `json:"to"`
+		ID     int64  `json:"id"`
 	}
-	if err := decodeBody(w, r, &req, maxBody); err != nil || !validID(req.Device) ||
+	if err := decodeBody(w, r, &req, maxBody); err != nil || (req.Action == "" && !validID(req.Device)) ||
 		utf8.RuneCountInString(req.Note) > 2000 {
 		writeError(w, http.StatusBadRequest, "Invalid request")
+		return
+	}
+	if req.Action != "" {
+		h.arinaHandoverAction(w, r, req.Action, req.Device, req.Note, req.To, req.ID)
 		return
 	}
 	if err := h.st.Settings.Set(r.Context(), arinaNoteKey+req.Device, req.Note, &user.ID); err != nil {
@@ -80,6 +87,10 @@ func (h *handler) arinaQueue(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
+	if q.Get("view") == "team" {
+		h.arinaTeam(w, r)
+		return
+	}
 	if id := q.Get("device"); id != "" || q.Get("view") == "devices" {
 		h.arinaCustomers(w, r, id)
 		return
