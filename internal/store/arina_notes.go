@@ -16,20 +16,44 @@ type ArinaNote struct {
 	Body       string    `json:"body"`
 	Ticket     string    `json:"ticket"`
 	StartedAt  time.Time `json:"started_at"`
+	Seconds    int64     `json:"seconds,omitempty"` // time spent, pending notes only
 }
 
-// PendingNote is the newest connection this technician finished in the last day
-// that lasted a minute and has no note. ErrNotFound when there is none.
+// arinaNoteDelay leaves room to reconnect after a dropped connection.
+const arinaNoteDelay = 2 * time.Minute
+
+// PendingNote is this technician's latest connection to a device that still has
+// no note. It waits until the work looks finished: nothing newer to the same
+// device, ended a while ago, and not passed on to a colleague who joined
+// meanwhile. Connections to a device count together. ErrNotFound when there is
+// none.
 func (r *ArinaRatings) PendingNote(ctx context.Context, controllerID string) (*ArinaNote, error) {
 	var n ArinaNote
-	err := r.q.QueryRowContext(ctx, `SELECT c.id, c.device_rustdesk_id, COALESCE(h.host, '')
+	now := r.now()
+	err := r.q.QueryRowContext(ctx, `SELECT c.id, c.device_rustdesk_id,
+		COALESCE(NULLIF(h.host, ''), d.hostname, ''), COALESCE(g.name, ''),
+		(SELECT SUM(a.ended_at - a.started_at) / 1000 FROM connection_audits a
+			WHERE a.controller_rustdesk_id = c.controller_rustdesk_id
+			AND a.device_rustdesk_id = c.device_rustdesk_id AND a.session_id <> ''
+			AND a.ended_at >= ? AND NOT EXISTS (SELECT 1 FROM arina_notes y WHERE y.audit_id = a.id))
 		FROM connection_audits c
 		LEFT JOIN arina_health h ON h.device_rustdesk_id = c.device_rustdesk_id
+		LEFT JOIN devices d ON d.rustdesk_id = c.device_rustdesk_id
+		LEFT JOIN device_groups g ON g.id = d.device_group_id
 		WHERE c.controller_rustdesk_id = ? AND c.session_id <> '' AND c.ended_at IS NOT NULL
-		AND c.ended_at >= ? AND c.ended_at - c.started_at >= 60000
+		AND c.ended_at >= ? AND c.ended_at <= ?
 		AND NOT EXISTS (SELECT 1 FROM arina_notes x WHERE x.audit_id = c.id)
-		ORDER BY c.id DESC LIMIT 1`, controllerID, toMs(r.now().Add(-24*time.Hour))).
-		Scan(&n.AuditID, &n.DeviceID, &n.Host)
+		AND NOT EXISTS (SELECT 1 FROM connection_audits n WHERE n.device_rustdesk_id = c.device_rustdesk_id
+			AND n.session_id <> '' AND n.id > c.id
+			AND (n.controller_rustdesk_id = c.controller_rustdesk_id OR n.started_at <= c.ended_at))
+		AND (SELECT SUM(a.ended_at - a.started_at) FROM connection_audits a
+			WHERE a.controller_rustdesk_id = c.controller_rustdesk_id
+			AND a.device_rustdesk_id = c.device_rustdesk_id AND a.session_id <> ''
+			AND a.ended_at >= ? AND NOT EXISTS (SELECT 1 FROM arina_notes y WHERE y.audit_id = a.id)) >= 60000
+		ORDER BY c.id DESC LIMIT 1`,
+		toMs(now.Add(-24*time.Hour)), controllerID, toMs(now.Add(-24*time.Hour)),
+		toMs(now.Add(-arinaNoteDelay)), toMs(now.Add(-24*time.Hour))).
+		Scan(&n.AuditID, &n.DeviceID, &n.Host, &n.Company, &n.Seconds)
 	if err != nil {
 		return nil, mapErr(err)
 	}

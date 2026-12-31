@@ -52,7 +52,8 @@ func (h *handler) arinaPendingNote(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		writeError(w, http.StatusInternalServerError, "Internal error")
 	default:
-		writeJSON(w, http.StatusOK, map[string]any{"audit_id": n.AuditID, "device": n.DeviceID, "host": n.Host})
+		writeJSON(w, http.StatusOK, map[string]any{"audit_id": n.AuditID, "device": n.DeviceID,
+			"host": n.Host, "company": n.Company, "seconds": n.Seconds})
 	}
 }
 
