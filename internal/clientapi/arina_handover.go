@@ -32,6 +32,8 @@ var arinaHandovers struct {
 	sync.Mutex
 	last int64
 	list []*arinaHandover
+	// safe holds the devices asked to restart in Safe Mode, until when.
+	safe map[string]time.Time
 }
 
 // liveHandovers drops the expired ones. The caller holds the lock.
@@ -92,10 +94,11 @@ func (h *handler) arinaTeam(w http.ResponseWriter, r *http.Request) {
 		"colleagues": colleagues, "busy": busy, "incoming": incoming, "outgoing": outgoing}})
 }
 
-// arinaHandoverAction starts, accepts or declines a handover.
+// arinaHandoverAction starts, accepts or declines a handover, or asks the
+// device of a running session to restart in Safe Mode.
 func (h *handler) arinaHandoverAction(w http.ResponseWriter, r *http.Request, action, device, note string, to, id int64) {
 	me := sessionFrom(r.Context()).user
-	if action != "start" {
+	if action != "start" && action != "safemode" {
 		var done *arinaHandover
 		arinaHandovers.Lock()
 		for _, x := range liveHandovers() {
@@ -127,6 +130,21 @@ func (h *handler) arinaHandoverAction(w http.ResponseWriter, r *http.Request, ac
 	}
 	// only a running session can be passed on: the customer has let us in
 	i := slices.IndexFunc(devices, func(d store.ArinaCustomer) bool { return d.DeviceID == device && d.Technician != "" })
+	if action == "safemode" {
+		if i < 0 {
+			writeError(w, http.StatusBadRequest, "No running session")
+			return
+		}
+		arinaHandovers.Lock()
+		if arinaHandovers.safe == nil {
+			arinaHandovers.safe = map[string]time.Time{}
+		}
+		arinaHandovers.safe[device] = time.Now().Add(time.Minute)
+		arinaHandovers.Unlock()
+		h.log.InfoContext(r.Context(), "arina safe mode restart asked", "device", device, "by", me.Username)
+		writeEmpty(w)
+		return
+	}
 	colleague, err := h.st.Users.GetByID(r.Context(), to)
 	if i < 0 || err != nil || !colleague.IsAdmin() || !colleague.IsActive() {
 		writeError(w, http.StatusBadRequest, "No running session or unknown colleague")
@@ -161,7 +179,8 @@ func (h *handler) arinaLogHandover(r *http.Request, x *arinaHandover, to string)
 }
 
 // arinaDeviceHandover answers the customer's device: whether a colleague is
-// waiting, or, with a password, hands that password to the colleague.
+// waiting or a Safe Mode restart was asked for. With a password it hands that
+// password to the colleague.
 func arinaDeviceHandover(w http.ResponseWriter, device, password string) {
 	wanted := false
 	arinaHandovers.Lock()
@@ -173,6 +192,11 @@ func arinaDeviceHandover(w http.ResponseWriter, device, password string) {
 			}
 		}
 	}
+	// handed out once, to the device's own poll
+	safe := password == "" && time.Now().Before(arinaHandovers.safe[device])
+	if safe {
+		delete(arinaHandovers.safe, device)
+	}
 	arinaHandovers.Unlock()
-	writeJSON(w, http.StatusOK, map[string]any{"wanted": wanted})
+	writeJSON(w, http.StatusOK, map[string]any{"wanted": wanted, "safemode": safe})
 }
