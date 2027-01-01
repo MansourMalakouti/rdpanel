@@ -45,6 +45,8 @@ type QueueTicket struct {
 	UpdatedAt time.Time `json:"updated_at"`
 	StateID   int64     `json:"state_id"`
 	URL       string    `json:"url"`
+	// newest public message of the customer; -1 when it could not be read
+	CustomerArticle int64 `json:"customer_article"`
 }
 
 const (
@@ -153,6 +155,7 @@ func readOpen(ctx context.Context, base string) ([]QueueTicket, error) {
 			return nil, err
 		}
 		if len(batch) == 0 {
+			addCustomerArticles(ctx, base, open)
 			slices.SortFunc(open, func(a, b QueueTicket) int { return a.CreatedAt.Compare(b.CreatedAt) })
 			return open, nil
 		}
@@ -166,4 +169,45 @@ func readOpen(ctx context.Context, base string) ([]QueueTicket, error) {
 		}
 	}
 	return nil, fmt.Errorf("too many tickets")
+}
+
+// Messages are read again only for tickets that changed since the last time.
+// Only the single running refresh uses this map, but a changed address may
+// start a second one.
+var articles sync.Map // "base|ticket id" -> seenArticle
+
+type seenArticle struct {
+	updated time.Time
+	id      int64
+}
+
+// addCustomerArticles is best effort: a failure never hides the queue. Zammad's
+// last_contact_customer_at is not used, as web notes do not set it.
+func addCustomerArticles(ctx context.Context, base string, tickets []QueueTicket) {
+	ctx, cancel := context.WithTimeout(ctx, 45*time.Second)
+	defer cancel()
+	for i := range tickets {
+		t := &tickets[i]
+		key := fmt.Sprintf("%s|%d", base, t.ID)
+		if v, ok := articles.Load(key); ok && v.(seenArticle).updated.Equal(t.UpdatedAt) {
+			t.CustomerArticle = v.(seenArticle).id
+			continue
+		}
+		var list []struct {
+			ID       int64  `json:"id"`
+			Sender   string `json:"sender"`
+			Internal bool   `json:"internal"`
+		}
+		url := fmt.Sprintf("%s/api/v1/ticket_articles/by_ticket/%d?expand=true", base, t.ID)
+		if err := call(ctx, http.MethodGet, url, nil, &list); err != nil {
+			t.CustomerArticle = -1
+			continue
+		}
+		for _, a := range list {
+			if a.Sender == "Customer" && !a.Internal && a.ID > t.CustomerArticle {
+				t.CustomerArticle = a.ID
+			}
+		}
+		articles.Store(key, seenArticle{t.UpdatedAt, t.CustomerArticle})
+	}
 }

@@ -13,6 +13,11 @@ func TestQueueKeepsOpenTicketsOldestFirst(t *testing.T) {
 			_, _ = w.Write([]byte(`[{"id":1,"state_type_id":1},{"id":2,"state_type_id":2},{"id":4,"state_type_id":5}]`))
 			return
 		}
+		if r.URL.Path == "/api/v1/ticket_articles/by_ticket/1" {
+			_, _ = w.Write([]byte(`[{"id":7,"sender":"Customer"},{"id":8,"sender":"Agent"},
+				{"id":9,"sender":"Customer","internal":true}]`))
+			return
+		}
 		if r.URL.Query().Get("page") != "1" {
 			_, _ = w.Write([]byte(`[]`))
 			return
@@ -26,7 +31,7 @@ func TestQueueKeepsOpenTicketsOldestFirst(t *testing.T) {
 	t.Setenv("ARINA_ZAMMAD_URL", srv.URL+"/")
 	t.Setenv("ARINA_ZAMMAD_TOKEN", "x")
 	got, ok, err := Queue(context.Background())
-	if err != nil || !ok || len(got) != 2 || got[0].ID != 1 || got[0].DeviceID != "123456789" || got[1].DeviceID != "1234" {
+	if err != nil || !ok || len(got) != 2 || got[0].ID != 1 || got[0].DeviceID != "123456789" || got[1].DeviceID != "1234" || got[0].CustomerArticle != 7 {
 		t.Fatalf("%v %v %+v", ok, err, got)
 	}
 }
