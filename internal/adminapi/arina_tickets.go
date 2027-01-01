@@ -63,7 +63,7 @@ func (c *b2bCore) handleArinaTickets(w http.ResponseWriter, r *http.Request) {
 }
 
 func zammadTickets(ctx context.Context, base, token string) ([]arinaTicket, error) {
-	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	var all []arinaTicket
 	// Zammad may return fewer than asked, so read until an empty page.
